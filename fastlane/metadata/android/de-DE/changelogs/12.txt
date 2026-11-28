@@ -1,0 +1,2 @@
+- Jeder Eintrag lässt sich löschen, auch abgehakte: nach links wischen oder antippen (Person, Archiv, Timeline).
+- Hinweise erscheinen sofort, verschwinden schneller und lassen sich wegwischen.

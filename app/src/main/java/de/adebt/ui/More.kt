@@ -353,7 +353,7 @@ fun ArchiveScreen(states: List<PersonState>, vm: MainViewModel, pad: PaddingValu
                 SectionTitle("${g.person.name} · ${g.settledDebts.sumOf { it.debt.amount }.money()}", Modifier.animateItem())
             }
             items(g.settledDebts, key = { it.debt.id }) { d ->
-                DebtRow(d, personColor(g.person.id), Modifier.animateItem(), onToggle = { vm.setSettled(d.debt, false) }, onLong = {})
+                DebtRow(d, personColor(g.person.id), Modifier.animateItem(), onToggle = { vm.setSettled(d.debt, false) }, onDelete = { vm.deleteDebt(d.debt) })
             }
         }
     }

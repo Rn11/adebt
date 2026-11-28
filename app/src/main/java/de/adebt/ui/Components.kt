@@ -9,6 +9,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Nfc
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -240,5 +241,42 @@ fun SubLine(text: String, nfc: Boolean, color: Color) {
             Spacer(Modifier.width(4.dp))
         }
         Text(text, style = MaterialTheme.typography.bodySmall, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+/** Swipe a row to the left to delete it. The caller offers undo, so there is no extra question. */
+@Composable
+fun SwipeToDelete(onDelete: (() -> Unit)?, modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
+    if (onDelete == null) { Row(modifier) { content() }; return }
+    val current by rememberUpdatedState(onDelete)
+    val state = rememberSwipeToDismissBoxState(confirmValueChange = {
+        if (it == SwipeToDismissBoxValue.EndToStart) { current(); true } else false
+    })
+    SwipeToDismissBox(
+        state, modifier = modifier, enableDismissFromStartToEnd = false,
+        backgroundContent = {
+            val cs = MaterialTheme.colorScheme
+            val active = state.targetValue == SwipeToDismissBoxValue.EndToStart
+            Box(
+                Modifier.fillMaxSize().padding(vertical = 2.dp).clip(RoundedCornerShape(20.dp))
+                    .background(if (active) cs.errorContainer else cs.surfaceContainerHighest)
+                    .padding(horizontal = 22.dp),
+                contentAlignment = Alignment.CenterEnd,
+            ) { Icon(Icons.Rounded.Delete, L.delete, tint = if (active) cs.onErrorContainer else cs.onSurfaceVariant) }
+        },
+        content = content,
+    )
+}
+
+/** Small menu that opens on a tap on an entry and offers to delete it. */
+@Composable
+fun DeleteMenu(expanded: Boolean, onClose: () -> Unit, onDelete: () -> Unit) {
+    DropdownMenu(expanded, onClose) {
+        DropdownMenuItem(
+            text = { Text(L.deleteEntry) },
+            leadingIcon = { Icon(Icons.Rounded.Delete, null) },
+            onClick = { onClose(); onDelete() },
+        )
     }
 }
