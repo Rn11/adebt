@@ -162,6 +162,14 @@ fun NfcWriteDialog(personName: String?, persons: List<String> = emptyList(), onD
     var stage by remember { mutableIntStateOf(0) } // 0 Eingabe, 1 warten, 2 fertig
     var error by remember { mutableStateOf<String?>(null) }
     val cents = parseCents(amount)
+    var nfcOn by remember { mutableStateOf(nfc?.enabled == true) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            val on = nfc?.enabled == true
+            if (on && !nfcOn) nfc?.refresh()
+            nfcOn = on; delay(700)
+        }
+    } // NFC live erkennen
     DisposableEffect(Unit) { onDispose { nfc?.stop() } }
     LaunchedEffect(stage) { if (stage == 2) { delay(1400); onDismiss() } }
 
@@ -190,7 +198,7 @@ fun NfcWriteDialog(personName: String?, persons: List<String> = emptyList(), onD
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         )
                         OutlinedTextField(reason, { reason = it }, label = { Text(L.reasonOpt) }, singleLine = true, shape = fieldShape)
-                        if (!nfc.enabled) TextButton(onClick = { ctx.startActivity(Intent(Settings.ACTION_NFC_SETTINGS)) }) {
+                        if (!nfcOn) TextButton(onClick = { ctx.startActivity(Intent(Settings.ACTION_NFC_SETTINGS)) }) {
                             Icon(Icons.Rounded.Settings, null); Spacer(Modifier.width(6.dp)); Text(L.nfcOff)
                         }
                     }
@@ -214,7 +222,7 @@ fun NfcWriteDialog(personName: String?, persons: List<String> = emptyList(), onD
         },
         confirmButton = {
             if (stage == 0 && nfc?.available == true) Button(
-                enabled = cents != null && name.isNotBlank() && nfc.enabled,
+                enabled = cents != null && name.isNotBlank() && nfcOn,
                 onClick = {
                     stage = 1; error = null
                     nfc.startWrite(NfcTag.message(ctx.packageName, NfcTag.Data(name.trim(), cents!!, reason.trim().ifBlank { null }))) { err ->

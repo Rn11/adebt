@@ -19,7 +19,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        nfc = NfcController(this)
+        nfc = NfcController(this) { vm.bookTag(it) }
         Reminders.createChannel(this)
         if (savedInstanceState == null) handle(intent)
         setContent {
@@ -39,7 +39,8 @@ class MainActivity : ComponentActivity() {
 
     private fun handle(i: Intent?) {
         if (i?.action == NfcAdapter.ACTION_NDEF_DISCOVERED) {
-            NfcTag.parse(i)?.let { vm.bookTag(it) }
+            val id = i.getByteArrayExtra(NfcAdapter.EXTRA_ID)
+            if (!nfc.recentlySeen(id)) NfcTag.parse(i)?.let { vm.bookTag(it) }
             i.action = null
         }
     }
