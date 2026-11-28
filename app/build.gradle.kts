@@ -13,16 +13,19 @@ android {
         applicationId = "de.adebt"
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
-        versionName = "1.0.3"
+        versionCode = 5
+        versionName = "1.1.0"
     }
 
+    // Release signing key comes from CI secrets (never committed). Without it,
+    // release builds fall back to the debug key and must not be published.
+    val ksFile = System.getenv("ADEBT_KEYSTORE_FILE")?.let { file(it) }?.takeIf { it.exists() }
     signingConfigs {
-        create("adebt") {
-            storeFile = rootProject.file("keystore/adebt.jks")
-            storePassword = "adebt-app"
+        if (ksFile != null) create("adebt") {
+            storeFile = ksFile
+            storePassword = System.getenv("ADEBT_KEYSTORE_PASSWORD")
             keyAlias = "adebt"
-            keyPassword = "adebt-app"
+            keyPassword = System.getenv("ADEBT_KEYSTORE_PASSWORD")
         }
     }
 
@@ -31,9 +34,8 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.getByName("adebt")
+            signingConfig = signingConfigs.findByName("adebt") ?: signingConfigs.getByName("debug")
         }
-        debug { signingConfig = signingConfigs.getByName("adebt") }
     }
 
     compileOptions {

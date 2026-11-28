@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0
+- Security: the app is now signed with a new, private key. The previous signing key was public in this repository and has been retired.
+- **Important:** Android cannot update across a key change. Create a backup in the old app (More → Save backup), uninstall it, install this version, then restore the backup.
+
 ## 1.0.3
 - Security: NFC bookings are only accepted from real NFC scans; other apps can no longer inject debts through the app's NFC entry point.
 - Security: data read from NFC tags is length- and range-checked.
