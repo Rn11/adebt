@@ -1,22 +1,27 @@
-# Adebt
+# Adebt – a tiny debt tracker for Android
 
-Minimalistische Android-App, um festzuhalten, wer dir wie viel schuldet.
+You know the situation: a friend borrows a few euros for lunch, you cover the concert tickets, someone still owes you for last week's groceries. A few weeks later, nobody quite remembers how much it was.
 
-- **Schnell erfassen:** Person + Betrag, optional Grund und Fälligkeit (mit Erinnerung)
-- **Teilzahlungen:** werden automatisch mit den ältesten offenen Posten verrechnet (FIFO); einzelne Posten lassen sich abhaken
-- **Archiv, Rückblick** (kumulativ, 30 Tage bis gesamt) und **Zeitstrahl**
-- **NFC:** Tag in der App beschreiben (Person + Betrag + Grund). Scan bucht sofort – auch bei geschlossener App – mit „Rückgängig“
-- **Sprache:** folgt der Handysprache (Deutsch, sonst Englisch)
-- **Privat:** keine Internet-Berechtigung, keine Google-Bibliotheken, verschlüsselte Datenbank (SQLCipher), kein Cloud-Backup; passwortverschlüsselte Sicherungsdatei
+**Adebt** keeps track of it for you. It's a small, minimal, lightweight helper app that shows at a glance who owes you what – organized by person, with optional NFC tags for one-tap booking.
+
+## Features
+
+- **Quick entry:** person + amount, optionally a reason and a due date (with reminder)
+- **Per-person overview:** a total ring on the home screen and a progress bar for every person
+- **Partial payments:** automatically applied to the oldest open items first (FIFO); single items can be checked off manually
+- **Archive, review and timeline:** settled debts, cumulative totals (30 days up to all time) and a chronological history
+- **NFC:** write a tag in the app (person + amount + reason). Scanning it books the debt instantly – even when the app is closed – with an "Undo" option
+- **Language:** follows your phone's language (German, otherwise English)
+- **Private by design:** no internet permission, no Google libraries, encrypted database (SQLCipher), no cloud backup; optional password-encrypted backup file
 
 ## Installation
 
-Unter [Releases](../../releases/latest) die Datei `Adebt.apk` auf dem Handy herunterladen und öffnen. Beim ersten Mal fragt Android, ob Installationen aus dieser Quelle erlaubt sind – einmal erlauben.
+Open the [latest release](../../releases/latest) on your phone, download `Adebt.apk` and open it. On first install, Android asks you to allow installs from this source – allow it once.
 
-Updates: neue APK einfach drüber installieren (Daten bleiben erhalten). Mit [Obtainium](https://github.com/ImranR98/Obtainium) lassen sich Updates automatisch aus diesem Repository beziehen.
+Updates: simply install the new APK over the old one; your data is kept. With [Obtainium](https://github.com/ImranR98/Obtainium) you can get updates automatically from this repository.
 
-## Technik
+## Tech
 
-Kotlin, Jetpack Compose, Room + SQLCipher, minSdk 26. Gebaut wird per GitHub Actions (`.github/workflows/build.yml`).
+Kotlin, Jetpack Compose, Room + SQLCipher, minSdk 26. APKs are built by GitHub Actions (`.github/workflows/build.yml`).
 
-Hinweis Signatur: Der Schlüssel in `keystore/` ist bewusst im Repository, damit jeder Build dieselbe Signatur hat und Updates drüber installiert werden können. Vor einer Veröffentlichung auf F-Droid sollte er durch einen privaten Schlüssel (GitHub-Secret) ersetzt werden.
+Signing note: the key in `keystore/` is intentionally part of the repository so every build has the same signature and updates install over each other. Before publishing on F-Droid it should be replaced by a private key (GitHub secret).
