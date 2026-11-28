@@ -21,6 +21,7 @@ object NfcTag {
     const val MIME = "application/vnd.de.adebt.tag"
     private const val MAX_NAME = 80
     private const val MAX_REASON = 200
+    private const val MAX_PAYLOAD = 8 * 1024
 
     data class Data(val person: String, val amount: Long, val reason: String?)
 
@@ -49,11 +50,16 @@ object NfcTag {
         val rec = msg.records.firstOrNull {
             it.tnf == NdefRecord.TNF_MIME_MEDIA && String(it.type) == MIME
         } ?: return null
-        return runCatching {
-            val o = JSONObject(String(rec.payload))
-            Data(o.getString("p").trim().take(MAX_NAME), o.getLong("a"), o.optString("r").trim().take(MAX_REASON).ifBlank { null })
-        }.getOrNull()?.takeIf { it.amount in 1..MAX_CENTS && it.person.isNotBlank() }
+        if (rec.payload.size > MAX_PAYLOAD) return null
+        return parsePayload(String(rec.payload, Charsets.UTF_8))
     }
+
+    /** Validates the tag content: tags are untrusted input (anyone can write one). */
+    fun parsePayload(json: String): Data? = runCatching {
+        val o = JSONObject(json)
+        val reason = if (o.isNull("r")) null else o.getString("r").trim().take(MAX_REASON).ifBlank { null }
+        Data(o.getString("p").trim().take(MAX_NAME), o.getLong("a"), reason)
+    }.getOrNull()?.takeIf { it.amount in 1..MAX_CENTS && it.person.isNotBlank() }
 
     fun write(tag: Tag, msg: NdefMessage) {
         val ndef = Ndef.get(tag)
@@ -92,8 +98,24 @@ class NfcController(private val activity: Activity, private val onRead: (NfcTag.
         if (id == null) return false
         val key = id.joinToString("") { "%02x".format(it) }
         val now = SystemClock.elapsedRealtime()
+        if (lastSeen.size > 64) lastSeen.values.removeAll { now - it > COOLDOWN_MS }
         val prev = lastSeen.put(key, now)
         return prev != null && now - prev < COOLDOWN_MS
+    }
+
+    private var lastIntentAt = 0L
+
+    /**
+     * Gate for tags that arrive as an intent (app was closed or in the background). Besides the
+     * per-tag cooldown there is a global minimum gap, because the tag id in an intent could be
+     * forged by another app to get around the cooldown and flood the list.
+     */
+    @Synchronized
+    fun acceptIntent(id: ByteArray): Boolean {
+        val now = SystemClock.elapsedRealtime()
+        if (lastIntentAt != 0L && now - lastIntentAt < INTENT_GAP_MS) return false
+        lastIntentAt = now
+        return !recentlySeen(id)
     }
 
     fun startWrite(msg: NdefMessage, onDone: (error: String?) -> Unit) { pending = msg to onDone; refresh() }
@@ -147,5 +169,8 @@ class NfcController(private val activity: Activity, private val onRead: (NfcTag.
         activity.runOnUiThread { onRead(data) }
     }
 
-    companion object { const val COOLDOWN_MS = 10_000L }
+    companion object {
+        const val COOLDOWN_MS = 10_000L
+        const val INTENT_GAP_MS = 2_000L
+    }
 }

@@ -18,6 +18,7 @@ interface Strings {
     val wrongPassword: String; val badFile: String; fun nameTaken(name: String): String
     val tagReadOnly: String; val tagTooSmall: String; val tagUnsupported: String; val tagWriteFailed: String
     val channelName: String; val channelDesc: String; fun dueNotif(name: String, amount: String): String; val dueNotifText: String
+    val dueNotifOpen: String
     val navHome: String; val navTimeline: String; val navMore: String; val newDebt: String
     val homeSubtitle: String; val noDebts: String; val noDebtsText: String
     fun openCount(n: Int): String; val settledSection: String; val openTotal: String
@@ -78,6 +79,7 @@ object De : Strings {
     override val tagUnsupported = "Dieser Tag-Typ wird nicht unterstützt."; override val tagWriteFailed = "Schreiben fehlgeschlagen. Tag ruhig halten und erneut versuchen."
     override val channelName = "Fälligkeiten"; override val channelDesc = "Erinnerung, wenn eine Schuld fällig wird"
     override fun dueNotif(name: String, amount: String) = "$name: $amount fällig"; override val dueNotifText = "Heute ist eine Schuld fällig."
+    override val dueNotifOpen = "Öffne Adebt, um sie zu sehen."
     override val navHome = "Übersicht"; override val navTimeline = "Verlauf"; override val navMore = "Mehr"; override val newDebt = "Neue Schuld"
     override val homeSubtitle = "Wer dir noch etwas schuldet"; override val noDebts = "Noch keine Schulden"
     override val noDebtsText = "Tippe auf „Neue Schuld“, um den ersten Eintrag in Sekunden zu erfassen."
@@ -158,6 +160,7 @@ object En : Strings {
     override val tagUnsupported = "This tag type isn't supported."; override val tagWriteFailed = "Writing failed. Hold the tag still and try again."
     override val channelName = "Due dates"; override val channelDesc = "Reminder when a debt is due"
     override fun dueNotif(name: String, amount: String) = "$name: $amount due"; override val dueNotifText = "A debt is due today."
+    override val dueNotifOpen = "Open Adebt to see it."
     override val navHome = "Overview"; override val navTimeline = "Timeline"; override val navMore = "More"; override val newDebt = "New debt"
     override val homeSubtitle = "Who still owes you"; override val noDebts = "No debts yet"
     override val noDebtsText = "Tap “New debt” to add your first entry in seconds."

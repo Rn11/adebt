@@ -12,6 +12,9 @@ import kotlinx.coroutines.launch
 
 data class UiEvent(val text: String, val action: String? = null, val onAction: (() -> Unit)? = null)
 
+private const val MAX_NAME = 80
+private const val MAX_REASON = 200
+
 class MainViewModel(private val app: Application) : AndroidViewModel(app) {
     private val dao = AppDb.get(app).dao()
 
@@ -42,7 +45,7 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
     private fun now() = System.currentTimeMillis()
 
     private suspend fun personFor(name: String): Pair<Long, Boolean> {
-        val n = name.trim()
+        val n = name.trim().take(MAX_NAME)
         dao.personByName(n)?.let { return it.id to false }
         return dao.insertPerson(Person(name = n, createdAt = now())) to true
     }
@@ -52,8 +55,9 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
     }
 
     fun addDebt(name: String, amount: Long, reason: String?, due: Long?): Unit = launch {
+        if (amount !in 1..MAX_CENTS || name.isBlank()) return@launch
         val (pid, created) = personFor(name)
-        val d = Debt(personId = pid, amount = amount, reason = reason?.trim()?.ifBlank { null }, createdAt = now(), dueAt = due)
+        val d = Debt(personId = pid, amount = amount, reason = reason?.trim()?.take(MAX_REASON)?.ifBlank { null }, createdAt = now(), dueAt = due)
         val id = dao.insertDebt(d)
         Reminders.schedule(app, d.copy(id = id))
         emit(UiEvent(L.added(amount.money(), name.trim()), L.undo) {
@@ -68,6 +72,7 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
     }
 
     fun bookTag(t: NfcTag.Data): Unit = launch {
+        if (t.amount !in 1..MAX_CENTS || t.person.isBlank()) return@launch
         val (pid, created) = personFor(t.person)
         val id = dao.insertDebt(Debt(personId = pid, amount = t.amount, reason = t.reason, createdAt = now()))
         emit(UiEvent(L.nfcBooked(t.amount.money(), t.person), L.undo) {
@@ -76,6 +81,7 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
     }
 
     fun addPayment(pid: Long, amount: Long): Unit = launch {
+        if (amount !in 1..MAX_CENTS) return@launch
         val id = dao.insertPayment(Payment(personId = pid, amount = amount, createdAt = now()))
         emit(UiEvent(L.paymentBooked(amount.money()), L.undo) { launch { dao.deletePayment(id) } })
     }
@@ -102,7 +108,7 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
     }
 
     fun renamePerson(p: Person, name: String): Unit = launch {
-        val n = name.trim().take(80)
+        val n = name.trim().take(MAX_NAME)
         if (n.isEmpty()) return@launch
         val other = dao.personByName(n)
         if (other != null && other.id != p.id) { emit(UiEvent(L.nameTaken(n))); return@launch }
@@ -111,12 +117,14 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
 
     fun exportBackup(uri: Uri, pw: CharArray): Unit = launch {
         runCatching { Backup.export(app, uri, pw) }
+            .also { pw.fill('\u0000') }
             .onSuccess { emit(UiEvent(L.backupSaved)) }
             .onFailure { emit(UiEvent(L.backupFailed(it.message))) }
     }
 
     fun importBackup(uri: Uri, pw: CharArray): Unit = launch {
         runCatching { Backup.import(app, uri, pw) }
+            .also { pw.fill('\u0000') }
             .onSuccess { emit(UiEvent(L.backupRestored)) }
             .onFailure {
                 emit(UiEvent(if (it is Backup.WrongPassword || it is Backup.BadFile) it.message!! else L.restoreFailed))

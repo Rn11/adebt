@@ -27,6 +27,7 @@ app/src/main/java/de/adebt/
   Nfc.kt              read/write NFC tags, scan cooldown and undo
   Reminders.kt        due-date notifications (AlarmManager), boot receiver
   Backup.kt           password-encrypted backup file (export/import with validation)
+  AppLock.kt          app lock state (process memory only, so a killed app comes back locked)
   Widget.kt           home screen widget (TotalWidget)
   Prefs.kt            small settings ("adebt_settings" SharedPreferences)
   Strings.kt          all UI texts, German and English
@@ -43,7 +44,7 @@ Data model: a `Person` has many `Debt`s and `Payment`s. Payments are not linked 
 - Local build: `./gradlew assembleRelease` (debug-signed if no signing secrets are set).
 - CI: `.github/workflows/build.yml` builds an APK on every push and PR (changes to `*.md` only are skipped). The APK is uploaded as the `Adebt-APK` artifact.
 - Sandboxed agents often cannot reach `dl.google.com`. In that case push a branch and use the CI result instead of building locally.
-- There is no automated test suite yet. If you add pure logic, unit tests under `app/src/test` are welcome.
+- Unit tests live under `app/src/test` (payment allocation, amount parsing, NFC payload validation, backup crypto and validation, app lock state). CI runs them before building the APK (`./gradlew testReleaseUnitTest`). Add tests when you change that logic.
 
 ## Releasing
 
@@ -60,4 +61,5 @@ Documentation-only changes need no release.
 - **Database schema:** `@Database(version = 1)`. Any schema change needs a version bump and a real `Migration`. Never use destructive migration; user data cannot be recovered.
 - **Signing:** release signing uses the `ADEBT_KEYSTORE` and `ADEBT_KEYSTORE_PASSWORD` secrets. Never commit keys. Changing the key forces every user to reinstall.
 - **NFC entry point:** only accept bookings from real NFC intents and validate tag data (length and range checks in `Nfc.kt`).
-- **Backups:** validate the whole file before overwriting anything.
+- **Backups:** validate the whole file before overwriting anything. Keep old file formats readable (`ADEBT1`).
+- **App lock:** never store the unlocked state in `savedInstanceState` or preferences. With the lock on, nothing outside the app (widget, notifications, recent apps) may show names or amounts.

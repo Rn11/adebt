@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.1
+Security review release. No new features; your data and existing backups stay compatible.
+- App lock: fixed a way around the lock. If Android closed Adebt in the background and it was reopened from the recent-apps list, it came back unlocked. It now always comes back locked.
+- App lock: reminders no longer show names or amounts while the lock is on, and an NFC tag scanned while the app is locked is only booked after unlocking.
+- NFC: reopening Adebt from the recent-apps list after a scan could book the same tag a second time. Fixed. Bookings that arrive from outside the app are also rate-limited.
+- Backups: stronger password protection for new backup files (600,000 PBKDF2 rounds, header is authenticated). Older backup files can still be restored.
+- Backups: stricter checks when restoring (duplicate or invalid entries, absurd dates, oversized files), and reminders are only changed once the restore really succeeded.
+- Added automated tests for payment allocation, amount parsing, NFC data, backups and the app lock.
+
 ## 1.3.0
 - New: settings under More. Choose the theme (automatic, light or dark); the choice is kept.
 - New: choose the currency for the whole app. By default it follows the phone's region. Amounts are not converted, only shown with the new currency.

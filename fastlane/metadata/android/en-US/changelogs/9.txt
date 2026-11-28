@@ -1,0 +1,4 @@
+- Security: the app lock can no longer be bypassed after Android closed the app in the background.
+- Security: with the app lock on, reminders hide names and amounts; NFC scans are booked after unlocking.
+- Fixed: a scanned NFC tag could be booked twice when reopening the app from recent apps.
+- Backups: stronger password protection and stricter checks on restore. Older backups still work.
