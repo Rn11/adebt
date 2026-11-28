@@ -21,10 +21,15 @@ import androidx.compose.ui.unit.dp
 import de.adebt.L
 import de.adebt.MainActivity
 import de.adebt.MainViewModel
+import de.adebt.Money
 import de.adebt.Prefs
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
+import java.util.Currency
+import java.util.Locale
 import androidx.compose.ui.platform.LocalContext
 import de.adebt.data.PersonState
-import de.adebt.eur
+import de.adebt.money
 import java.time.LocalDate
 
 @Composable
@@ -48,6 +53,8 @@ fun MoreScreen(vm: MainViewModel, persons: List<String>, pad: PaddingValues, onA
         item { Text(L.more, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(bottom = 4.dp)) }
         item { ActionRow(Icons.Rounded.Nfc, L.writeTag, L.writeTagSub) { nfcOpen = true } }
         item { ActionRow(Icons.Rounded.Inventory2, L.archive, L.archiveSub, onArchive) }
+        item { SectionTitle(L.settings) }
+        item { SettingsCard(vm) }
         item { SectionTitle(L.backup) }
         item {
             AppCard {
@@ -124,6 +131,86 @@ fun MoreScreen(vm: MainViewModel, persons: List<String>, pad: PaddingValues, onA
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SettingsCard(vm: MainViewModel) {
+    val act = LocalContext.current as? MainActivity
+    var pickCurrency by remember { mutableStateOf(false) }
+    AppCard {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.Contrast, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+            Spacer(Modifier.width(14.dp))
+            Text(L.appearance, style = MaterialTheme.typography.titleSmall)
+        }
+        Spacer(Modifier.height(12.dp))
+        val options = listOf(Prefs.THEME_AUTO to L.themeAuto, Prefs.THEME_LIGHT to L.themeLight, Prefs.THEME_DARK to L.themeDark)
+        val current = act?.themeMode?.intValue ?: Prefs.THEME_AUTO
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+            options.forEachIndexed { i, (value, label) ->
+                SegmentedButton(
+                    selected = current == value, onClick = { act?.setThemeMode(value) },
+                    shape = SegmentedButtonDefaults.itemShape(i, options.size),
+                ) { Text(label, maxLines = 1) }
+            }
+        }
+        HorizontalDivider(Modifier.padding(vertical = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { pickCurrency = true }.padding(vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(Icons.Rounded.Payments, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Text(L.currency, style = MaterialTheme.typography.titleSmall)
+                Text(currencyLabel(Money.code), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+    if (pickCurrency) CurrencyDialog(
+        onDismiss = { pickCurrency = false },
+    ) { code ->
+        pickCurrency = false
+        act?.let { Money.set(it, code) }
+        vm.refreshWidget()
+    }
+}
+
+private fun currencyLabel(code: String?): String {
+    if (code == null) return L.currencyAuto(Money.regionCurrency().currencyCode)
+    val c = runCatching { Currency.getInstance(code) }.getOrNull() ?: return code
+    return "${c.getDisplayName(Locale.getDefault())} (${c.getSymbol(Locale.getDefault())})"
+}
+
+@Composable
+private fun CurrencyDialog(onDismiss: () -> Unit, onPick: (String?) -> Unit) {
+    val region = Money.regionCurrency().currencyCode
+    val codes: List<String?> = listOf(null) + (listOf(region) + Money.choices).distinct()
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(L.currency) },
+        text = {
+            Column {
+                Text(L.currencyText, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.height(8.dp))
+                LazyColumn(Modifier.heightIn(max = 360.dp)) {
+                    items(codes) { code ->
+                        Row(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { onPick(code) }.padding(vertical = 2.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(selected = Money.code == code, onClick = { onPick(code) })
+                            Text(currencyLabel(code), style = MaterialTheme.typography.bodyLarge)
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text(L.cancel) } },
+    )
+}
+
 @Composable
 private fun version(): String {
     val ctx = androidx.compose.ui.platform.LocalContext.current
@@ -174,7 +261,7 @@ fun ArchiveScreen(states: List<PersonState>, vm: MainViewModel, pad: PaddingValu
         if (groups.isEmpty()) item { EmptyState(Icons.Rounded.Inventory2, L.archiveEmpty, L.archiveEmptyText) }
         groups.forEach { g ->
             item(key = "h${g.person.id}") {
-                SectionTitle("${g.person.name} · ${g.settledDebts.sumOf { it.debt.amount }.eur()}", Modifier.animateItem())
+                SectionTitle("${g.person.name} · ${g.settledDebts.sumOf { it.debt.amount }.money()}", Modifier.animateItem())
             }
             items(g.settledDebts, key = { it.debt.id }) { d ->
                 DebtRow(d, personColor(g.person.id), Modifier.animateItem(), onToggle = { vm.setSettled(d.debt, false) }, onLong = {})

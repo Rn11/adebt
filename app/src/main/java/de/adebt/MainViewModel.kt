@@ -56,7 +56,7 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
         val d = Debt(personId = pid, amount = amount, reason = reason?.trim()?.ifBlank { null }, createdAt = now(), dueAt = due)
         val id = dao.insertDebt(d)
         Reminders.schedule(app, d.copy(id = id))
-        emit(UiEvent(L.added(amount.eur(), name.trim()), L.undo) {
+        emit(UiEvent(L.added(amount.money(), name.trim()), L.undo) {
             launch { Reminders.cancel(app, id); dao.deleteDebt(id); removeIfEmpty(pid, created) }
         })
     }
@@ -64,20 +64,20 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
     /** One-tap booking from a person's quick-add template. */
     fun quickAdd(s: PersonState, t: Template): Unit = launch {
         val id = dao.insertDebt(Debt(personId = s.person.id, amount = t.amount, reason = t.reason, createdAt = now()))
-        emit(UiEvent(L.added(t.amount.eur(), s.person.name), L.undo) { launch { dao.deleteDebt(id) } })
+        emit(UiEvent(L.added(t.amount.money(), s.person.name), L.undo) { launch { dao.deleteDebt(id) } })
     }
 
     fun bookTag(t: NfcTag.Data): Unit = launch {
         val (pid, created) = personFor(t.person)
         val id = dao.insertDebt(Debt(personId = pid, amount = t.amount, reason = t.reason, createdAt = now()))
-        emit(UiEvent(L.nfcBooked(t.amount.eur(), t.person), L.undo) {
+        emit(UiEvent(L.nfcBooked(t.amount.money(), t.person), L.undo) {
             launch { dao.deleteDebt(id); removeIfEmpty(pid, created) }
         })
     }
 
     fun addPayment(pid: Long, amount: Long): Unit = launch {
         val id = dao.insertPayment(Payment(personId = pid, amount = amount, createdAt = now()))
-        emit(UiEvent(L.paymentBooked(amount.eur()), L.undo) { launch { dao.deletePayment(id) } })
+        emit(UiEvent(L.paymentBooked(amount.money()), L.undo) { launch { dao.deletePayment(id) } })
     }
 
     fun setSettled(d: Debt, settled: Boolean): Unit = launch {

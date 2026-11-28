@@ -57,6 +57,8 @@ interface Strings {
     val security: String; val appLock: String; val appLockText: String; val appLockUnavailable: String
     val locked: String; val lockedText: String; val unlock: String; val unlockTitle: String
     val widget: String; val widgetText: String
+    val settings: String; val appearance: String; val themeAuto: String; val themeLight: String; val themeDark: String
+    val currency: String; fun currencyAuto(code: String): String; val currencyText: String
 }
 
 object De : Strings {
@@ -133,6 +135,10 @@ object De : Strings {
     override val locked = "Adebt ist gesperrt"; override val lockedText = "Entsperre mit Fingerabdruck oder Geräte-PIN."
     override val unlock = "Entsperren"; override val unlockTitle = "Adebt entsperren"
     override val widget = "Widget"; override val widgetText = "Gesamtsumme und Plus-Knopf auf dem Startbildschirm: Startbildschirm gedrückt halten → Widgets → Adebt."
+    override val settings = "Einstellungen"; override val appearance = "Design"
+    override val themeAuto = "Automatisch"; override val themeLight = "Hell"; override val themeDark = "Dunkel"
+    override val currency = "Währung"; override fun currencyAuto(code: String) = "Automatisch ($code)"
+    override val currencyText = "Gilt für die ganze App. Beträge werden nicht umgerechnet, nur anders angezeigt."
 }
 
 object En : Strings {
@@ -209,4 +215,8 @@ object En : Strings {
     override val locked = "Adebt is locked"; override val lockedText = "Unlock with fingerprint or device PIN."
     override val unlock = "Unlock"; override val unlockTitle = "Unlock Adebt"
     override val widget = "Widget"; override val widgetText = "Total and a plus button on your home screen: long-press the home screen → Widgets → Adebt."
+    override val settings = "Settings"; override val appearance = "Theme"
+    override val themeAuto = "Automatic"; override val themeLight = "Light"; override val themeDark = "Dark"
+    override val currency = "Currency"; override fun currencyAuto(code: String) = "Automatic ($code)"
+    override val currencyText = "Used across the whole app. Amounts are not converted, only shown differently."
 }

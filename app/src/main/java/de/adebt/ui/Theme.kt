@@ -46,7 +46,7 @@ private val PersonColors = listOf(
 fun personColor(id: Long): Color = PersonColors[(id % PersonColors.size).toInt()]
 
 @Composable
-fun AdebtTheme(content: @Composable () -> Unit) {
+fun AdebtTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
     val base = Typography()
     val typo = base.copy(
         displaySmall = base.displaySmall.copy(fontWeight = FontWeight.SemiBold, letterSpacing = (-1).sp),
@@ -56,7 +56,7 @@ fun AdebtTheme(content: @Composable () -> Unit) {
         titleMedium = base.titleMedium.copy(fontWeight = FontWeight.SemiBold),
         labelLarge = base.labelLarge.copy(fontWeight = FontWeight.SemiBold),
     )
-    MaterialTheme(colorScheme = if (isSystemInDarkTheme()) Dark else Light, typography = typo, content = content)
+    MaterialTheme(colorScheme = if (dark) Dark else Light, typography = typo, content = content)
 }
 
 val TextStyle.tabular get() = copy(fontFeatureSettings = "tnum")
