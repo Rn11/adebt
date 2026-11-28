@@ -22,8 +22,8 @@ import javax.crypto.spec.SecretKeySpec
 object Backup {
     private val MAGIC = "ADEBT1".toByteArray()
 
-    class WrongPassword : Exception("Falsches Passwort")
-    class BadFile : Exception("Keine gültige Adebt-Sicherung")
+    class WrongPassword : Exception(L.wrongPassword)
+    class BadFile : Exception(L.badFile)
 
     private fun key(pw: CharArray, salt: ByteArray) = SecretKeySpec(
         SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")

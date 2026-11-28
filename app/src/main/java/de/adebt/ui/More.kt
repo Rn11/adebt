@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 
+import de.adebt.L
 import de.adebt.MainViewModel
 import de.adebt.data.PersonState
 import de.adebt.eur
@@ -40,53 +41,53 @@ fun MoreScreen(vm: MainViewModel, pad: PaddingValues, onArchive: () -> Unit) {
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = pad.calculateTopPadding() + 16.dp, bottom = pad.calculateBottomPadding() + 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item { Text("Mehr", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(bottom = 4.dp)) }
-        item { ActionRow(Icons.Rounded.Inventory2, "Archiv", "Alle erledigten Schulden", onArchive) }
-        item { SectionTitle("Sicherung") }
+        item { Text(L.more, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(bottom = 4.dp)) }
+        item { ActionRow(Icons.Rounded.Inventory2, L.archive, L.archiveSub, onArchive) }
+        item { SectionTitle(L.backup) }
         item {
             AppCard {
                 Text(
-                    "Deine Daten verlassen nie das Gerät. Für einen Handywechsel kannst du eine passwortgeschützte Sicherungsdatei erstellen und z. B. auf einen USB-Stick kopieren.",
+                    L.backupText,
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.height(16.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Button(onClick = { askExportPw = true }, Modifier.weight(1f), shape = RoundedCornerShape(14.dp)) {
-                        Icon(Icons.Rounded.Backup, null); Spacer(Modifier.width(6.dp)); Text("Sichern")
+                        Icon(Icons.Rounded.Backup, null); Spacer(Modifier.width(6.dp)); Text(L.save)
                     }
                     FilledTonalButton(onClick = { importer.launch(arrayOf("*/*")) }, Modifier.weight(1f), shape = RoundedCornerShape(14.dp)) {
-                        Icon(Icons.Rounded.Restore, null); Spacer(Modifier.width(6.dp)); Text("Laden")
+                        Icon(Icons.Rounded.Restore, null); Spacer(Modifier.width(6.dp)); Text(L.load)
                     }
                 }
             }
         }
-        item { SectionTitle("Datenschutz") }
+        item { SectionTitle(L.privacy) }
         item {
             AppCard {
-                Bullet(Icons.Rounded.CloudOff, "Kein Internet", "Die App hat keine Internet-Berechtigung.")
-                Bullet(Icons.Rounded.Lock, "Verschlüsselt", "Datenbank mit SQLCipher (AES-256), Schlüssel im Android-Keystore.")
-                Bullet(Icons.Rounded.Shield, "Kein Google-Backup", "Keine Google-Dienste, kein automatisches Cloud-Backup.")
-                Bullet(Icons.Rounded.Nfc, "NFC", "Tags beschreibst du in der Ansicht einer Person (NFC-Symbol oben rechts).")
+                Bullet(Icons.Rounded.CloudOff, L.noInternet, L.noInternetText)
+                Bullet(Icons.Rounded.Lock, L.encrypted, L.encryptedText)
+                Bullet(Icons.Rounded.Shield, L.noGoogle, L.noGoogleText)
+                Bullet(Icons.Rounded.Nfc, "NFC", L.nfcInfo)
             }
         }
         item {
             Text(
-                "Adebt ${version()} · quelloffen", style = MaterialTheme.typography.bodySmall,
+                "Adebt ${version()} · ${L.openSource}", style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             )
         }
     }
 
     if (askExportPw) PasswordDialog(
-        "Sicherung verschlüsseln", "Ohne dieses Passwort lässt sich die Sicherung nicht öffnen. Bitte gut merken.", confirm = true,
+        L.encryptBackup, L.encryptBackupText, confirm = true,
         onDismiss = { askExportPw = false },
     ) { pw ->
         askExportPw = false; exportPw = pw
-        exporter.launch("adebt-sicherung-${LocalDate.now()}.adebt")
+        exporter.launch("${L.backupFileName}-${LocalDate.now()}.adebt")
     }
     importUri?.let { uri ->
         PasswordDialog(
-            "Sicherung laden", "Achtung: Alle aktuellen Daten werden durch die Sicherung ersetzt.", confirm = false,
+            L.loadBackup, L.loadBackupText, confirm = false,
             onDismiss = { importUri = null },
         ) { pw -> importUri = null; vm.importBackup(uri, pw) }
     }
@@ -135,11 +136,11 @@ fun ArchiveScreen(states: List<PersonState>, vm: MainViewModel, pad: PaddingValu
     ) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onBack, Modifier.offset(x = (-12).dp)) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Zurück") }
-                Text("Archiv", style = MaterialTheme.typography.headlineMedium)
+                IconButton(onClick = onBack, Modifier.offset(x = (-12).dp)) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, L.back) }
+                Text(L.archive, style = MaterialTheme.typography.headlineMedium)
             }
         }
-        if (groups.isEmpty()) item { EmptyState(Icons.Rounded.Inventory2, "Archiv ist leer", "Erledigte Schulden landen automatisch hier.") }
+        if (groups.isEmpty()) item { EmptyState(Icons.Rounded.Inventory2, L.archiveEmpty, L.archiveEmptyText) }
         groups.forEach { g ->
             item(key = "h${g.person.id}") {
                 SectionTitle("${g.person.name} · ${g.settledDebts.sumOf { it.debt.amount }.eur()}", Modifier.animateItem())

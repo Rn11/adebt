@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.adebt.L
 import de.adebt.MainViewModel
 import de.adebt.data.PersonState
 
@@ -70,9 +71,9 @@ fun AdebtApp(vm: MainViewModel) {
             AnimatedVisibility(current in tabs, enter = slideInVertically { it } + fadeIn(), exit = slideOutVertically { it } + fadeOut()) {
                 NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLow, tonalElevation = 0.dp) {
                     val items = listOf(
-                        Triple(Screen.Home, "Übersicht", Icons.Rounded.DonutLarge),
-                        Triple(Screen.Timeline, "Verlauf", Icons.Rounded.Timeline),
-                        Triple(Screen.More, "Mehr", Icons.Rounded.MoreHoriz),
+                        Triple(Screen.Home, L.navHome, Icons.Rounded.DonutLarge),
+                        Triple(Screen.Timeline, L.navTimeline, Icons.Rounded.Timeline),
+                        Triple(Screen.More, L.navMore, Icons.Rounded.MoreHoriz),
                     )
                     items.forEach { (s, label, icon) ->
                         NavigationBarItem(
@@ -90,7 +91,7 @@ fun AdebtApp(vm: MainViewModel) {
                 ExtendedFloatingActionButton(
                     onClick = { addFor = "" },
                     icon = { Icon(Icons.Rounded.Add, null) },
-                    text = { Text("Neue Schuld") },
+                    text = { Text(L.newDebt) },
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary,
                 )

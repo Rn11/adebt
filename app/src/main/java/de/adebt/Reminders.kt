@@ -24,8 +24,8 @@ object Reminders {
     private const val CHANNEL = "faellig"
 
     fun createChannel(ctx: Context) {
-        val ch = NotificationChannel(CHANNEL, "Fälligkeiten", NotificationManager.IMPORTANCE_DEFAULT)
-        ch.description = "Erinnerung, wenn eine Schuld fällig wird"
+        val ch = NotificationChannel(CHANNEL, L.channelName, NotificationManager.IMPORTANCE_DEFAULT)
+        ch.description = L.channelDesc
         ctx.getSystemService(NotificationManager::class.java).createNotificationChannel(ch)
     }
 
@@ -79,8 +79,8 @@ class ReminderReceiver : BroadcastReceiver() {
                 for (s in states) {
                     val d = s.active.firstOrNull { it.debt.id == id } ?: continue
                     Reminders.show(
-                        ctx, id, "${s.person.name}: ${d.open.eur()} fällig",
-                        d.debt.reason ?: "Heute ist eine Schuld fällig.",
+                        ctx, id, L.dueNotif(s.person.name, d.open.eur()),
+                        d.debt.reason ?: L.dueNotifText,
                     )
                 }
             } finally {

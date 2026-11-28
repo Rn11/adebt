@@ -34,16 +34,16 @@ fun HomeScreen(states: List<PersonState>?, pad: PaddingValues, onPerson: (Long) 
         item(key = "hdr") {
             Column(Modifier.padding(bottom = 4.dp)) {
                 Text("Adebt", style = MaterialTheme.typography.headlineMedium)
-                Text("Wer dir noch etwas schuldet", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(L.homeSubtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         item(key = "ring") { RingCard(open, total) }
         if (states != null && all.isEmpty()) item(key = "empty") {
-            EmptyState(Icons.Rounded.Savings, "Noch keine Schulden", "Tippe auf „Neue Schuld“, um den ersten Eintrag in Sekunden zu erfassen.")
+            EmptyState(Icons.Rounded.Savings, L.noDebts, L.noDebtsText)
         }
-        if (open.isNotEmpty()) item(key = "h1") { SectionTitle("Offen · ${open.size}", Modifier.animateItem()) }
+        if (open.isNotEmpty()) item(key = "h1") { SectionTitle(L.openCount(open.size), Modifier.animateItem()) }
         items(open, key = { it.person.id }) { PersonRow(it, Modifier.animateItem()) { onPerson(it.person.id) } }
-        if (done.isNotEmpty()) item(key = "h2") { SectionTitle("Beglichen", Modifier.animateItem()) }
+        if (done.isNotEmpty()) item(key = "h2") { SectionTitle(L.settledSection, Modifier.animateItem()) }
         items(done, key = { "d${it.person.id}" }) { PersonRow(it, Modifier.animateItem().alpha(0.7f)) { onPerson(it.person.id) } }
     }
 }
@@ -56,10 +56,10 @@ private fun RingCard(open: List<PersonState>, total: Long) {
             modifier = Modifier.align(Alignment.CenterHorizontally).size(220.dp),
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("Offen gesamt", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(L.openTotal, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 AnimatedAmount(total, MaterialTheme.typography.headlineMedium)
                 Text(
-                    when (open.size) { 0 -> "alles beglichen"; 1 -> "bei 1 Person"; else -> "bei ${open.size} Personen" },
+                    L.atPersons(open.size),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -101,9 +101,9 @@ fun PersonRow(s: PersonState, modifier: Modifier = Modifier, onClick: () -> Unit
                     Text(s.person.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     val overdue = s.nextDue?.let { isOverdue(it) } == true
                     val sub = when {
-                        s.active.isEmpty() -> "Alles beglichen"
+                        s.active.isEmpty() -> L.allSettled
                         else -> buildString {
-                            append(if (s.active.size == 1) "1 offener Posten" else "${s.active.size} offene Posten")
+                            append(L.openItems(s.active.size))
                             s.nextDue?.let { append(" · "); append(dueLabel(it)) }
                         }
                     }
@@ -120,7 +120,7 @@ fun PersonRow(s: PersonState, modifier: Modifier = Modifier, onClick: () -> Unit
                 SoftProgress(s.progress, color = color)
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    "${(s.progress * 100).roundToInt()} % von ${s.activeTotal.eur()} zurückgezahlt",
+                    L.repaidOf((s.progress * 100).roundToInt(), s.activeTotal.eur()),
                     style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }

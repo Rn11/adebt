@@ -8,10 +8,10 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private val eurFmt = NumberFormat.getCurrencyInstance(Locale.GERMANY)
-private val dateFmt = DateTimeFormatter.ofPattern("d. MMM yyyy", Locale.GERMAN)
-private val shortFmt = DateTimeFormatter.ofPattern("d. MMM", Locale.GERMAN)
-private val monthFmt = DateTimeFormatter.ofPattern("LLLL yyyy", Locale.GERMAN)
+private val eurFmt get() = NumberFormat.getCurrencyInstance(Locale.getDefault()).apply { currency = java.util.Currency.getInstance("EUR") }
+private val dateFmt get() = DateTimeFormatter.ofPattern(L.datePattern, Locale.getDefault())
+private val shortFmt get() = DateTimeFormatter.ofPattern(L.shortDatePattern, Locale.getDefault())
+private val monthFmt get() = DateTimeFormatter.ofPattern("LLLL yyyy", Locale.getDefault())
 const val DAY = 86_400_000L
 
 fun Long.eur(): String = eurFmt.format(this / 100.0)
@@ -32,9 +32,9 @@ fun Long.localDate(): LocalDate = Instant.ofEpochMilli(this).atZone(ZoneId.syste
 fun LocalDate.label(): String {
     val today = LocalDate.now()
     return when (this) {
-        today -> "Heute"
-        today.minusDays(1) -> "Gestern"
-        today.plusDays(1) -> "Morgen"
+        today -> L.today
+        today.minusDays(1) -> L.yesterday
+        today.plusDays(1) -> L.tomorrow
         else -> if (year == today.year) format(shortFmt) else format(dateFmt)
     }
 }
@@ -45,4 +45,4 @@ fun Long.monthLabel(): String = localDate().format(monthFmt)
 /** Fälligkeitsdatum ist als UTC-Mitternacht gespeichert (wie vom DatePicker geliefert). */
 fun dueDate(due: Long): LocalDate = LocalDate.ofEpochDay(Math.floorDiv(due, DAY))
 fun isOverdue(due: Long) = dueDate(due).isBefore(LocalDate.now())
-fun dueLabel(due: Long): String = if (isOverdue(due)) "überfällig seit ${dueDate(due).label()}" else "fällig ${dueDate(due).label()}"
+fun dueLabel(due: Long): String = if (isOverdue(due)) L.overdueSince(dueDate(due).label()) else L.dueOn(dueDate(due).label())

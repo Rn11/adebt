@@ -48,13 +48,13 @@ object NfcTag {
         if (ndef != null) {
             ndef.connect()
             try {
-                if (!ndef.isWritable) error("Dieser Tag ist schreibgeschützt.")
-                if (ndef.maxSize < msg.byteArrayLength) error("Der Tag hat zu wenig Speicher.")
+                if (!ndef.isWritable) error(L.tagReadOnly)
+                if (ndef.maxSize < msg.byteArrayLength) error(L.tagTooSmall)
                 ndef.writeNdefMessage(msg)
             } finally { runCatching { ndef.close() } }
             return
         }
-        val f = NdefFormatable.get(tag) ?: error("Dieser Tag-Typ wird nicht unterstützt.")
+        val f = NdefFormatable.get(tag) ?: error(L.tagUnsupported)
         f.connect()
         try { f.format(msg) } finally { runCatching { f.close() } }
     }
@@ -84,7 +84,7 @@ class NfcController(private val activity: Activity) {
         adapter?.enableReaderMode(activity, { tag ->
             val (msg, cb) = pending ?: return@enableReaderMode
             val err = runCatching { NfcTag.write(tag, msg) }.exceptionOrNull()?.let {
-                if (it is IllegalStateException) it.message else "Schreiben fehlgeschlagen. Tag ruhig halten und erneut versuchen."
+                if (it is IllegalStateException) it.message else L.tagWriteFailed
             }
             activity.runOnUiThread {
                 if (err == null) stop()

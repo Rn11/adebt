@@ -33,11 +33,11 @@ fun TimelineScreen(states: List<PersonState>, pad: PaddingValues) {
     ) {
         item(key = "hdr") {
             Column(Modifier.padding(bottom = 12.dp)) {
-                Text("Verlauf", style = MaterialTheme.typography.headlineMedium)
-                Text("Wann was entstanden ist – und was noch offen ist", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(L.timelineTitle, style = MaterialTheme.typography.headlineMedium)
+                Text(L.timelineSub, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        if (events.isEmpty()) item(key = "empty") { EmptyState(Icons.Rounded.Timeline, "Noch nichts passiert", "Hier erscheinen alle Schulden und Zahlungen als Zeitstrahl.") }
+        if (events.isEmpty()) item(key = "empty") { EmptyState(Icons.Rounded.Timeline, L.nothingYet, L.nothingYetText) }
         timelineItems(events, showPerson = true)
     }
 }
@@ -79,19 +79,19 @@ private fun TimelineRow(e: TimelineEvent, showPerson: Boolean, isLast: Boolean, 
             val open = !e.d.settled
             Quint(
                 if (open) pc else cs.outline,
-                (if (showPerson) "${e.person.name} · " else "") + (e.d.debt.reason ?: "Schuld"),
-                if (open) (if (e.d.paid > 0) "noch ${e.d.open.eur()} offen" else "offen") + (e.d.debt.dueAt?.let { " · ${dueLabel(it)}" } ?: "")
-                else "erledigt ${e.d.settledAt?.dateLabel() ?: ""}",
+                (if (showPerson) "${e.person.name} · " else "") + (e.d.debt.reason ?: L.debtWord),
+                if (open) (if (e.d.paid > 0) L.stillOpenAmount(e.d.open.eur()) else L.openWord) + (e.d.debt.dueAt?.let { " · ${dueLabel(it)}" } ?: "")
+                else L.doneOn(e.d.settledAt?.dateLabel() ?: ""),
                 "+${e.d.debt.amount.eur()}", if (open) cs.onSurface else cs.onSurfaceVariant,
             )
         }
         is TimelineEvent.Paid -> Quint(
-            cs.tertiary, if (showPerson) "${e.person.name} hat gezahlt" else "Zahlung erhalten",
-            "mit ältesten Posten verrechnet", "−${e.p.amount.eur()}", cs.tertiary,
+            cs.tertiary, if (showPerson) L.hasPaid(e.person.name) else L.paymentReceived,
+            L.fifoApplied, "−${e.p.amount.eur()}", cs.tertiary,
         )
         is TimelineEvent.Settled -> Quint(
-            cs.tertiary, (if (showPerson) "${e.person.name} · " else "") + "${e.d.debt.reason ?: "Posten"} erledigt",
-            "manuell abgehakt", "✓", cs.tertiary,
+            cs.tertiary, (if (showPerson) "${e.person.name} · " else "") + L.itemDone(e.d.debt.reason ?: L.itemWord),
+            L.manuallyChecked, "✓", cs.tertiary,
         )
     }
     val line = cs.outlineVariant

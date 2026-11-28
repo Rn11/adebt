@@ -59,9 +59,9 @@ fun AddDebtSheet(
             Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 24.dp).imePadding(),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Text("Neue Schuld", style = MaterialTheme.typography.headlineSmall)
+            Text(L.newDebt, style = MaterialTheme.typography.headlineSmall)
             OutlinedTextField(
-                name, { name = it }, label = { Text("Wer schuldet dir etwas?") }, singleLine = true, shape = fieldShape,
+                name, { name = it }, label = { Text(L.whoOwes) }, singleLine = true, shape = fieldShape,
                 leadingIcon = { Icon(Icons.Rounded.Person, null) },
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next),
                 modifier = Modifier.fillMaxWidth().focusRequester(nameFocus),
@@ -76,7 +76,7 @@ fun AddDebtSheet(
             }
             OutlinedTextField(
                 amount, { amount = it.filter { c -> c.isDigit() || c == ',' || c == '.' } },
-                label = { Text("Betrag") }, singleLine = true, shape = fieldShape,
+                label = { Text(L.amount) }, singleLine = true, shape = fieldShape,
                 suffix = { Text("€") },
                 textStyle = MaterialTheme.typography.headlineSmall.tabular,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
@@ -88,7 +88,7 @@ fun AddDebtSheet(
                 }
             }
             OutlinedTextField(
-                reason, { reason = it }, label = { Text("Grund (optional)") }, singleLine = true, shape = fieldShape,
+                reason, { reason = it }, label = { Text(L.reasonOpt) }, singleLine = true, shape = fieldShape,
                 leadingIcon = { Icon(Icons.Rounded.Notes, null) },
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
                 modifier = Modifier.fillMaxWidth(),
@@ -96,9 +96,9 @@ fun AddDebtSheet(
             InputChip(
                 selected = due != null,
                 onClick = { pickDate = true },
-                label = { Text(due?.let { "Fällig am ${dueDate(it).label()}" } ?: "Fälligkeit & Erinnerung") },
+                label = { Text(due?.let { L.dueAt(dueDate(it).label()) } ?: L.dueAndReminder) },
                 leadingIcon = { Icon(Icons.Rounded.Event, null, Modifier.size(18.dp)) },
-                trailingIcon = due?.let { { IconButton(onClick = { due = null }, Modifier.size(20.dp)) { Icon(Icons.Rounded.Close, "Entfernen", Modifier.size(16.dp)) } } },
+                trailingIcon = due?.let { { IconButton(onClick = { due = null }, Modifier.size(20.dp)) { Icon(Icons.Rounded.Close, L.remove, Modifier.size(16.dp)) } } },
                 shape = CircleShape,
             )
             Button(
@@ -108,7 +108,7 @@ fun AddDebtSheet(
                 shape = fieldShape,
             ) {
                 Icon(Icons.Rounded.Check, null); Spacer(Modifier.width(8.dp))
-                Text(cents?.let { "${it.eur()} speichern" } ?: "Speichern")
+                Text(cents?.let { L.saveAmount(it.eur()) } ?: L.saveBtn)
             }
         }
     }
@@ -118,9 +118,9 @@ fun AddDebtSheet(
         DatePickerDialog(
             onDismissRequest = { pickDate = false },
             confirmButton = {
-                TextButton(onClick = { due = state.selectedDateMillis; pickDate = false; if (due != null) onDueChosen() }) { Text("Übernehmen") }
+                TextButton(onClick = { due = state.selectedDateMillis; pickDate = false; if (due != null) onDueChosen() }) { Text(L.apply) }
             },
-            dismissButton = { TextButton(onClick = { pickDate = false }) { Text("Abbrechen") } },
+            dismissButton = { TextButton(onClick = { pickDate = false }) { Text(L.cancel) } },
         ) { DatePicker(state, showModeToggle = false) }
     }
 }
@@ -133,22 +133,22 @@ fun PaymentDialog(open: Long, onDismiss: () -> Unit, onPay: (Long) -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(Icons.Rounded.Payments, null) },
-        title = { Text("Zahlung erfassen") },
+        title = { Text(L.recordPayment) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Wird automatisch mit den ältesten offenen Posten verrechnet.", style = MaterialTheme.typography.bodyMedium)
+                Text(L.fifoHint, style = MaterialTheme.typography.bodyMedium)
                 OutlinedTextField(
                     amount, { amount = it.filter { c -> c.isDigit() || c == ',' || c == '.' } },
-                    label = { Text("Betrag") }, suffix = { Text("€") }, singleLine = true, shape = fieldShape,
+                    label = { Text(L.amount) }, suffix = { Text("€") }, singleLine = true, shape = fieldShape,
                     isError = cents != null && cents > open,
-                    supportingText = { if (cents != null && cents > open) Text("Höchstens ${open.eur()} offen") },
+                    supportingText = { if (cents != null && cents > open) Text(L.atMostOpen(open.eur())) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 )
-                AssistChip(onClick = { amount = centsToInput(open) }, label = { Text("Alles: ${open.eur()}") }, shape = CircleShape)
+                AssistChip(onClick = { amount = centsToInput(open) }, label = { Text(L.all(open.eur())) }, shape = CircleShape)
             }
         },
-        confirmButton = { Button(onClick = { onPay(cents!!) }, enabled = ok) { Text("Verrechnen") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } },
+        confirmButton = { Button(onClick = { onPay(cents!!) }, enabled = ok) { Text(L.settle) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(L.cancel) } },
     )
 }
 
@@ -166,27 +166,27 @@ fun NfcWriteDialog(personName: String, onDismiss: () -> Unit) {
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("NFC-Tag beschreiben") },
+        title = { Text(L.writeTag) },
         text = {
             AnimatedContent(stage, label = "nfc") { st ->
                 when {
-                    nfc == null || !nfc.available -> Text("Dieses Gerät hat kein NFC.")
+                    nfc == null || !nfc.available -> Text(L.noNfc)
                     st == 0 -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text("Beim Scannen wird sofort eine Schuld für $personName gebucht – auch wenn Adebt geschlossen ist.", style = MaterialTheme.typography.bodyMedium)
+                        Text(L.nfcHint(personName), style = MaterialTheme.typography.bodyMedium)
                         OutlinedTextField(
                             amount, { amount = it.filter { c -> c.isDigit() || c == ',' || c == '.' } },
-                            label = { Text("Betrag pro Scan") }, suffix = { Text("€") }, singleLine = true, shape = fieldShape,
+                            label = { Text(L.amountPerScan) }, suffix = { Text("€") }, singleLine = true, shape = fieldShape,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         )
-                        OutlinedTextField(reason, { reason = it }, label = { Text("Grund (optional)") }, singleLine = true, shape = fieldShape)
+                        OutlinedTextField(reason, { reason = it }, label = { Text(L.reasonOpt) }, singleLine = true, shape = fieldShape)
                         if (!nfc.enabled) TextButton(onClick = { ctx.startActivity(Intent(Settings.ACTION_NFC_SETTINGS)) }) {
-                            Icon(Icons.Rounded.Settings, null); Spacer(Modifier.width(6.dp)); Text("NFC ist aus – einschalten")
+                            Icon(Icons.Rounded.Settings, null); Spacer(Modifier.width(6.dp)); Text(L.nfcOff)
                         }
                     }
                     st == 1 -> Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                         NfcPulse()
                         Spacer(Modifier.height(16.dp))
-                        Text("Halte jetzt den Tag an die Rückseite deines Handys.", textAlign = TextAlign.Center)
+                        Text(L.holdTag, textAlign = TextAlign.Center)
                         error?.let { Spacer(Modifier.height(8.dp)); Text(it, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center) }
                     }
                     else -> Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -196,7 +196,7 @@ fun NfcWriteDialog(personName: String, onDismiss: () -> Unit) {
                             Icon(Icons.Rounded.Check, null, tint = MaterialTheme.colorScheme.surface, modifier = Modifier.size(40.dp))
                         }
                         Spacer(Modifier.height(12.dp))
-                        Text("Tag beschrieben!", style = MaterialTheme.typography.titleMedium)
+                        Text(L.tagWritten, style = MaterialTheme.typography.titleMedium)
                     }
                 }
             }
@@ -210,9 +210,9 @@ fun NfcWriteDialog(personName: String, onDismiss: () -> Unit) {
                         if (err == null) stage = 2 else error = err
                     }
                 },
-            ) { Text("Tag beschreiben") }
+            ) { Text(L.writeTag) }
         },
-        dismissButton = { if (stage != 2) TextButton(onClick = onDismiss) { Text(if (stage == 0) "Abbrechen" else "Schließen") } },
+        dismissButton = { if (stage != 2) TextButton(onClick = onDismiss) { Text(if (stage == 0) L.cancel else L.close) } },
     )
 }
 
@@ -248,20 +248,20 @@ fun PasswordDialog(title: String, text: String, confirm: Boolean, onDismiss: () 
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(text, style = MaterialTheme.typography.bodyMedium)
                 OutlinedTextField(
-                    pw, { pw = it }, label = { Text("Passwort") }, singleLine = true, shape = fieldShape,
+                    pw, { pw = it }, label = { Text(L.password) }, singleLine = true, shape = fieldShape,
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                    supportingText = { if (confirm) Text("Mindestens 6 Zeichen") },
+                    supportingText = { if (confirm) Text(L.min6) },
                 )
                 if (confirm) OutlinedTextField(
-                    pw2, { pw2 = it }, label = { Text("Wiederholen") }, singleLine = true, shape = fieldShape,
+                    pw2, { pw2 = it }, label = { Text(L.repeat) }, singleLine = true, shape = fieldShape,
                     visualTransformation = PasswordVisualTransformation(), isError = pw2.isNotEmpty() && pw != pw2,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 )
             }
         },
-        confirmButton = { Button(onClick = { onOk(pw.toCharArray()) }, enabled = valid) { Text("Weiter") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } },
+        confirmButton = { Button(onClick = { onOk(pw.toCharArray()) }, enabled = valid) { Text(L.next) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(L.cancel) } },
     )
 }
 
@@ -274,7 +274,7 @@ fun ConfirmDialog(title: String, text: String, action: String, onDismiss: () -> 
         confirmButton = {
             Button(onClick = { onOk(); onDismiss() }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)) { Text(action) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(L.cancel) } },
     )
 }
 
@@ -283,9 +283,9 @@ fun RenameDialog(current: String, onDismiss: () -> Unit, onOk: (String) -> Unit)
     var name by remember { mutableStateOf(current) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Umbenennen") },
+        title = { Text(L.rename) },
         text = { OutlinedTextField(name, { name = it }, singleLine = true, shape = fieldShape) },
-        confirmButton = { Button(onClick = { onOk(name); onDismiss() }, enabled = name.isNotBlank()) { Text("Speichern") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } },
+        confirmButton = { Button(onClick = { onOk(name); onDismiss() }, enabled = name.isNotBlank()) { Text(L.saveBtn) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(L.cancel) } },
     )
 }

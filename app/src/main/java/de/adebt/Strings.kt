@@ -1,0 +1,181 @@
+package de.adebt
+
+import java.util.Locale
+
+/** Alle UI-Texte. Sprache folgt der Systemsprache: Deutsch, sonst Englisch. */
+val L: Strings get() = if (Locale.getDefault().language == "de") De else En
+
+interface Strings {
+    val datePattern: String; val shortDatePattern: String
+    val today: String; val yesterday: String; val tomorrow: String
+    fun overdueSince(d: String): String; fun dueOn(d: String): String
+    fun added(amount: String, name: String): String
+    fun nfcBooked(amount: String, name: String): String
+    fun paymentBooked(amount: String): String
+    val undo: String; val markedDone: String; val entryDeleted: String
+    fun deleted(name: String): String
+    val backupSaved: String; fun backupFailed(m: String?): String; val backupRestored: String; val restoreFailed: String
+    val wrongPassword: String; val badFile: String
+    val tagReadOnly: String; val tagTooSmall: String; val tagUnsupported: String; val tagWriteFailed: String
+    val channelName: String; val channelDesc: String; fun dueNotif(name: String, amount: String): String; val dueNotifText: String
+    val navHome: String; val navTimeline: String; val navMore: String; val newDebt: String
+    val homeSubtitle: String; val noDebts: String; val noDebtsText: String
+    fun openCount(n: Int): String; val settledSection: String; val openTotal: String
+    fun atPersons(n: Int): String; val allSettled: String; fun openItems(n: Int): String
+    fun repaidOf(pct: Int, total: String): String
+    val more: String; val archive: String; val archiveSub: String; val backup: String; val backupText: String
+    val save: String; val load: String; val privacy: String
+    val noInternet: String; val noInternetText: String; val encrypted: String; val encryptedText: String
+    val noGoogle: String; val noGoogleText: String; val nfcInfo: String; val openSource: String
+    val encryptBackup: String; val encryptBackupText: String; val loadBackup: String; val loadBackupText: String
+    val backupFileName: String
+    val back: String; val archiveEmpty: String; val archiveEmptyText: String
+    val writeTag: String; val rename: String; val deletePerson: String; val stillOpen: String
+    fun credit(a: String): String; val payment: String; val debt: String
+    val tabOpen: String; val tabReview: String; val tabHistory: String
+    val noOpenItems: String; fun owesNothing(name: String): String; fun doneCount(n: Int): String
+    val hide: String; val show: String; val noEntries: String
+    fun deletePersonQ(name: String): String; val deletePersonText: String; val delete: String
+    val deleteEntryQ: String; fun willBeRemoved(what: String): String
+    val noReason: String; fun doneOn(d: String): String; fun paidOf(paid: String, total: String): String
+    val r30: String; val r3m: String; val r6m: String; val r12m: String; val rAll: String
+    val cumulative: String; val created: String; val repaid: String; val open: String
+    fun entriesInRange(n: Int): String; val avg: String
+    val whoOwes: String; val amount: String; val reasonOpt: String
+    fun dueAt(d: String): String; val dueAndReminder: String; val remove: String; fun saveAmount(a: String): String
+    val apply: String; val cancel: String; val saveBtn: String
+    val recordPayment: String; val fifoHint: String; fun atMostOpen(a: String): String; fun all(a: String): String; val settle: String
+    val noNfc: String; fun nfcHint(name: String): String; val amountPerScan: String; val nfcOff: String
+    val holdTag: String; val tagWritten: String; val close: String
+    val password: String; val min6: String; val repeat: String; val next: String
+    val timelineTitle: String; val timelineSub: String; val nothingYet: String; val nothingYetText: String
+    val debtWord: String; fun stillOpenAmount(a: String): String; val openWord: String
+    fun hasPaid(name: String): String; val paymentReceived: String; val fifoApplied: String
+    fun itemDone(what: String): String; val itemWord: String; val manuallyChecked: String
+}
+
+object De : Strings {
+    override val datePattern = "d. MMM yyyy"; override val shortDatePattern = "d. MMM"
+    override val today = "Heute"; override val yesterday = "Gestern"; override val tomorrow = "Morgen"
+    override fun overdueSince(d: String) = "überfällig seit $d"; override fun dueOn(d: String) = "fällig $d"
+    override fun added(amount: String, name: String) = "$amount für $name erfasst"
+    override fun nfcBooked(amount: String, name: String) = "NFC: $amount für $name gebucht"
+    override fun paymentBooked(amount: String) = "Zahlung über $amount verrechnet"
+    override val undo = "Rückgängig"; override val markedDone = "Als erledigt markiert"; override val entryDeleted = "Eintrag gelöscht"
+    override fun deleted(name: String) = "$name gelöscht"
+    override val backupSaved = "Sicherung gespeichert"; override fun backupFailed(m: String?) = "Sicherung fehlgeschlagen" + (m?.let { ": $it" } ?: "")
+    override val backupRestored = "Sicherung wiederhergestellt"; override val restoreFailed = "Wiederherstellen fehlgeschlagen"
+    override val wrongPassword = "Falsches Passwort"; override val badFile = "Keine gültige Adebt-Sicherung"
+    override val tagReadOnly = "Dieser Tag ist schreibgeschützt."; override val tagTooSmall = "Der Tag hat zu wenig Speicher."
+    override val tagUnsupported = "Dieser Tag-Typ wird nicht unterstützt."; override val tagWriteFailed = "Schreiben fehlgeschlagen. Tag ruhig halten und erneut versuchen."
+    override val channelName = "Fälligkeiten"; override val channelDesc = "Erinnerung, wenn eine Schuld fällig wird"
+    override fun dueNotif(name: String, amount: String) = "$name: $amount fällig"; override val dueNotifText = "Heute ist eine Schuld fällig."
+    override val navHome = "Übersicht"; override val navTimeline = "Verlauf"; override val navMore = "Mehr"; override val newDebt = "Neue Schuld"
+    override val homeSubtitle = "Wer dir noch etwas schuldet"; override val noDebts = "Noch keine Schulden"
+    override val noDebtsText = "Tippe auf „Neue Schuld“, um den ersten Eintrag in Sekunden zu erfassen."
+    override fun openCount(n: Int) = "Offen · $n"; override val settledSection = "Beglichen"; override val openTotal = "Offen gesamt"
+    override fun atPersons(n: Int) = when (n) { 0 -> "alles beglichen"; 1 -> "bei 1 Person"; else -> "bei $n Personen" }
+    override val allSettled = "Alles beglichen"; override fun openItems(n: Int) = if (n == 1) "1 offener Posten" else "$n offene Posten"
+    override fun repaidOf(pct: Int, total: String) = "$pct % von $total zurückgezahlt"
+    override val more = "Mehr"; override val archive = "Archiv"; override val archiveSub = "Alle erledigten Schulden"; override val backup = "Sicherung"
+    override val backupText = "Deine Daten verlassen nie das Gerät. Für einen Handywechsel kannst du eine passwortgeschützte Sicherungsdatei erstellen und z. B. auf einen USB-Stick kopieren."
+    override val save = "Sichern"; override val load = "Laden"; override val privacy = "Datenschutz"
+    override val noInternet = "Kein Internet"; override val noInternetText = "Die App hat keine Internet-Berechtigung."
+    override val encrypted = "Verschlüsselt"; override val encryptedText = "Datenbank mit SQLCipher (AES-256), Schlüssel im Android-Keystore."
+    override val noGoogle = "Kein Google-Backup"; override val noGoogleText = "Keine Google-Dienste, kein automatisches Cloud-Backup."
+    override val nfcInfo = "Tags beschreibst du in der Ansicht einer Person (NFC-Symbol oben rechts)."; override val openSource = "quelloffen"
+    override val encryptBackup = "Sicherung verschlüsseln"; override val encryptBackupText = "Ohne dieses Passwort lässt sich die Sicherung nicht öffnen. Bitte gut merken."
+    override val loadBackup = "Sicherung laden"; override val loadBackupText = "Achtung: Alle aktuellen Daten werden durch die Sicherung ersetzt."
+    override val backupFileName = "adebt-sicherung"
+    override val back = "Zurück"; override val archiveEmpty = "Archiv ist leer"; override val archiveEmptyText = "Erledigte Schulden landen automatisch hier."
+    override val writeTag = "NFC-Tag beschreiben"; override val rename = "Umbenennen"; override val deletePerson = "Person löschen"; override val stillOpen = "noch offen"
+    override fun credit(a: String) = "Guthaben: $a"; override val payment = "Zahlung"; override val debt = "Schuld"
+    override val tabOpen = "Offen"; override val tabReview = "Rückblick"; override val tabHistory = "Verlauf"
+    override val noOpenItems = "Keine offenen Posten"; override fun owesNothing(name: String) = "$name schuldet dir gerade nichts."
+    override fun doneCount(n: Int) = "Erledigt · $n"
+    override val hide = "Ausblenden"; override val show = "Anzeigen"; override val noEntries = "Noch keine Einträge."
+    override fun deletePersonQ(name: String) = "$name löschen?"; override val deletePersonText = "Alle Schulden und Zahlungen dieser Person werden endgültig entfernt."
+    override val delete = "Löschen"; override val deleteEntryQ = "Eintrag löschen?"; override fun willBeRemoved(what: String) = "$what wird entfernt."
+    override val noReason = "Ohne Grund"; override fun doneOn(d: String) = "erledigt $d"; override fun paidOf(paid: String, total: String) = "$paid von $total bezahlt"
+    override val r30 = "30 Tage"; override val r3m = "3 Monate"; override val r6m = "6 Monate"; override val r12m = "12 Monate"; override val rAll = "Gesamt"
+    override val cumulative = "Kumulierte Schulden"; override val created = "Entstanden"; override val repaid = "Beglichen"; override val open = "Offen"
+    override fun entriesInRange(n: Int) = "$n Einträge im Zeitraum"; override val avg = "Ø"
+    override val whoOwes = "Wer schuldet dir etwas?"; override val amount = "Betrag"; override val reasonOpt = "Grund (optional)"
+    override fun dueAt(d: String) = "Fällig am $d"; override val dueAndReminder = "Fälligkeit & Erinnerung"; override val remove = "Entfernen"
+    override fun saveAmount(a: String) = "$a speichern"; override val apply = "Übernehmen"; override val cancel = "Abbrechen"; override val saveBtn = "Speichern"
+    override val recordPayment = "Zahlung erfassen"; override val fifoHint = "Wird automatisch mit den ältesten offenen Posten verrechnet."
+    override fun atMostOpen(a: String) = "Höchstens $a offen"; override fun all(a: String) = "Alles: $a"; override val settle = "Verrechnen"
+    override val noNfc = "Dieses Gerät hat kein NFC."
+    override fun nfcHint(name: String) = "Beim Scannen wird sofort eine Schuld für $name gebucht – auch wenn Adebt geschlossen ist."
+    override val amountPerScan = "Betrag pro Scan"; override val nfcOff = "NFC ist aus – einschalten"
+    override val holdTag = "Halte jetzt den Tag an die Rückseite deines Handys."; override val tagWritten = "Tag beschrieben!"; override val close = "Schließen"
+    override val password = "Passwort"; override val min6 = "Mindestens 6 Zeichen"; override val repeat = "Wiederholen"; override val next = "Weiter"
+    override val timelineTitle = "Verlauf"; override val timelineSub = "Wann was entstanden ist – und was noch offen ist"
+    override val nothingYet = "Noch nichts passiert"; override val nothingYetText = "Hier erscheinen alle Schulden und Zahlungen als Zeitstrahl."
+    override val debtWord = "Schuld"; override fun stillOpenAmount(a: String) = "noch $a offen"; override val openWord = "offen"
+    override fun hasPaid(name: String) = "$name hat gezahlt"; override val paymentReceived = "Zahlung erhalten"; override val fifoApplied = "mit ältesten Posten verrechnet"
+    override fun itemDone(what: String) = "$what erledigt"; override val itemWord = "Posten"; override val manuallyChecked = "manuell abgehakt"
+}
+
+object En : Strings {
+    override val datePattern = "MMM d, yyyy"; override val shortDatePattern = "MMM d"
+    override val today = "Today"; override val yesterday = "Yesterday"; override val tomorrow = "Tomorrow"
+    override fun overdueSince(d: String) = "overdue since $d"; override fun dueOn(d: String) = "due $d"
+    override fun added(amount: String, name: String) = "$amount added for $name"
+    override fun nfcBooked(amount: String, name: String) = "NFC: $amount booked for $name"
+    override fun paymentBooked(amount: String) = "Payment of $amount applied"
+    override val undo = "Undo"; override val markedDone = "Marked as settled"; override val entryDeleted = "Entry deleted"
+    override fun deleted(name: String) = "$name deleted"
+    override val backupSaved = "Backup saved"; override fun backupFailed(m: String?) = "Backup failed" + (m?.let { ": $it" } ?: "")
+    override val backupRestored = "Backup restored"; override val restoreFailed = "Restore failed"
+    override val wrongPassword = "Wrong password"; override val badFile = "Not a valid Adebt backup"
+    override val tagReadOnly = "This tag is read-only."; override val tagTooSmall = "The tag doesn't have enough memory."
+    override val tagUnsupported = "This tag type isn't supported."; override val tagWriteFailed = "Writing failed. Hold the tag still and try again."
+    override val channelName = "Due dates"; override val channelDesc = "Reminder when a debt is due"
+    override fun dueNotif(name: String, amount: String) = "$name: $amount due"; override val dueNotifText = "A debt is due today."
+    override val navHome = "Overview"; override val navTimeline = "Timeline"; override val navMore = "More"; override val newDebt = "New debt"
+    override val homeSubtitle = "Who still owes you"; override val noDebts = "No debts yet"
+    override val noDebtsText = "Tap “New debt” to add your first entry in seconds."
+    override fun openCount(n: Int) = "Open · $n"; override val settledSection = "Settled"; override val openTotal = "Total open"
+    override fun atPersons(n: Int) = when (n) { 0 -> "all settled"; 1 -> "from 1 person"; else -> "from $n people" }
+    override val allSettled = "All settled"; override fun openItems(n: Int) = if (n == 1) "1 open item" else "$n open items"
+    override fun repaidOf(pct: Int, total: String) = "$pct % of $total paid back"
+    override val more = "More"; override val archive = "Archive"; override val archiveSub = "All settled debts"; override val backup = "Backup"
+    override val backupText = "Your data never leaves the device. When switching phones, create a password-protected backup file and copy it, e.g. to a USB stick."
+    override val save = "Back up"; override val load = "Restore"; override val privacy = "Privacy"
+    override val noInternet = "No internet"; override val noInternetText = "The app has no internet permission."
+    override val encrypted = "Encrypted"; override val encryptedText = "Database encrypted with SQLCipher (AES-256), key in the Android Keystore."
+    override val noGoogle = "No Google backup"; override val noGoogleText = "No Google services, no automatic cloud backup."
+    override val nfcInfo = "Write tags from a person's page (NFC icon at the top right)."; override val openSource = "open source"
+    override val encryptBackup = "Encrypt backup"; override val encryptBackupText = "The backup can't be opened without this password. Keep it safe."
+    override val loadBackup = "Restore backup"; override val loadBackupText = "Warning: all current data will be replaced by the backup."
+    override val backupFileName = "adebt-backup"
+    override val back = "Back"; override val archiveEmpty = "Archive is empty"; override val archiveEmptyText = "Settled debts show up here automatically."
+    override val writeTag = "Write NFC tag"; override val rename = "Rename"; override val deletePerson = "Delete person"; override val stillOpen = "still open"
+    override fun credit(a: String) = "Credit: $a"; override val payment = "Payment"; override val debt = "Debt"
+    override val tabOpen = "Open"; override val tabReview = "Review"; override val tabHistory = "History"
+    override val noOpenItems = "No open items"; override fun owesNothing(name: String) = "$name doesn't owe you anything right now."
+    override fun doneCount(n: Int) = "Settled · $n"
+    override val hide = "Hide"; override val show = "Show"; override val noEntries = "No entries yet."
+    override fun deletePersonQ(name: String) = "Delete $name?"; override val deletePersonText = "All debts and payments of this person will be removed permanently."
+    override val delete = "Delete"; override val deleteEntryQ = "Delete entry?"; override fun willBeRemoved(what: String) = "$what will be removed."
+    override val noReason = "No reason"; override fun doneOn(d: String) = "settled $d"; override fun paidOf(paid: String, total: String) = "$paid of $total paid"
+    override val r30 = "30 days"; override val r3m = "3 months"; override val r6m = "6 months"; override val r12m = "12 months"; override val rAll = "All time"
+    override val cumulative = "Cumulative debts"; override val created = "Created"; override val repaid = "Settled"; override val open = "Open"
+    override fun entriesInRange(n: Int) = "$n entries in this period"; override val avg = "avg."
+    override val whoOwes = "Who owes you?"; override val amount = "Amount"; override val reasonOpt = "Reason (optional)"
+    override fun dueAt(d: String) = "Due $d"; override val dueAndReminder = "Due date & reminder"; override val remove = "Remove"
+    override fun saveAmount(a: String) = "Save $a"; override val apply = "Apply"; override val cancel = "Cancel"; override val saveBtn = "Save"
+    override val recordPayment = "Record payment"; override val fifoHint = "Automatically applied to the oldest open items first."
+    override fun atMostOpen(a: String) = "At most $a open"; override fun all(a: String) = "All: $a"; override val settle = "Apply"
+    override val noNfc = "This device has no NFC."
+    override fun nfcHint(name: String) = "Scanning instantly books a debt for $name – even when Adebt is closed."
+    override val amountPerScan = "Amount per scan"; override val nfcOff = "NFC is off – turn on"
+    override val holdTag = "Now hold the tag against the back of your phone."; override val tagWritten = "Tag written!"; override val close = "Close"
+    override val password = "Password"; override val min6 = "At least 6 characters"; override val repeat = "Repeat"; override val next = "Next"
+    override val timelineTitle = "Timeline"; override val timelineSub = "When things happened – and what is still open"
+    override val nothingYet = "Nothing here yet"; override val nothingYetText = "All debts and payments appear here as a timeline."
+    override val debtWord = "Debt"; override fun stillOpenAmount(a: String) = "$a still open"; override val openWord = "open"
+    override fun hasPaid(name: String) = "$name paid"; override val paymentReceived = "Payment received"; override val fifoApplied = "applied to oldest items"
+    override fun itemDone(what: String) = "$what settled"; override val itemWord = "Item"; override val manuallyChecked = "checked off manually"
+}

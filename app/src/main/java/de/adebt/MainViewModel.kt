@@ -42,7 +42,7 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
         val d = Debt(personId = pid, amount = amount, reason = reason?.trim()?.ifBlank { null }, createdAt = now(), dueAt = due)
         val id = dao.insertDebt(d)
         Reminders.schedule(app, d.copy(id = id))
-        emit(UiEvent("${amount.eur()} für ${name.trim()} erfasst", "Rückgängig") {
+        emit(UiEvent(L.added(amount.eur(), name.trim()), L.undo) {
             launch { Reminders.cancel(app, id); dao.deleteDebt(id); removeIfEmpty(pid, created) }
         })
     }
@@ -50,14 +50,14 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
     fun bookTag(t: NfcTag.Data): Unit = launch {
         val (pid, created) = personFor(t.person)
         val id = dao.insertDebt(Debt(personId = pid, amount = t.amount, reason = t.reason, createdAt = now()))
-        emit(UiEvent("NFC: ${t.amount.eur()} für ${t.person} gebucht", "Rückgängig") {
+        emit(UiEvent(L.nfcBooked(t.amount.eur(), t.person), L.undo) {
             launch { dao.deleteDebt(id); removeIfEmpty(pid, created) }
         })
     }
 
     fun addPayment(pid: Long, amount: Long): Unit = launch {
         val id = dao.insertPayment(Payment(personId = pid, amount = amount, createdAt = now()))
-        emit(UiEvent("Zahlung über ${amount.eur()} verrechnet", "Rückgängig") { launch { dao.deletePayment(id) } })
+        emit(UiEvent(L.paymentBooked(amount.eur()), L.undo) { launch { dao.deletePayment(id) } })
     }
 
     fun setSettled(d: Debt, settled: Boolean): Unit = launch {
@@ -65,35 +65,35 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
         dao.updateDebt(updated)
         if (settled) {
             Reminders.cancel(app, d.id)
-            emit(UiEvent("Als erledigt markiert", "Rückgängig") { setSettled(updated, false) })
+            emit(UiEvent(L.markedDone, L.undo) { setSettled(updated, false) })
         } else Reminders.schedule(app, updated)
     }
 
     fun deleteDebt(d: Debt): Unit = launch {
         dao.deleteDebt(d.id)
         Reminders.cancel(app, d.id)
-        emit(UiEvent("Eintrag gelöscht", "Rückgängig") { launch { dao.insertDebt(d); Reminders.schedule(app, d) } })
+        emit(UiEvent(L.entryDeleted, L.undo) { launch { dao.insertDebt(d); Reminders.schedule(app, d) } })
     }
 
     fun deletePerson(s: PersonState): Unit = launch {
         s.debts.forEach { Reminders.cancel(app, it.debt.id) }
         dao.deletePerson(s.person.id)
-        emit(UiEvent("${s.person.name} gelöscht"))
+        emit(UiEvent(L.deleted(s.person.name)))
     }
 
     fun renamePerson(p: Person, name: String): Unit = launch { dao.updatePerson(p.copy(name = name.trim())) }
 
     fun exportBackup(uri: Uri, pw: CharArray): Unit = launch {
         runCatching { Backup.export(app, uri, pw) }
-            .onSuccess { emit(UiEvent("Sicherung gespeichert")) }
-            .onFailure { emit(UiEvent("Sicherung fehlgeschlagen: ${it.message}")) }
+            .onSuccess { emit(UiEvent(L.backupSaved)) }
+            .onFailure { emit(UiEvent(L.backupFailed(it.message))) }
     }
 
     fun importBackup(uri: Uri, pw: CharArray): Unit = launch {
         runCatching { Backup.import(app, uri, pw) }
-            .onSuccess { emit(UiEvent("Sicherung wiederhergestellt")) }
+            .onSuccess { emit(UiEvent(L.backupRestored)) }
             .onFailure {
-                emit(UiEvent(if (it is Backup.WrongPassword || it is Backup.BadFile) it.message!! else "Wiederherstellen fehlgeschlagen"))
+                emit(UiEvent(if (it is Backup.WrongPassword || it is Backup.BadFile) it.message!! else L.restoreFailed))
             }
     }
 }

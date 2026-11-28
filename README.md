@@ -6,6 +6,7 @@ Minimalistische Android-App, um festzuhalten, wer dir wie viel schuldet.
 - **Teilzahlungen:** werden automatisch mit den ältesten offenen Posten verrechnet (FIFO); einzelne Posten lassen sich abhaken
 - **Archiv, Rückblick** (kumulativ, 30 Tage bis gesamt) und **Zeitstrahl**
 - **NFC:** Tag in der App beschreiben (Person + Betrag + Grund). Scan bucht sofort – auch bei geschlossener App – mit „Rückgängig“
+- **Sprache:** folgt der Handysprache (Deutsch, sonst Englisch)
 - **Privat:** keine Internet-Berechtigung, keine Google-Bibliotheken, verschlüsselte Datenbank (SQLCipher), kein Cloud-Backup; passwortverschlüsselte Sicherungsdatei
 
 ## Installation
