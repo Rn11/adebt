@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0
+- New: quick add. Each person's usual amounts (with reason) appear as one-tap buttons on their page and in the "New debt" sheet.
+- New: friendly reminders. "Remind" on a person's page opens the share sheet with a ready-made text listing what is still open (German or English). Adebt still has no internet permission.
+- New (optional, off by default): app lock with fingerprint or device PIN under More → Security. While it is on, the app is hidden in recent apps and the widget hides amounts.
+- New (optional): home screen widget with the total open amount and a plus button for a new debt.
+- Polish: haptic feedback when checking off items and on quick add, press animation on person cards, a small celebration when everything is paid back, rounded snackbars and a proper empty state in a person's history.
+
 ## 1.1.0
 - Security: the app is now signed with a new, private key. The previous signing key was public in this repository and has been retired.
 - **Important:** Android cannot update across a key change. Create a backup in the old app (More → Save backup), uninstall it, install this version, then restore the backup.

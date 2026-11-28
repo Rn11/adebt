@@ -52,6 +52,11 @@ interface Strings {
     val debtWord: String; fun stillOpenAmount(a: String): String; val openWord: String
     fun hasPaid(name: String): String; val paymentReceived: String; val fifoApplied: String
     fun itemDone(what: String): String; val itemWord: String; val manuallyChecked: String
+    val quickAdd: String; val remind: String; val shareVia: String
+    fun remindText(first: String, total: String, items: List<Pair<String, String>>): String
+    val security: String; val appLock: String; val appLockText: String; val appLockUnavailable: String
+    val locked: String; val lockedText: String; val unlock: String; val unlockTitle: String
+    val widget: String; val widgetText: String
 }
 
 object De : Strings {
@@ -116,6 +121,18 @@ object De : Strings {
     override val debtWord = "Schuld"; override fun stillOpenAmount(a: String) = "noch $a offen"; override val openWord = "offen"
     override fun hasPaid(name: String) = "$name hat gezahlt"; override val paymentReceived = "Zahlung erhalten"; override val fifoApplied = "mit ältesten Posten verrechnet"
     override fun itemDone(what: String) = "$what erledigt"; override val itemWord = "Posten"; override val manuallyChecked = "manuell abgehakt"
+    override val quickAdd = "Schnell erfassen"; override val remind = "Erinnern"; override val shareVia = "Erinnerung teilen"
+    override fun remindText(first: String, total: String, items: List<Pair<String, String>>) =
+        if (items.size == 1) "Hey $first, kleine Erinnerung: Du hast bei mir noch $total offen" +
+            (items[0].first.takeIf { it != noReason }?.let { " für $it" } ?: "") + ". Danke dir! 🙂"
+        else "Hey $first, kleine Erinnerung: Du hast bei mir noch $total offen:\n" +
+            items.joinToString("\n") { "• ${it.first}: ${it.second}" } + "\n\nDanke dir! 🙂"
+    override val security = "Sicherheit"; override val appLock = "App-Sperre"
+    override val appLockText = "Beim Öffnen mit Fingerabdruck oder Geräte-PIN entsperren. Beträge im Widget werden ausgeblendet."
+    override val appLockUnavailable = "Richte zuerst eine Bildschirmsperre auf dem Handy ein."
+    override val locked = "Adebt ist gesperrt"; override val lockedText = "Entsperre mit Fingerabdruck oder Geräte-PIN."
+    override val unlock = "Entsperren"; override val unlockTitle = "Adebt entsperren"
+    override val widget = "Widget"; override val widgetText = "Gesamtsumme und Plus-Knopf auf dem Startbildschirm: Startbildschirm gedrückt halten → Widgets → Adebt."
 }
 
 object En : Strings {
@@ -180,4 +197,16 @@ object En : Strings {
     override val debtWord = "Debt"; override fun stillOpenAmount(a: String) = "$a still open"; override val openWord = "open"
     override fun hasPaid(name: String) = "$name paid"; override val paymentReceived = "Payment received"; override val fifoApplied = "applied to oldest items"
     override fun itemDone(what: String) = "$what settled"; override val itemWord = "Item"; override val manuallyChecked = "checked off manually"
+    override val quickAdd = "Quick add"; override val remind = "Remind"; override val shareVia = "Share reminder"
+    override fun remindText(first: String, total: String, items: List<Pair<String, String>>) =
+        if (items.size == 1) "Hey $first, just a friendly reminder: you still owe me $total" +
+            (items[0].first.takeIf { it != noReason }?.let { " for $it" } ?: "") + ". Thanks! 🙂"
+        else "Hey $first, just a friendly reminder: you still owe me $total:\n" +
+            items.joinToString("\n") { "• ${it.first}: ${it.second}" } + "\n\nThanks! 🙂"
+    override val security = "Security"; override val appLock = "App lock"
+    override val appLockText = "Unlock with fingerprint or device PIN when opening. Amounts in the widget are hidden."
+    override val appLockUnavailable = "Set up a screen lock on your phone first."
+    override val locked = "Adebt is locked"; override val lockedText = "Unlock with fingerprint or device PIN."
+    override val unlock = "Unlock"; override val unlockTitle = "Unlock Adebt"
+    override val widget = "Widget"; override val widgetText = "Total and a plus button on your home screen: long-press the home screen → Widgets → Adebt."
 }

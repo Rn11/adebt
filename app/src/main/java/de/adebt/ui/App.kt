@@ -11,6 +11,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
@@ -24,6 +25,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.adebt.L
 import de.adebt.MainViewModel
 import de.adebt.data.PersonState
+import de.adebt.data.templates
 
 sealed interface Screen {
     data object Home : Screen
@@ -64,9 +66,13 @@ fun AdebtApp(vm: MainViewModel) {
 
     var addFor by remember { mutableStateOf<String?>(null) } // null = closed, "" = no preset person
     val all = states ?: emptyList()
+    val openAdd by vm.openAdd.collectAsStateWithLifecycle()
+    LaunchedEffect(openAdd) {
+        if (openAdd) { stack.clear(); stack.add(Screen.Home); addFor = ""; vm.openAdd.value = false }
+    }
 
     Scaffold(
-        snackbarHost = { SnackbarHost(snackbar) },
+        snackbarHost = { SnackbarHost(snackbar) { Snackbar(it, shape = RoundedCornerShape(16.dp)) } },
         bottomBar = {
             AnimatedVisibility(current in tabs, enter = slideInVertically { it } + fadeIn(), exit = slideOutVertically { it } + fadeOut()) {
                 NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLow, tonalElevation = 0.dp) {
@@ -132,6 +138,7 @@ fun AdebtApp(vm: MainViewModel) {
         AddDebtSheet(
             persons = all.map { it.person.name },
             preset = preset.ifEmpty { null },
+            templatesFor = { n -> all.firstOrNull { it.person.name.equals(n.trim(), true) }?.templates() ?: emptyList() },
             onDismiss = { addFor = null },
             onDueChosen = askNotif,
             onSave = { name, cents, reason, due -> vm.addDebt(name, cents, reason, due); addFor = null },

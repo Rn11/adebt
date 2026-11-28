@@ -72,3 +72,15 @@ fun timelineOf(states: List<PersonState>): List<TimelineEvent> = states.flatMap 
         s.payments.map { TimelineEvent.Paid(it, s.person) } +
         s.debts.filter { it.manual }.map { TimelineEvent.Settled(it, s.person) }
 }.sortedByDescending { it.time }
+
+/** A one-tap booking: amount plus optional reason, derived from a person's history. */
+data class Template(val amount: Long, val reason: String?)
+
+/** The person's most frequent (then most recent) amount/reason combinations. */
+fun PersonState.templates(max: Int = 4): List<Template> =
+    debts.sortedByDescending { it.debt.createdAt }.take(40)
+        .groupBy { Template(it.debt.amount, it.debt.reason) }
+        .entries
+        .sortedWith(compareByDescending<Map.Entry<Template, List<DebtState>>> { it.value.size }.thenByDescending { it.value.first().debt.createdAt })
+        .take(max)
+        .map { it.key }

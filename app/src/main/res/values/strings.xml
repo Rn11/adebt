@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Adebt</string>
+    <string name="widget_desc">Total open amount and quick entry of a new debt</string>
 </resources>

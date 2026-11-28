@@ -31,6 +31,8 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import de.adebt.*
+import de.adebt.data.Template
+import androidx.compose.ui.text.style.TextOverflow
 import kotlinx.coroutines.delay
 
 private val fieldShape = RoundedCornerShape(16.dp)
@@ -39,6 +41,7 @@ private val fieldShape = RoundedCornerShape(16.dp)
 fun AddDebtSheet(
     persons: List<String>,
     preset: String?,
+    templatesFor: (String) -> List<Template>,
     onDismiss: () -> Unit,
     onDueChosen: () -> Unit,
     onSave: (String, Long, String?, Long?) -> Unit,
@@ -82,9 +85,21 @@ fun AddDebtSheet(
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
                 modifier = Modifier.fillMaxWidth().focusRequester(amountFocus),
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(5, 10, 20, 50).forEach { v ->
-                    FilterChip(selected = cents == v * 100L, onClick = { amount = "$v" }, label = { Text("$v €") }, shape = CircleShape)
+            // The person's usual amounts (with reason) replace the generic presets once known.
+            val tpl = templatesFor(name)
+            AnimatedContent(tpl.isNotEmpty(), label = "presets") { personal ->
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (personal) tpl.forEach { t ->
+                        FilterChip(
+                            selected = cents == t.amount && reason.trim() == (t.reason ?: ""),
+                            onClick = { amount = centsToInput(t.amount); reason = t.reason ?: "" },
+                            label = { Text(t.label(), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 180.dp)) },
+                            leadingIcon = { Icon(Icons.Rounded.Bolt, null, Modifier.size(16.dp)) },
+                            shape = CircleShape,
+                        )
+                    } else listOf(5, 10, 20, 50).forEach { v ->
+                        FilterChip(selected = cents == v * 100L, onClick = { amount = "$v" }, label = { Text("$v €") }, shape = CircleShape)
+                    }
                 }
             }
             OutlinedTextField(
@@ -308,3 +323,6 @@ fun RenameDialog(current: String, onDismiss: () -> Unit, onOk: (String) -> Unit)
         dismissButton = { TextButton(onClick = onDismiss) { Text(L.cancel) } },
     )
 }
+
+/** "20,00 € · Pizza" */
+fun Template.label(): String = amount.eur() + (reason?.let { " · $it" } ?: "")

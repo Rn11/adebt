@@ -21,6 +21,8 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -146,7 +148,8 @@ fun StepChart(points: List<Pair<Float, Float>>, modifier: Modifier = Modifier, c
 fun CheckToggle(checked: Boolean, enabled: Boolean, color: Color, onClick: () -> Unit) {
     val scale by animateFloatAsState(if (checked) 1f else 0f, spring(dampingRatio = 0.45f, stiffness = 400f), label = "chk")
     val outline = MaterialTheme.colorScheme.outline
-    IconButton(onClick = onClick, enabled = enabled) {
+    val haptic = LocalHapticFeedback.current
+    IconButton(onClick = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); onClick() }, enabled = enabled) {
         Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) {
             Canvas(Modifier.fillMaxSize()) { drawCircle(outline, style = Stroke(2.dp.toPx())) }
             Box(Modifier.fillMaxSize().scale(scale).clip(CircleShape).background(color), contentAlignment = Alignment.Center) {
