@@ -80,7 +80,7 @@ fun AddDebtSheet(
             OutlinedTextField(
                 amount, { amount = it.filter { c -> c.isDigit() || c == ',' || c == '.' } },
                 label = { Text(L.amount) }, singleLine = true, shape = fieldShape,
-                suffix = { Text("€") },
+                suffix = { Text(Money.symbol) },
                 textStyle = MaterialTheme.typography.headlineSmall.tabular,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
                 modifier = Modifier.fillMaxWidth().focusRequester(amountFocus),
@@ -98,7 +98,7 @@ fun AddDebtSheet(
                             shape = CircleShape,
                         )
                     } else listOf(5, 10, 20, 50).forEach { v ->
-                        FilterChip(selected = cents == v * 100L, onClick = { amount = "$v" }, label = { Text("$v €") }, shape = CircleShape)
+                        FilterChip(selected = cents == v * 100L, onClick = { amount = "$v" }, label = { Text((v * 100L).moneyWhole()) }, shape = CircleShape)
                     }
                 }
             }
@@ -123,7 +123,7 @@ fun AddDebtSheet(
                 shape = fieldShape,
             ) {
                 Icon(Icons.Rounded.Check, null); Spacer(Modifier.width(8.dp))
-                Text(cents?.let { L.saveAmount(it.eur()) } ?: L.saveBtn)
+                Text(cents?.let { L.saveAmount(it.money()) } ?: L.saveBtn)
             }
         }
     }
@@ -154,12 +154,12 @@ fun PaymentDialog(open: Long, onDismiss: () -> Unit, onPay: (Long) -> Unit) {
                 Text(L.fifoHint, style = MaterialTheme.typography.bodyMedium)
                 OutlinedTextField(
                     amount, { amount = it.filter { c -> c.isDigit() || c == ',' || c == '.' } },
-                    label = { Text(L.amount) }, suffix = { Text("€") }, singleLine = true, shape = fieldShape,
+                    label = { Text(L.amount) }, suffix = { Text(Money.symbol) }, singleLine = true, shape = fieldShape,
                     isError = cents != null && cents > open,
-                    supportingText = { if (cents != null && cents > open) Text(L.atMostOpen(open.eur())) },
+                    supportingText = { if (cents != null && cents > open) Text(L.atMostOpen(open.money())) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 )
-                AssistChip(onClick = { amount = centsToInput(open) }, label = { Text(L.all(open.eur())) }, shape = CircleShape)
+                AssistChip(onClick = { amount = centsToInput(open) }, label = { Text(L.all(open.money())) }, shape = CircleShape)
             }
         },
         confirmButton = { Button(onClick = { onPay(cents!!) }, enabled = ok) { Text(L.settle) } },
@@ -209,7 +209,7 @@ fun NfcWriteDialog(personName: String?, persons: List<String> = emptyList(), onD
                         }
                         OutlinedTextField(
                             amount, { amount = it.filter { c -> c.isDigit() || c == ',' || c == '.' } },
-                            label = { Text(L.amountPerScan) }, suffix = { Text("€") }, singleLine = true, shape = fieldShape,
+                            label = { Text(L.amountPerScan) }, suffix = { Text(Money.symbol) }, singleLine = true, shape = fieldShape,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         )
                         OutlinedTextField(reason, { reason = it }, label = { Text(L.reasonOpt) }, singleLine = true, shape = fieldShape)
@@ -325,4 +325,4 @@ fun RenameDialog(current: String, onDismiss: () -> Unit, onOk: (String) -> Unit)
 }
 
 /** "20,00 € · Pizza" */
-fun Template.label(): String = amount.eur() + (reason?.let { " · $it" } ?: "")
+fun Template.label(): String = amount.money() + (reason?.let { " · $it" } ?: "")

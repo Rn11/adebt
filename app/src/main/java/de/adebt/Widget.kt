@@ -44,7 +44,7 @@ object Widgets {
         val hidden = Prefs.lockEnabled(c)
         val v = RemoteViews(c.packageName, R.layout.widget_total)
         v.setTextViewText(R.id.w_label, L.openTotal)
-        v.setTextViewText(R.id.w_amount, if (hidden) "••••" else open.sumOf { it.open }.eur())
+        v.setTextViewText(R.id.w_amount, if (hidden) "••••" else open.sumOf { it.open }.money())
         v.setTextViewText(R.id.w_sub, if (hidden) "" else L.atPersons(open.size))
         v.setContentDescription(R.id.w_add, L.newDebt)
         val openApp = Intent(c, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

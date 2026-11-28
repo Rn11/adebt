@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.0
+- New: settings under More. Choose the theme (automatic, light or dark); the choice is kept.
+- New: choose the currency for the whole app. By default it follows the phone's region. Amounts are not converted, only shown with the new currency.
+
 ## 1.2.0
 - New: quick add. Each person's usual amounts (with reason) appear as one-tap buttons on their page and in the "New debt" sheet.
 - New: friendly reminders. "Remind" on a person's page opens the share sheet with a ready-made text listing what is still open (German or English). Adebt still has no internet permission.

@@ -79,7 +79,7 @@ class ReminderReceiver : BroadcastReceiver() {
                 for (s in states) {
                     val d = s.active.firstOrNull { it.debt.id == id } ?: continue
                     Reminders.show(
-                        ctx, id, L.dueNotif(s.person.name, d.open.eur()),
+                        ctx, id, L.dueNotif(s.person.name, d.open.money()),
                         d.debt.reason ?: L.dueNotifText,
                     )
                 }

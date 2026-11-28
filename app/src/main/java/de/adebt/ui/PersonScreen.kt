@@ -91,11 +91,11 @@ fun PersonScreen(state: PersonState?, loaded: Boolean, vm: MainViewModel, pad: P
                     SoftProgress(state.progress, Modifier.padding(horizontal = 24.dp), color = color, height = 10.dp)
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        L.repaidOf((state.progress * 100).roundToInt(), state.activeTotal.eur()),
+                        L.repaidOf((state.progress * 100).roundToInt(), state.activeTotal.money()),
                         style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                if (state.credit > 0) Text(L.credit(state.credit.eur()), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.tertiary)
+                if (state.credit > 0) Text(L.credit(state.credit.money()), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.tertiary)
                 Spacer(Modifier.height(18.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Button(onClick = { pay = true }, enabled = state.open > 0, modifier = Modifier.weight(1f).height(50.dp), shape = RoundedCornerShape(16.dp)) {
@@ -168,7 +168,7 @@ fun PersonScreen(state: PersonState?, loaded: Boolean, vm: MainViewModel, pad: P
         { deletePerson = false },
     ) { vm.deletePerson(state) }
     deleteDebt?.let { d ->
-        ConfirmDialog(L.deleteEntryQ, L.willBeRemoved(d.amount.eur() + (d.reason?.let { " · $it" } ?: "")), L.delete, { deleteDebt = null }) { vm.deleteDebt(d) }
+        ConfirmDialog(L.deleteEntryQ, L.willBeRemoved(d.amount.money() + (d.reason?.let { " · $it" } ?: "")), L.delete, { deleteDebt = null }) { vm.deleteDebt(d) }
     }
 }
 
@@ -202,11 +202,11 @@ fun DebtRow(d: DebtState, color: Color, modifier: Modifier = Modifier, showPerso
                     Spacer(Modifier.height(8.dp))
                     SoftProgress(d.paid.toFloat() / d.debt.amount, Modifier.padding(end = 12.dp), color = color, height = 4.dp)
                     Spacer(Modifier.height(4.dp))
-                    Text(L.paidOf(d.paid.eur(), d.debt.amount.eur()), style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant)
+                    Text(L.paidOf(d.paid.money(), d.debt.amount.money()), style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant)
                 }
             }
             Text(
-                (if (d.settled) d.debt.amount else d.open).eur(),
+                (if (d.settled) d.debt.amount else d.open).money(),
                 style = MaterialTheme.typography.titleSmall.tabular,
             )
             // Items settled by payments (FIFO) cannot be reopened – only manually checked ones.
@@ -257,7 +257,7 @@ private fun ReviewPanel(s: PersonState, color: Color) {
             StatTile(L.open, created - repaid, Modifier.weight(1f))
         }
         Text(
-            L.entriesInRange(inRange.size) + if (inRange.isNotEmpty()) " · ${L.avg} ${(created / inRange.size).eur()}" else "",
+            L.entriesInRange(inRange.size) + if (inRange.isNotEmpty()) " · ${L.avg} ${(created / inRange.size).money()}" else "",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
@@ -267,10 +267,10 @@ private fun ReviewPanel(s: PersonState, color: Color) {
 fun shareReminder(ctx: Context, s: PersonState) {
     val items = s.active.sortedBy { it.debt.createdAt }.take(10).map { d ->
         val what = d.debt.reason ?: L.noReason
-        (if (s.active.size == 1) what else "$what (${d.debt.createdAt.dateLabel()})") to d.open.eur()
+        (if (s.active.size == 1) what else "$what (${d.debt.createdAt.dateLabel()})") to d.open.money()
     }
     val first = s.person.name.trim().substringBefore(' ')
-    val text = L.remindText(first, s.open.eur(), items)
+    val text = L.remindText(first, s.open.money(), items)
     val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
     runCatching { ctx.startActivity(Intent.createChooser(send, L.shareVia)) }
 }

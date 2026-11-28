@@ -28,7 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import de.adebt.eur
+import de.adebt.money
 
 /** Multi-colour ring; each segment = one person's open amount. Animates in on start. */
 @Composable
@@ -80,7 +80,7 @@ fun DonutRing(
 fun AnimatedAmount(cents: Long, style: TextStyle, modifier: Modifier = Modifier, color: Color = Color.Unspecified) {
     val anim = remember { Animatable(0f) }
     LaunchedEffect(cents) { anim.animateTo(cents.toFloat(), tween(900, easing = FastOutSlowInEasing)) }
-    Text(anim.value.toLong().eur(), style = style.tabular, modifier = modifier, color = color, maxLines = 1)
+    Text(anim.value.toLong().money(), style = style.tabular, modifier = modifier, color = color, maxLines = 1)
 }
 
 @Composable

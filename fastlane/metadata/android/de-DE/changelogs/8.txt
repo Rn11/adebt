@@ -1,0 +1,2 @@
+- Neu: Einstellungen unter Mehr mit Design (automatisch, hell, dunkel).
+- Neu: Währung für die ganze App wählbar, standardmäßig nach Region. Beträge werden nicht umgerechnet.

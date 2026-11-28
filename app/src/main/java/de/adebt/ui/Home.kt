@@ -133,7 +133,7 @@ fun PersonRow(s: PersonState, modifier: Modifier = Modifier, onClick: () -> Unit
                 SoftProgress(s.progress, color = color)
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    L.repaidOf((s.progress * 100).roundToInt(), s.activeTotal.eur()),
+                    L.repaidOf((s.progress * 100).roundToInt(), s.activeTotal.money()),
                     style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }

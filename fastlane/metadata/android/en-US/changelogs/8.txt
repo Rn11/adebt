@@ -1,0 +1,2 @@
+- New: settings under More with theme (automatic, light, dark).
+- New: choose the app currency; by default it follows your region. Amounts are not converted.
