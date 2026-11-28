@@ -64,7 +64,7 @@ object Backup {
         val c = Cipher.getInstance("AES/GCM/NoPadding")
         c.init(Cipher.DECRYPT_MODE, key(pw, salt), GCMParameterSpec(128, raw, 22, 12))
         val plain = try { c.doFinal(raw, 34, raw.size - 34) } catch (e: AEADBadTagException) { throw WrongPassword() }
-        val o = JSONObject(String(plain))
+        val o = runCatching { JSONObject(String(plain)) }.getOrElse { throw BadFile() }
         fun arr(k: String) = o.getJSONArray(k).let { a -> (0 until a.length()).map { a.getJSONObject(it) } }
         val persons = arr("persons").map { Person(it.getLong("id"), it.getString("name"), it.getLong("c")) }
         val debts = arr("debts").map {
@@ -75,6 +75,12 @@ object Backup {
             )
         }
         val pays = arr("payments").map { Payment(it.getLong("id"), it.getLong("p"), it.getLong("a"), it.getLong("c")) }
+        // Reject inconsistent files instead of silently importing orphaned rows
+        val ids = persons.map { it.id }.toSet()
+        if (ids.size != persons.size ||
+            debts.any { it.personId !in ids || it.amount !in 1..MAX_CENTS } ||
+            pays.any { it.personId !in ids || it.amount !in 1..MAX_CENTS }
+        ) throw BadFile()
         val dao = AppDb.get(ctx).dao()
         dao.allDebts().forEach { Reminders.cancel(ctx, it.id) }
         dao.replaceAll(persons, debts, pays)
