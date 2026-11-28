@@ -119,11 +119,12 @@ class NfcController(private val activity: Activity, private val onRead: (NfcTag.
     fun refresh() = enable()
 
     private fun enable() {
-        if (!resumed || adapter == null) return
+        val a = adapter ?: return
+        if (!resumed) return
         val flags = NfcAdapter.FLAG_READER_NFC_A or NfcAdapter.FLAG_READER_NFC_B or
             NfcAdapter.FLAG_READER_NFC_F or NfcAdapter.FLAG_READER_NFC_V
         val extras = Bundle().apply { putInt(NfcAdapter.EXTRA_READER_PRESENCE_CHECK_DELAY, 500) }
-        runCatching { adapter.enableReaderMode(activity, { onTag(it) }, flags, extras) }
+        runCatching { a.enableReaderMode(activity, { onTag(it) }, flags, extras) }
     }
 
     private fun onTag(tag: Tag) {
