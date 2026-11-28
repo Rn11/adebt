@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.0
+- Runs on all devices again, including x86 (emulators, Chromebooks). Each release now has one small APK per processor type plus `Adebt.apk`, which works everywhere. Obtainium picks the matching one automatically. Most phones need `Adebt-arm64-v8a.apk` (about 7 MB).
+- Many more currencies (about 50), most widely used first (US dollar, euro, yen, pound, yuan …). Every currency is shown with its symbol, for example ₽, ₹, ₩, zł or Kč, also in amounts.
+
 ## 1.6.0
 - Smaller app: the APK is about half its previous size (download and storage on the phone). It now only contains code for ARM phones (64-bit and 32-bit), which covers practically all Android phones. x86 devices (emulators, some Chromebooks) are no longer supported.
 - No functional changes; your data stays as it is.

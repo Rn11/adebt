@@ -268,7 +268,7 @@ private fun ReminderTimeDialog(minutes: Int, onDismiss: () -> Unit, onPick: (Int
 private fun currencyLabel(code: String?): String {
     if (code == null) return L.currencyAuto(Money.regionCurrency().currencyCode)
     val c = runCatching { Currency.getInstance(code) }.getOrNull() ?: return code
-    return "${c.getDisplayName(de.adebt.appLocale())} (${c.getSymbol(java.util.Locale.getDefault())})"
+    return "${c.getDisplayName(de.adebt.appLocale())} (${Money.symbolOf(c)})"
 }
 
 @Composable

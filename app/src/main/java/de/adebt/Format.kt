@@ -10,10 +10,15 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.text.DecimalFormat
 import java.util.Currency
 import java.util.Locale
 
-private fun moneyFmt() = NumberFormat.getCurrencyInstance(Locale.getDefault()).apply { currency = Money.currency }
+private fun moneyFmt() = NumberFormat.getCurrencyInstance(Locale.getDefault()).apply {
+    currency = Money.currency
+    // Use our own symbol ("zł", "₽", "CA$") instead of the locale's fallback ISO code ("PLN").
+    (this as? DecimalFormat)?.let { it.decimalFormatSymbols = it.decimalFormatSymbols.apply { currencySymbol = Money.symbol } }
+}
 private val dateFmt get() = DateTimeFormatter.ofPattern(L.datePattern, appLocale())
 private val shortFmt get() = DateTimeFormatter.ofPattern(L.shortDatePattern, appLocale())
 private val monthFmt get() = DateTimeFormatter.ofPattern("LLLL yyyy", appLocale())
@@ -25,8 +30,27 @@ object Money {
     var code by mutableStateOf<String?>(null)
         private set
 
-    /** Common choices offered in the settings; the region's own currency is always added. */
-    val choices = listOf("EUR", "USD", "GBP", "CHF", "PLN", "CZK", "SEK", "NOK", "DKK", "HUF", "RON", "TRY", "CAD", "AUD", "JPY")
+    /**
+     * Choices offered in the settings, most widely used first (roughly by global
+     * trading volume and economy size), each with the symbol people use locally.
+     * Where a currency has no symbol of its own, the usual local abbreviation is used.
+     */
+    val symbols: Map<String, String> = linkedMapOf(
+        "USD" to "$", "EUR" to "€", "JPY" to "¥", "GBP" to "£", "CNY" to "CN¥",
+        "CHF" to "CHF", "CAD" to "CA$", "AUD" to "A$", "INR" to "₹", "RUB" to "₽",
+        "KRW" to "₩", "BRL" to "R$", "MXN" to "MX$", "TRY" to "₺", "HKD" to "HK$",
+        "SGD" to "S$", "SEK" to "kr", "NOK" to "kr", "DKK" to "kr", "PLN" to "zł",
+        "NZD" to "NZ$", "ZAR" to "R", "CZK" to "Kč", "HUF" to "Ft", "RON" to "lei",
+        "ILS" to "₪", "AED" to "AED", "SAR" to "SAR", "THB" to "฿", "IDR" to "Rp",
+        "MYR" to "RM", "PHP" to "₱", "TWD" to "NT$", "VND" to "₫", "UAH" to "₴",
+        "EGP" to "E£", "NGN" to "₦", "PKR" to "Rs", "BDT" to "৳", "ARS" to "AR$",
+        "CLP" to "CL$", "COP" to "COL$", "PEN" to "S/", "KZT" to "₸", "QAR" to "QR",
+        "KWD" to "KD", "MAD" to "DH", "KES" to "KSh", "RSD" to "din.", "ISK" to "kr",
+        "GEL" to "₾",
+    )
+    val choices: List<String> get() = symbols.keys.toList()
+
+    fun symbolOf(c: Currency): String = symbols[c.currencyCode] ?: c.getSymbol(Locale.getDefault())
 
     val currency: Currency get() = code?.let { runCatching { Currency.getInstance(it) }.getOrNull() } ?: regionCurrency()
 
@@ -34,7 +58,7 @@ object Money {
         runCatching { Currency.getInstance(Locale.getDefault()) }.getOrNull()?.takeIf { it.currencyCode != "XXX" }
             ?: Currency.getInstance("EUR")
 
-    val symbol: String get() = currency.getSymbol(Locale.getDefault())
+    val symbol: String get() = symbolOf(currency)
 
     fun load(c: Context) { code = Prefs.currency(c) }
     fun set(c: Context, newCode: String?) { Prefs.setCurrency(c, newCode); code = newCode }
