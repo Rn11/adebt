@@ -1,0 +1,1 @@
+Kleinere App: Die APK ist etwa halb so groß wie bisher, beim Download und auf dem Handy. Unterstützt ARM-Handys (64- und 32-Bit); x86-Geräte werden nicht mehr unterstützt. Keine Funktionsänderungen.
