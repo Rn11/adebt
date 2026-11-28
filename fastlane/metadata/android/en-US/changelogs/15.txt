@@ -1,0 +1,1 @@
+Fixed: with the app lock enabled, the app crashed on start and could not be opened anymore. Your data was not affected.

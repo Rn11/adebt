@@ -1,0 +1,1 @@
+Behoben: Mit aktivierter App-Sperre stürzte die App beim Start ab und ließ sich nicht mehr öffnen. Deine Daten waren nicht betroffen.

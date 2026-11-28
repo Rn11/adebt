@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.7.1
+- Fixed: with the app lock enabled, the app crashed on start and could not be opened anymore. Your data was not affected.
+
 ## 1.7.0
 - Runs on all devices again, including x86 (emulators, Chromebooks). Each release now has one small APK per processor type plus `Adebt.apk`, which works everywhere. Obtainium picks the matching one automatically. Most phones need `Adebt-arm64-v8a.apk` (about 7 MB).
 - Many more currencies (about 50), most widely used first (US dollar, euro, yen, pound, yuan …). Every currency is shown with its symbol, for example ₽, ₹, ₩, zł or Kč, also in amounts.
