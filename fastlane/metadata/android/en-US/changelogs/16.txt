@@ -1,0 +1,2 @@
+- 11 more languages, chosen by number of speakers: Chinese, Hindi, Spanish, Arabic, French, Bengali, Portuguese, Russian, Indonesian, Urdu, Japanese. Pick one under More > Settings > Language.
+- Arabic and Urdu are shown right-to-left.

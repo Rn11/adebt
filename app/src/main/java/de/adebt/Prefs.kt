@@ -21,8 +21,8 @@ object Prefs {
     fun setTheme(c: Context, t: Int) = p(c).edit().putInt("theme", t).apply()
     const val THEME_AUTO = 0; const val THEME_LIGHT = 1; const val THEME_DARK = 2
 
-    /** "de" or "en", or null = follow the phone. */
-    fun language(c: Context): String? = p(c).getString("language", null)?.takeIf { it == "de" || it == "en" }
+    /** A code from [Languages], or null = follow the phone. */
+    fun language(c: Context): String? = p(c).getString("language", null)?.takeIf { code -> Languages.any { it.first == code } }
     fun setLanguage(c: Context, code: String?) = p(c).edit().putString("language", code).apply()
 
     /** Time of day for due-date reminders, in minutes after midnight (default 9:00). */

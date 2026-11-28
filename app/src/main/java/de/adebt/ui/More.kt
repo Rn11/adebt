@@ -19,6 +19,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 
 import de.adebt.L
+import de.adebt.Languages
+import de.adebt.normalizeLanguage
 import de.adebt.MainActivity
 import de.adebt.MainViewModel
 import de.adebt.AppSettings
@@ -172,6 +174,7 @@ private fun SettingsCard(vm: MainViewModel) {
     val act = LocalContext.current as? MainActivity
     var pickCurrency by remember { mutableStateOf(false) }
     var pickTime by remember { mutableStateOf(false) }
+    var pickLanguage by remember { mutableStateOf(false) }
     var reminderMinutes by remember { mutableIntStateOf(act?.let { Prefs.reminderMinutes(it) } ?: 9 * 60) }
     AppCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -190,26 +193,20 @@ private fun SettingsCard(vm: MainViewModel) {
                 ) { Text(label, maxLines = 1) }
             }
         }
-        Spacer(Modifier.height(18.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        HorizontalDivider(Modifier.padding(vertical = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { pickLanguage = true }.padding(vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Icon(Icons.Rounded.Translate, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
             Spacer(Modifier.width(14.dp))
-            Text(L.language, style = MaterialTheme.typography.titleSmall)
-        }
-        Spacer(Modifier.height(12.dp))
-        val langs = listOf(null to L.languageAuto, "de" to "Deutsch", "en" to "English")
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            langs.forEachIndexed { i, (code, label) ->
-                SegmentedButton(
-                    selected = AppSettings.language == code,
-                    onClick = {
-                        act?.let { AppSettings.setLanguage(it, code); Reminders.createChannel(it) }
-                        vm.refreshWidget()
-                    },
-                    shape = SegmentedButtonDefaults.itemShape(i, langs.size),
-                ) { Text(label, maxLines = 1) }
+            Column(Modifier.weight(1f)) {
+                Text(L.language, style = MaterialTheme.typography.titleSmall)
+                Text(languageLabel(AppSettings.language), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+        Spacer(Modifier.height(8.dp))
         HorizontalDivider(Modifier.padding(vertical = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
         Row(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { pickCurrency = true }.padding(vertical = 4.dp),
@@ -242,6 +239,11 @@ private fun SettingsCard(vm: MainViewModel) {
         reminderMinutes = m
         vm.setReminderMinutes(m)
     }
+    if (pickLanguage) LanguageDialog(onDismiss = { pickLanguage = false }) { code ->
+        pickLanguage = false
+        act?.let { AppSettings.setLanguage(it, code); Reminders.createChannel(it) }
+        vm.refreshWidget()
+    }
     if (pickCurrency) CurrencyDialog(
         onDismiss = { pickCurrency = false },
     ) { code ->
@@ -269,6 +271,36 @@ private fun currencyLabel(code: String?): String {
     if (code == null) return L.currencyAuto(Money.regionCurrency().currencyCode)
     val c = runCatching { Currency.getInstance(code) }.getOrNull() ?: return code
     return "${c.getDisplayName(de.adebt.appLocale())} (${Money.symbolOf(c)})"
+}
+
+private fun languageLabel(code: String?): String {
+    val name = { c: String -> Languages.firstOrNull { it.first == c }?.second }
+    if (code != null) return name(code) ?: code
+    return "${L.languageAuto} (${name(normalizeLanguage(java.util.Locale.getDefault().language)) ?: "English"})"
+}
+
+@Composable
+private fun LanguageDialog(onDismiss: () -> Unit, onPick: (String?) -> Unit) {
+    val codes: List<String?> = listOf(null) + Languages.map { it.first }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(L.language) },
+        text = {
+            LazyColumn(Modifier.heightIn(max = 420.dp)) {
+                items(codes) { code ->
+                    Row(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { onPick(code) }.padding(vertical = 2.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(selected = AppSettings.language == code, onClick = { onPick(code) })
+                        Text(languageLabel(code), style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text(L.cancel) } },
+    )
 }
 
 @Composable

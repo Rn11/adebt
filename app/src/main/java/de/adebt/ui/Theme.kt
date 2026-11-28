@@ -1,14 +1,20 @@
 package de.adebt.ui
 
+import android.text.TextUtils
+import android.view.View
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
 import de.adebt.NfcController
+import de.adebt.appLocale
 
 val LocalNfc = staticCompositionLocalOf<NfcController?> { null }
 
@@ -56,7 +62,11 @@ fun AdebtTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () ->
         titleMedium = base.titleMedium.copy(fontWeight = FontWeight.SemiBold),
         labelLarge = base.labelLarge.copy(fontWeight = FontWeight.SemiBold),
     )
-    MaterialTheme(colorScheme = if (dark) Dark else Light, typography = typo, content = content)
+    // Follow the chosen app language for right-to-left layouts (Arabic, Urdu), not only the system's.
+    val dir = if (TextUtils.getLayoutDirectionFromLocale(appLocale()) == View.LAYOUT_DIRECTION_RTL) LayoutDirection.Rtl else LayoutDirection.Ltr
+    CompositionLocalProvider(LocalLayoutDirection provides dir) {
+        MaterialTheme(colorScheme = if (dark) Dark else Light, typography = typo, content = content)
+    }
 }
 
 val TextStyle.tabular get() = copy(fontFeatureSettings = "tnum")
