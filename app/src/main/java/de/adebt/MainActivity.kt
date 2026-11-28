@@ -176,17 +176,27 @@ class MainActivity : ComponentActivity() {
             } else {
                 @Suppress("DEPRECATION") b.setDeviceCredentialAllowed(true)
             }
-            b.build().authenticate(CancellationSignal(), mainExecutor, object : BiometricPrompt.AuthenticationCallback() {
-                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                    unlock()
-                }
-                override fun onAuthenticationError(code: Int, msg: CharSequence) { authenticating = false }
-            })
+            try {
+                b.build().authenticate(CancellationSignal(), mainExecutor, object : BiometricPrompt.AuthenticationCallback() {
+                    override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                        unlock()
+                    }
+                    override fun onAuthenticationError(code: Int, msg: CharSequence) { authenticating = false }
+                })
+            } catch (e: RuntimeException) {
+                // Never crash on resume (that made the app impossible to open). Fall back to
+                // the device credential screen, which needs no extra permission.
+                confirmCredential()
+            }
         } else {
-            @Suppress("DEPRECATION")
-            val i = getSystemService(KeyguardManager::class.java)?.createConfirmDeviceCredentialIntent(L.unlockTitle, null)
-            if (i == null) unlock() else credential.launch(i)
+            confirmCredential()
         }
+    }
+
+    private fun confirmCredential() {
+        @Suppress("DEPRECATION")
+        val i = getSystemService(KeyguardManager::class.java)?.createConfirmDeviceCredentialIntent(L.unlockTitle, null)
+        if (i == null) unlock() else credential.launch(i)
     }
 
     private fun handle(i: Intent?) {
