@@ -1,5 +1,7 @@
 # Adebt – a tiny debt tracker for Android
 
+[![Latest release](https://img.shields.io/github/v/release/Rn11/adebt)](../../releases/latest) [![Build](https://github.com/Rn11/adebt/actions/workflows/build.yml/badge.svg)](https://github.com/Rn11/adebt/actions/workflows/build.yml) [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
+
 You know the situation: a friend borrows a few euros for lunch, you cover the concert tickets, someone still owes you for last week's groceries. A few weeks later, nobody quite remembers how much it was.
 
 **Adebt** keeps track of it for you. It's a small, minimal, lightweight helper app that shows at a glance who owes you what – organized by person, with optional NFC tags for one-tap booking.
@@ -40,6 +42,10 @@ Adebt is being submitted to [F-Droid](https://f-droid.org). Store texts and the 
 Kotlin, Jetpack Compose, Room + SQLCipher, minSdk 26. APKs are built by GitHub Actions (`.github/workflows/build.yml`).
 
 Signing: release builds are signed in CI with a private key stored in the `ADEBT_KEYSTORE` (base64 PKCS12, alias `adebt`) and `ADEBT_KEYSTORE_PASSWORD` repository secrets. Without them the APK is debug-signed and no release is published.
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md); for the architecture and rules (also for AI coding agents) see [AGENTS.md](AGENTS.md). Security issues: [SECURITY.md](SECURITY.md).
 
 ## License
 
