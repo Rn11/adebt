@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.5.2
+## 1.6.0
 - Smaller app: the APK is about half its previous size (download and storage on the phone). It now only contains code for ARM phones (64-bit and 32-bit), which covers practically all Android phones. x86 devices (emulators, some Chromebooks) are no longer supported.
 - No functional changes; your data stays as it is.
 

@@ -14,7 +14,7 @@ android {
         minSdk = 26
         targetSdk = 35
         versionCode = 13
-        versionName = "1.5.2"
+        versionName = "1.6.0"
 
         // Phones only: 64-bit and 32-bit ARM. x86/x86_64 (emulators, a few
         // Chromebooks) are left out; they made up half of the APK because every
