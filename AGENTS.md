@@ -1,0 +1,63 @@
+# AGENTS.md
+
+Guide for AI coding agents and new contributors. Read this before changing code.
+
+## What Adebt is
+
+A single-user Android app for tracking money that other people owe you. No accounts, no server, no sync. The debtors never use the app.
+
+## Hard rules
+
+- **No network.** The app has no `INTERNET` permission. Do not add it, and do not add libraries that need it.
+- **No Google libraries or services** (Play Services, Firebase, ML Kit, Google Analytics …). AndroidX and Jetpack Compose are fine. The app must stay buildable for F-Droid.
+- **No tracking, no ads, no cloud backup.** `allowBackup` stays `false`.
+- **Data stays encrypted.** The Room database is opened through SQLCipher with a key held in the Android Keystore (`data/Db.kt`).
+- **Two languages.** Every user-visible text goes into `Strings.kt`, in both `De` and `En`. No hard-coded UI strings.
+- **English in the repo.** Code, comments, commit messages, PRs, README and changelogs are written in English.
+- **Amounts are `Long` cents.** Never use floating point for money.
+
+## Layout
+
+```
+app/src/main/java/de/adebt/
+  MainActivity.kt     entry point, NFC intents, lock handling
+  MainViewModel.kt    UI state and all write operations
+  data/Db.kt          Room entities (Person, Debt, Payment), DAO, SQLCipher setup
+  data/Logic.kt       pure functions: FIFO payment allocation, totals, timeline, quick-add templates
+  Nfc.kt              read/write NFC tags, scan cooldown and undo
+  Reminders.kt        due-date notifications (AlarmManager), boot receiver
+  Backup.kt           password-encrypted backup file (export/import with validation)
+  Widget.kt           home screen widget (TotalWidget)
+  Prefs.kt            small settings ("adebt_settings" SharedPreferences)
+  Strings.kt          all UI texts, German and English
+  Format.kt           money and date formatting/parsing
+  ui/                 Jetpack Compose screens (Home, PersonScreen, Timeline, More, Sheets, Lock) and theme
+fastlane/metadata/    F-Droid store texts, icon and per-version changelogs
+```
+
+Data model: a `Person` has many `Debt`s and `Payment`s. Payments are not linked to single debts; `computeStates()` in `data/Logic.kt` applies them to the oldest open debts first (FIFO). A debt can also be settled manually (`manualSettledAt`). Keep business logic in `Logic.kt` as pure functions.
+
+## Build
+
+- Stack: Kotlin, Jetpack Compose (Material 3), Room + KSP, SQLCipher, minSdk 26, targetSdk 35, JDK 17.
+- Local build: `./gradlew assembleRelease` (debug-signed if no signing secrets are set).
+- CI: `.github/workflows/build.yml` builds an APK on every push and PR (changes to `*.md` only are skipped). The APK is uploaded as the `Adebt-APK` artifact.
+- Sandboxed agents often cannot reach `dl.google.com`. In that case push a branch and use the CI result instead of building locally.
+- There is no automated test suite yet. If you add pure logic, unit tests under `app/src/test` are welcome.
+
+## Releasing
+
+Pushing to `main` publishes a GitHub release automatically when `versionName` is new. For a user-visible change:
+
+1. Bump `versionCode` and `versionName` in `app/build.gradle.kts`.
+2. Add a `## <versionName>` section at the top of `CHANGELOG.md` (it becomes the release notes).
+3. Add `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt` and the `de-DE` counterpart.
+
+Documentation-only changes need no release.
+
+## Careful areas
+
+- **Database schema:** `@Database(version = 1)`. Any schema change needs a version bump and a real `Migration`. Never use destructive migration; user data cannot be recovered.
+- **Signing:** release signing uses the `ADEBT_KEYSTORE` and `ADEBT_KEYSTORE_PASSWORD` secrets. Never commit keys. Changing the key forces every user to reinstall.
+- **NFC entry point:** only accept bookings from real NFC intents and validate tag data (length and range checks in `Nfc.kt`).
+- **Backups:** validate the whole file before overwriting anything.
