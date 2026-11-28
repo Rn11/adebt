@@ -1,0 +1,142 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
+package de.adebt.ui
+
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.*
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.adebt.MainViewModel
+import de.adebt.data.PersonState
+
+sealed interface Screen {
+    data object Home : Screen
+    data object Timeline : Screen
+    data object More : Screen
+    data object Archive : Screen
+    data class Detail(val id: Long) : Screen
+}
+
+private val tabs = listOf(Screen.Home, Screen.Timeline, Screen.More)
+
+@Composable
+fun AdebtApp(vm: MainViewModel) {
+    val states by vm.states.collectAsStateWithLifecycle()
+    val stack = remember { mutableStateListOf<Screen>(Screen.Home) }
+    val current = stack.last()
+    val ctx = LocalContext.current
+    BackHandler(stack.size > 1) { stack.removeAt(stack.lastIndex) }
+
+    val snackbar = remember { SnackbarHostState() }
+    LaunchedEffect(Unit) {
+        vm.events.collect { e ->
+            snackbar.currentSnackbarData?.dismiss()
+            val r = snackbar.showSnackbar(
+                e.text, e.action, withDismissAction = e.action == null,
+                duration = if (e.action != null) SnackbarDuration.Long else SnackbarDuration.Short,
+            )
+            if (r == SnackbarResult.ActionPerformed) e.onAction?.invoke()
+        }
+    }
+
+    val notifLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    val askNotif = {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
+
+    var addFor by remember { mutableStateOf<String?>(null) } // null = zu, "" = ohne Person
+    val all = states ?: emptyList()
+
+    Scaffold(
+        snackbarHost = { SnackbarHost(snackbar) },
+        bottomBar = {
+            AnimatedVisibility(current in tabs, enter = slideInVertically { it } + fadeIn(), exit = slideOutVertically { it } + fadeOut()) {
+                NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLow, tonalElevation = 0.dp) {
+                    val items = listOf(
+                        Triple(Screen.Home, "Übersicht", Icons.Rounded.DonutLarge),
+                        Triple(Screen.Timeline, "Verlauf", Icons.Rounded.Timeline),
+                        Triple(Screen.More, "Mehr", Icons.Rounded.MoreHoriz),
+                    )
+                    items.forEach { (s, label, icon) ->
+                        NavigationBarItem(
+                            selected = current == s,
+                            onClick = { stack.clear(); stack.add(s) },
+                            icon = { Icon(icon, null) },
+                            label = { Text(label) },
+                        )
+                    }
+                }
+            }
+        },
+        floatingActionButton = {
+            AnimatedVisibility(current == Screen.Home, enter = scaleIn(spring(dampingRatio = 0.6f)) + fadeIn(), exit = scaleOut() + fadeOut()) {
+                ExtendedFloatingActionButton(
+                    onClick = { addFor = "" },
+                    icon = { Icon(Icons.Rounded.Add, null) },
+                    text = { Text("Neue Schuld") },
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                )
+            }
+        },
+    ) { pad ->
+        AnimatedContent(
+            current,
+            transitionSpec = {
+                val forward = targetState is Screen.Detail || targetState == Screen.Archive
+                val back = initialState is Screen.Detail || initialState == Screen.Archive
+                val spec = spring<IntOffset>(dampingRatio = 0.9f, stiffness = 380f)
+                when {
+                    forward -> (slideInHorizontally(spec) { it / 3 } + fadeIn()) togetherWith (slideOutHorizontally(spec) { -it / 6 } + fadeOut())
+                    back -> (slideInHorizontally(spec) { -it / 6 } + fadeIn()) togetherWith (slideOutHorizontally(spec) { it / 3 } + fadeOut())
+                    else -> (fadeIn(tween(220)) + scaleIn(initialScale = 0.97f)) togetherWith fadeOut(tween(120))
+                }
+            },
+            label = "screen",
+        ) { s ->
+            when (s) {
+                Screen.Home -> HomeScreen(states, pad) { stack.add(Screen.Detail(it)) }
+                Screen.Timeline -> TimelineScreen(all, pad)
+                Screen.More -> MoreScreen(vm, pad) { stack.add(Screen.Archive) }
+                Screen.Archive -> ArchiveScreen(all, vm, pad) { stack.removeAt(stack.lastIndex) }
+                is Screen.Detail -> PersonScreen(
+                    state = all.firstOrNull { it.person.id == s.id },
+                    loaded = states != null,
+                    vm = vm, pad = pad,
+                    onBack = { if (stack.size > 1) stack.removeAt(stack.lastIndex) },
+                    onAdd = { addFor = it },
+                )
+            }
+        }
+    }
+
+    addFor?.let { preset ->
+        AddDebtSheet(
+            persons = all.map { it.person.name },
+            preset = preset.ifEmpty { null },
+            onDismiss = { addFor = null },
+            onDueChosen = askNotif,
+            onSave = { name, cents, reason, due -> vm.addDebt(name, cents, reason, due); addFor = null },
+        )
+    }
+}
+
+
+fun List<PersonState>.byId(id: Long) = firstOrNull { it.person.id == id }

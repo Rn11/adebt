@@ -1,0 +1,129 @@
+package de.adebt.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import de.adebt.*
+import de.adebt.data.PersonState
+import kotlin.math.roundToInt
+
+@Composable
+fun HomeScreen(states: List<PersonState>?, pad: PaddingValues, onPerson: (Long) -> Unit) {
+    val all = states ?: emptyList()
+    val open = all.filter { it.open > 0 }.sortedByDescending { it.open }
+    val done = all.filter { it.open == 0L }.sortedBy { it.person.name.lowercase() }
+    val total = open.sumOf { it.open }
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = pad.calculateTopPadding() + 16.dp, bottom = pad.calculateBottomPadding() + 96.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        item(key = "hdr") {
+            Column(Modifier.padding(bottom = 4.dp)) {
+                Text("Adebt", style = MaterialTheme.typography.headlineMedium)
+                Text("Wer dir noch etwas schuldet", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        item(key = "ring") { RingCard(open, total) }
+        if (states != null && all.isEmpty()) item(key = "empty") {
+            EmptyState(Icons.Rounded.Savings, "Noch keine Schulden", "Tippe auf „Neue Schuld“, um den ersten Eintrag in Sekunden zu erfassen.")
+        }
+        if (open.isNotEmpty()) item(key = "h1") { SectionTitle("Offen · ${open.size}", Modifier.animateItem()) }
+        items(open, key = { it.person.id }) { PersonRow(it, Modifier.animateItem()) { onPerson(it.person.id) } }
+        if (done.isNotEmpty()) item(key = "h2") { SectionTitle("Beglichen", Modifier.animateItem()) }
+        items(done, key = { "d${it.person.id}" }) { PersonRow(it, Modifier.animateItem().alpha(0.7f)) { onPerson(it.person.id) } }
+    }
+}
+
+@Composable
+private fun RingCard(open: List<PersonState>, total: Long) {
+    AppCard {
+        DonutRing(
+            segments = if (open.isEmpty()) emptyList() else open.map { it.open.toFloat() to personColor(it.person.id) },
+            modifier = Modifier.align(Alignment.CenterHorizontally).size(220.dp),
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("Offen gesamt", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                AnimatedAmount(total, MaterialTheme.typography.headlineMedium)
+                Text(
+                    when (open.size) { 0 -> "alles beglichen"; 1 -> "bei 1 Person"; else -> "bei ${open.size} Personen" },
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        if (open.isNotEmpty()) {
+            Spacer(Modifier.height(20.dp))
+            FlowRowLegend(open.take(6))
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FlowRowLegend(items: List<PersonState>) {
+    val total = items.sumOf { it.open }.coerceAtLeast(1)
+    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        items.forEach {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(8.dp).clip(CircleShape).background(personColor(it.person.id)))
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    "${it.person.name} ${(it.open * 100f / total).roundToInt()} %",
+                    style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun PersonRow(s: PersonState, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val color = personColor(s.person.id)
+    Surface(onClick = onClick, modifier = modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
+        Column(Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Avatar(s.person.name, color)
+                Spacer(Modifier.width(14.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(s.person.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    val overdue = s.nextDue?.let { isOverdue(it) } == true
+                    val sub = when {
+                        s.active.isEmpty() -> "Alles beglichen"
+                        else -> buildString {
+                            append(if (s.active.size == 1) "1 offener Posten" else "${s.active.size} offene Posten")
+                            s.nextDue?.let { append(" · "); append(dueLabel(it)) }
+                        }
+                    }
+                    Text(
+                        sub, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        color = if (overdue) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                if (s.open > 0) AnimatedAmount(s.open, MaterialTheme.typography.titleMedium)
+                else Icon(Icons.Rounded.CheckCircle, null, tint = MaterialTheme.colorScheme.tertiary)
+            }
+            if (s.activeTotal > 0) {
+                Spacer(Modifier.height(14.dp))
+                SoftProgress(s.progress, color = color)
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    "${(s.progress * 100).roundToInt()} % von ${s.activeTotal.eur()} zurückgezahlt",
+                    style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}

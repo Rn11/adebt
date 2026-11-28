@@ -1,0 +1,7 @@
+<resources>
+    <color name="bg">#F5F7FB</color>
+    <color name="brand">#2F6BFF</color>
+    <style name="Theme.Adebt" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+    </style>
+</resources>
