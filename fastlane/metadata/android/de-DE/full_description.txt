@@ -1,0 +1,22 @@
+<p>Ein Freund leiht sich ein paar Euro fürs Mittagessen, du legst die Konzertkarten aus, jemand schuldet dir noch den Einkauf von letzter Woche. Ein paar Wochen später weiß keiner mehr genau, wie viel es war.</p>
+<p><b>Adebt</b> behält das für dich im Blick: eine kleine, minimalistische App, die auf einen Blick zeigt, wer dir was schuldet, sortiert nach Personen.</p>
+<p><b>Funktionen</b></p>
+<ul>
+<li>Schnell erfasst: Person und Betrag, optional ein Grund und ein Fälligkeitsdatum mit Erinnerung</li>
+<li>Ring mit der Gesamtsumme und ein Fortschrittsbalken für jede Person</li>
+<li>Teilzahlungen werden automatisch mit den ältesten offenen Posten verrechnet; einzelne Posten lassen sich manuell abhaken</li>
+<li>Archiv, Rückblick pro Person (30 Tage bis gesamt) und Timeline</li>
+<li>NFC: Tag in der App beschreiben (Person, Betrag, Grund). Ein Scan bucht die Schuld sofort, auch bei geschlossener App, mit Rückgängig-Option</li>
+<li>Schnell erfassen: die üblichen Beträge einer Person als Ein-Tipp-Knöpfe</li>
+<li>Freundliche Erinnerung: fertigen Text über jeden Messenger teilen</li>
+<li>Optional: App-Sperre (Fingerabdruck oder Geräte-PIN) und Startbildschirm-Widget</li>
+<li>Deutsch und Englisch, je nach Sprache des Handys</li>
+<li>Heller und dunkler Modus</li>
+</ul>
+<p><b>Privat von Grund auf</b></p>
+<ul>
+<li>Keine Internet-Berechtigung, keine Google-Bibliotheken, kein Tracking</li>
+<li>Verschlüsselte Datenbank (SQLCipher), kein Cloud-Backup</li>
+<li>Optionale, passwortgeschützte Sicherungsdatei</li>
+</ul>
+<p>Adebt erfasst nur Schulden. Es verbindet sich nicht mit Banken und wickelt keine Zahlungen ab.</p>

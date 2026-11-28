@@ -1,0 +1,2 @@
+- Adebt is now free software under the GNU GPL v3.0.
+- Store texts and icon for F-Droid. No changes to the app itself.

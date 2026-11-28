@@ -1,0 +1,2 @@
+- Security: the app is now signed with a new, private key. The previous signing key was public and has been retired.
+- Important for GitHub installs: Android cannot update across a key change. Back up in the old app (More > Backup), uninstall it, install this version, then restore the backup.

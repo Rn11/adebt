@@ -1,0 +1,22 @@
+<p>A friend borrows a few euros for lunch, you cover the concert tickets, someone still owes you for last week's groceries. A few weeks later, nobody quite remembers how much it was.</p>
+<p><b>Adebt</b> keeps track of it for you: a small, minimal app that shows at a glance who owes you what, organized by person.</p>
+<p><b>Features</b></p>
+<ul>
+<li>Quick entry: person and amount, optionally a reason and a due date with reminder</li>
+<li>Overview ring with the total and a progress bar for every person</li>
+<li>Partial payments are applied to the oldest open items first; single items can be checked off manually</li>
+<li>Archive, review per person (30 days up to all time) and a timeline</li>
+<li>NFC: write a tag in the app (person, amount, reason). Scanning it books the debt instantly, even when the app is closed, with an undo option</li>
+<li>Quick add: each person's usual amounts as one-tap buttons</li>
+<li>Friendly reminders: share a ready-made reminder text via any messenger</li>
+<li>Optional: app lock (fingerprint or device PIN) and a home screen widget</li>
+<li>German and English, following the phone's language</li>
+<li>Light and dark mode</li>
+</ul>
+<p><b>Private by design</b></p>
+<ul>
+<li>No internet permission, no Google libraries, no tracking</li>
+<li>Encrypted database (SQLCipher), no cloud backup</li>
+<li>Optional password-encrypted backup file</li>
+</ul>
+<p>Adebt only tracks debts. It does not connect to banks or process payments.</p>
