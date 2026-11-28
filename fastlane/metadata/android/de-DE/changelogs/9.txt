@@ -1,0 +1,3 @@
+- Neu: App-Sprache wählbar (Deutsch oder Englisch).
+- Neu: Uhrzeit für Fälligkeits-Erinnerungen wählbar.
+- Neu: Beträge auf Startseite und im Widget optional verbergen, bis man tippt.

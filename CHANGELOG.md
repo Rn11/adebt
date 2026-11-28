@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.0
+- New setting: language. German or English regardless of the phone language (default: follow the phone).
+- New setting: time of day for due-date reminders (default 9:00). Existing reminders are rescheduled.
+- New setting (optional, off by default): hide amounts. The home screen and widget show totals only after a tap; they are hidden again when you leave the app.
+
 ## 1.3.0
 - New: settings under More. Choose the theme (automatic, light or dark); the choice is kept.
 - New: choose the currency for the whole app. By default it follows the phone's region. Amounts are not converted, only shown with the new currency.

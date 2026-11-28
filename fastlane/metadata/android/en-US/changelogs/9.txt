@@ -1,0 +1,3 @@
+- New: choose the app language (German or English).
+- New: choose the time for due-date reminders.
+- New: optionally hide amounts on the home screen and widget until tapped.
