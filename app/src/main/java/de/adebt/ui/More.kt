@@ -17,7 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
-import de.adebt.BuildConfig
+
 import de.adebt.MainViewModel
 import de.adebt.data.PersonState
 import de.adebt.eur
@@ -71,7 +71,7 @@ fun MoreScreen(vm: MainViewModel, pad: PaddingValues, onArchive: () -> Unit) {
         }
         item {
             Text(
-                "Adebt ${BuildConfig.VERSION_NAME} · quelloffen", style = MaterialTheme.typography.bodySmall,
+                "Adebt ${version()} · quelloffen", style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             )
         }
@@ -90,6 +90,12 @@ fun MoreScreen(vm: MainViewModel, pad: PaddingValues, onArchive: () -> Unit) {
             onDismiss = { importUri = null },
         ) { pw -> importUri = null; vm.importBackup(uri, pw) }
     }
+}
+
+@Composable
+private fun version(): String {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    return remember { runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull() ?: "" }
 }
 
 @Composable

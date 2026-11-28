@@ -41,7 +41,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
-    buildFeatures { compose = true; buildConfig = true }
+    buildFeatures { compose = true }
     // F-Droid: keine Google-Signaturblöcke mit Abhängigkeitsinfos
     dependenciesInfo { includeInApk = false; includeInBundle = false }
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
