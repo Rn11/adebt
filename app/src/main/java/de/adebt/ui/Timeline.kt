@@ -1,7 +1,10 @@
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+
 package de.adebt.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -20,13 +23,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.adebt.*
+import de.adebt.data.Debt
 import de.adebt.data.PersonState
 import de.adebt.data.TimelineEvent
 import de.adebt.data.timelineOf
 import de.adebt.data.viaNfc
 
 @Composable
-fun TimelineScreen(states: List<PersonState>, pad: PaddingValues) {
+fun TimelineScreen(states: List<PersonState>, pad: PaddingValues, onDelete: (Debt) -> Unit) {
     val events = remember(states) { timelineOf(states) }
     LazyColumn(
         Modifier.fillMaxSize(),
@@ -39,11 +43,11 @@ fun TimelineScreen(states: List<PersonState>, pad: PaddingValues) {
             }
         }
         if (events.isEmpty()) item(key = "empty") { EmptyState(Icons.Rounded.Timeline, L.nothingYet, L.nothingYetText) }
-        timelineItems(events, showPerson = true)
+        timelineItems(events, showPerson = true, onDelete = onDelete)
     }
 }
 
-fun LazyListScope.timelineItems(events: List<TimelineEvent>, showPerson: Boolean) {
+fun LazyListScope.timelineItems(events: List<TimelineEvent>, showPerson: Boolean, onDelete: (Debt) -> Unit) {
     var lastMonth = ""
     val rows = mutableListOf<Any>()
     events.forEach { e ->
@@ -66,13 +70,22 @@ fun LazyListScope.timelineItems(events: List<TimelineEvent>, showPerson: Boolean
             )
         } else {
             val next = rows.getOrNull(i + 1)
-            TimelineRow(r as TimelineEvent, showPerson, isLast = next == null || next is String, modifier = Modifier.animateItem())
+            val debt = when (r) {
+                is TimelineEvent.Created -> r.d.debt
+                is TimelineEvent.Settled -> r.d.debt
+                else -> null
+            }
+            TimelineRow(
+                r as TimelineEvent, showPerson, isLast = next == null || next is String, modifier = Modifier.animateItem(),
+                onDelete = debt?.let { d -> { onDelete(d) } },
+            )
         }
     }
 }
 
 @Composable
-private fun TimelineRow(e: TimelineEvent, showPerson: Boolean, isLast: Boolean, modifier: Modifier = Modifier) {
+private fun TimelineRow(e: TimelineEvent, showPerson: Boolean, isLast: Boolean, modifier: Modifier = Modifier, onDelete: (() -> Unit)? = null) {
+    var menu by remember { mutableStateOf(false) }
     val cs = MaterialTheme.colorScheme
     val pc = personColor(e.person.id)
     val (dot, title, sub, amount, amountColor) = when (e) {
@@ -105,7 +118,13 @@ private fun TimelineRow(e: TimelineEvent, showPerson: Boolean, isLast: Boolean, 
             Box(Modifier.padding(top = 20.dp).align(Alignment.TopCenter).size(12.dp).clip(CircleShape).background(cs.surface).padding(2.dp).clip(CircleShape).background(dot))
         }
         Spacer(Modifier.width(10.dp))
-        Surface(Modifier.weight(1f).padding(vertical = 4.dp), shape = RoundedCornerShape(18.dp), color = cs.surfaceContainerLow) {
+        // Entries (not payments) can be deleted: swipe left, or tap for a menu.
+        SwipeToDelete(onDelete, Modifier.weight(1f).padding(vertical = 4.dp)) {
+        Surface(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+                .then(if (onDelete != null) Modifier.combinedClickable(onClick = { menu = true }, onLongClick = { menu = true }) else Modifier),
+            shape = RoundedCornerShape(18.dp), color = cs.surfaceContainerLow,
+        ) {
             Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -114,6 +133,8 @@ private fun TimelineRow(e: TimelineEvent, showPerson: Boolean, isLast: Boolean, 
                 Spacer(Modifier.width(8.dp))
                 Text(amount, style = MaterialTheme.typography.titleSmall.tabular, color = amountColor)
             }
+            if (onDelete != null) DeleteMenu(menu, { menu = false }, onDelete)
+        }
         }
     }
 }

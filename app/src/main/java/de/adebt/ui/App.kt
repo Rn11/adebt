@@ -15,6 +15,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -47,13 +51,16 @@ fun AdebtApp(vm: MainViewModel) {
 
     val snackbar = remember { SnackbarHostState() }
     LaunchedEffect(Unit) {
-        vm.events.collect { e ->
+        // collectLatest: a new message replaces the current one right away instead of queueing behind it.
+        vm.events.collectLatest { e ->
             snackbar.currentSnackbarData?.dismiss()
-            val r = snackbar.showSnackbar(
-                e.text, e.action, withDismissAction = e.action == null,
-                duration = if (e.action != null) SnackbarDuration.Long else SnackbarDuration.Short,
-            )
-            if (r == SnackbarResult.ActionPerformed) e.onAction?.invoke()
+            coroutineScope {
+                // Short, fixed display time; a bit longer when there is an undo button.
+                val timer = launch { delay(if (e.action != null) 4_000 else 2_500); snackbar.currentSnackbarData?.dismiss() }
+                val r = snackbar.showSnackbar(e.text, e.action, duration = SnackbarDuration.Indefinite)
+                timer.cancel()
+                if (r == SnackbarResult.ActionPerformed) e.onAction?.invoke()
+            }
         }
     }
 
@@ -72,7 +79,18 @@ fun AdebtApp(vm: MainViewModel) {
     }
 
     Scaffold(
-        snackbarHost = { SnackbarHost(snackbar) { Snackbar(it, shape = RoundedCornerShape(16.dp)) } },
+        snackbarHost = {
+            SnackbarHost(snackbar) { data ->
+                // Swipe the message away to either side.
+                key(data) {
+                    val state = rememberSwipeToDismissBoxState(confirmValueChange = {
+                        if (it != SwipeToDismissBoxValue.Settled) data.dismiss()
+                        true
+                    })
+                    SwipeToDismissBox(state, backgroundContent = {}) { Snackbar(data, shape = RoundedCornerShape(16.dp)) }
+                }
+            }
+        },
         bottomBar = {
             AnimatedVisibility(current in tabs, enter = slideInVertically { it } + fadeIn(), exit = slideOutVertically { it } + fadeOut()) {
                 NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLow, tonalElevation = 0.dp) {
@@ -120,7 +138,7 @@ fun AdebtApp(vm: MainViewModel) {
         ) { s ->
             when (s) {
                 Screen.Home -> HomeScreen(states, pad) { stack.add(Screen.Detail(it)) }
-                Screen.Timeline -> TimelineScreen(all, pad)
+                Screen.Timeline -> TimelineScreen(all, pad, onDelete = { vm.deleteDebt(it) })
                 Screen.More -> MoreScreen(vm, all.map { it.person.name }, pad) { stack.add(Screen.Archive) }
                 Screen.Archive -> ArchiveScreen(all, vm, pad) { stack.removeAt(stack.lastIndex) }
                 is Screen.Detail -> PersonScreen(

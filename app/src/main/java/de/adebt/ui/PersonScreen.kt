@@ -53,7 +53,6 @@ fun PersonScreen(state: PersonState?, loaded: Boolean, vm: MainViewModel, pad: P
     var nfc by remember { mutableStateOf(false) }
     var rename by remember { mutableStateOf(false) }
     var deletePerson by remember { mutableStateOf(false) }
-    var deleteDebt by remember { mutableStateOf<Debt?>(null) }
     var showSettled by rememberSaveable { mutableStateOf(false) }
     val haptic = LocalHapticFeedback.current
     val ctx = LocalContext.current
@@ -139,7 +138,7 @@ fun PersonScreen(state: PersonState?, loaded: Boolean, vm: MainViewModel, pad: P
                     EmptyState(Icons.Rounded.CheckCircle, L.noOpenItems, L.owesNothing(state.person.name))
                 }
                 items(state.active.sortedBy { it.debt.createdAt }, key = { it.debt.id }) { d ->
-                    DebtRow(d, color, Modifier.animateItem(), onToggle = { vm.setSettled(d.debt, true) }, onLong = { deleteDebt = d.debt })
+                    DebtRow(d, color, Modifier.animateItem(), onToggle = { vm.setSettled(d.debt, true) }, onDelete = { vm.deleteDebt(d.debt) })
                 }
                 if (state.settledDebts.isNotEmpty()) {
                     item(key = "sh") {
@@ -148,7 +147,7 @@ fun PersonScreen(state: PersonState?, loaded: Boolean, vm: MainViewModel, pad: P
                         }
                     }
                     if (showSettled) items(state.settledDebts, key = { "s${it.debt.id}" }) { d ->
-                        DebtRow(d, color, Modifier.animateItem(), onToggle = { vm.setSettled(d.debt, false) }, onLong = { deleteDebt = d.debt })
+                        DebtRow(d, color, Modifier.animateItem(), onToggle = { vm.setSettled(d.debt, false) }, onDelete = { vm.deleteDebt(d.debt) })
                     }
                 }
             }
@@ -156,7 +155,7 @@ fun PersonScreen(state: PersonState?, loaded: Boolean, vm: MainViewModel, pad: P
             else -> {
                 val ev = timelineOf(listOf(state))
                 if (ev.isEmpty()) item(key = "noev") { EmptyState(Icons.Rounded.History, L.noEntries, L.nothingYetText) }
-                timelineItems(ev, showPerson = false)
+                timelineItems(ev, showPerson = false, onDelete = { vm.deleteDebt(it) })
             }
         }
     }
@@ -168,17 +167,16 @@ fun PersonScreen(state: PersonState?, loaded: Boolean, vm: MainViewModel, pad: P
         L.deletePersonQ(state.person.name), L.deletePersonText, L.delete,
         { deletePerson = false },
     ) { vm.deletePerson(state) }
-    deleteDebt?.let { d ->
-        ConfirmDialog(L.deleteEntryQ, L.willBeRemoved(d.amount.money() + (d.reason?.let { " · $it" } ?: "")), L.delete, { deleteDebt = null }) { vm.deleteDebt(d) }
-    }
 }
 
 @Composable
-fun DebtRow(d: DebtState, color: Color, modifier: Modifier = Modifier, showPerson: String? = null, onToggle: () -> Unit, onLong: () -> Unit) {
+fun DebtRow(d: DebtState, color: Color, modifier: Modifier = Modifier, showPerson: String? = null, onToggle: () -> Unit, onDelete: () -> Unit) {
     val cs = MaterialTheme.colorScheme
-    Surface(modifier.fillMaxWidth().alpha(if (d.settled) 0.75f else 1f), shape = RoundedCornerShape(20.dp), color = cs.surfaceContainerLow) {
+    var menu by remember { mutableStateOf(false) }
+    SwipeToDelete(onDelete, modifier) {
+    Surface(Modifier.fillMaxWidth().alpha(if (d.settled) 0.75f else 1f), shape = RoundedCornerShape(20.dp), color = cs.surfaceContainerLow) {
         Row(
-            Modifier.clip(RoundedCornerShape(20.dp)).combinedClickable(onClick = {}, onLongClick = onLong)
+            Modifier.clip(RoundedCornerShape(20.dp)).combinedClickable(onClick = { menu = true }, onLongClick = { menu = true })
                 .padding(start = 16.dp, end = 4.dp, top = 12.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -210,6 +208,8 @@ fun DebtRow(d: DebtState, color: Color, modifier: Modifier = Modifier, showPerso
             // Items settled by payments (FIFO) cannot be reopened – only manually checked ones.
             CheckToggle(d.settled, enabled = !d.settled || d.manual, color = cs.tertiary, onClick = onToggle)
         }
+        DeleteMenu(menu, { menu = false }, onDelete)
+    }
     }
 }
 

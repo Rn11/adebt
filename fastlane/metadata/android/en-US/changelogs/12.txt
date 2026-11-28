@@ -1,0 +1,2 @@
+- Delete any entry, also checked-off ones: swipe it to the left or tap it (person view, archive, timeline).
+- Messages appear right away, disappear sooner and can be swiped away.
