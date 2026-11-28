@@ -24,4 +24,4 @@ Updates: simply install the new APK over the old one; your data is kept. With [O
 
 Kotlin, Jetpack Compose, Room + SQLCipher, minSdk 26. APKs are built by GitHub Actions (`.github/workflows/build.yml`).
 
-Signing note: the key in `keystore/` is intentionally part of the repository so every build has the same signature and updates install over each other. Before publishing on F-Droid it should be replaced by a private key (GitHub secret).
+Signing: release builds are signed in CI with a private key stored in the `ADEBT_KEYSTORE` (base64 PKCS12, alias `adebt`) and `ADEBT_KEYSTORE_PASSWORD` repository secrets. Without them the APK is debug-signed and no release is published.
