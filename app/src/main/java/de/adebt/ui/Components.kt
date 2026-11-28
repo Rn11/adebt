@@ -1,0 +1,226 @@
+package de.adebt.ui
+
+import androidx.compose.animation.*
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.*
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import de.adebt.eur
+
+/** Mehrfarbiger Ring; jedes Segment = offener Betrag einer Person. Läuft beim Start animiert ein. */
+@Composable
+fun DonutRing(
+    segments: List<Pair<Float, Color>>,
+    modifier: Modifier = Modifier,
+    stroke: Dp = 20.dp,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    val reveal = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { reveal.animateTo(1f, tween(1400, easing = FastOutSlowInEasing)) }
+    val total = segments.sumOf { it.first.toDouble() }.toFloat()
+    val fracs = segments.mapIndexed { i, (v, _) ->
+        key(i) {
+            animateFloatAsState(if (total > 0) v / total else 0f, spring(stiffness = Spring.StiffnessLow), label = "seg").value
+        }
+    }
+    val track = MaterialTheme.colorScheme.surfaceContainerHigh
+    val glow = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
+    Box(modifier, contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize()) {
+            val sw = stroke.toPx()
+            val d = size.minDimension - sw
+            val tl = Offset((size.width - d) / 2, (size.height - d) / 2)
+            val arc = Size(d, d)
+            drawCircle(Brush.radialGradient(listOf(glow, Color.Transparent), radius = size.minDimension / 2), radius = size.minDimension / 2)
+            drawArc(track, 0f, 360f, false, tl, arc, style = Stroke(sw))
+            val gap = if (segments.size > 1) 2.5f else 0f
+            val limit = -90f + 360f * reveal.value
+            var start = -90f
+            fracs.forEachIndexed { i, f ->
+                val sweep = 360f * f
+                val visible = minOf(start + sweep, limit) - start
+                if (visible > gap) {
+                    drawArc(
+                        segments[i].second, start + gap / 2, visible - gap, false, tl, arc,
+                        style = Stroke(sw, cap = if (segments.size == 1) StrokeCap.Round else StrokeCap.Butt),
+                    )
+                }
+                start += sweep
+            }
+        }
+        content()
+    }
+}
+
+/** Betrag, der beim Ändern weich hoch-/runterzählt. */
+@Composable
+fun AnimatedAmount(cents: Long, style: TextStyle, modifier: Modifier = Modifier, color: Color = Color.Unspecified) {
+    val anim = remember { Animatable(0f) }
+    LaunchedEffect(cents) { anim.animateTo(cents.toFloat(), tween(900, easing = FastOutSlowInEasing)) }
+    Text(anim.value.toLong().eur(), style = style.tabular, modifier = modifier, color = color, maxLines = 1)
+}
+
+@Composable
+fun SoftProgress(progress: Float, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.primary, height: Dp = 8.dp) {
+    val anim = remember { Animatable(0f) }
+    LaunchedEffect(progress) { anim.animateTo(progress.coerceIn(0f, 1f), spring(dampingRatio = 0.85f, stiffness = 60f)) }
+    Box(
+        modifier.fillMaxWidth().height(height).clip(CircleShape)
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+    ) {
+        if (anim.value > 0.001f) Box(
+            Modifier.fillMaxHeight().fillMaxWidth(anim.value).clip(CircleShape)
+                .background(Brush.horizontalGradient(listOf(color.copy(alpha = 0.55f), color)))
+        )
+    }
+}
+
+@Composable
+fun Avatar(name: String, color: Color, size: Dp = 44.dp) {
+    Box(
+        Modifier.size(size).clip(CircleShape)
+            .background(Brush.linearGradient(listOf(color.copy(alpha = 0.95f), color.copy(alpha = 0.65f)))),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            name.trim().take(1).uppercase(), color = Color.White, fontWeight = FontWeight.SemiBold,
+            style = if (size > 50.dp) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleMedium,
+        )
+    }
+}
+
+/** Kumulative Stufenlinie; [points] normiert auf 0..1. Zeichnet sich animiert von links nach rechts. */
+@Composable
+fun StepChart(points: List<Pair<Float, Float>>, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.primary) {
+    val reveal = remember { Animatable(0f) }
+    LaunchedEffect(points) { reveal.snapTo(0f); reveal.animateTo(1f, tween(1100, easing = FastOutSlowInEasing)) }
+    val grid = MaterialTheme.colorScheme.outlineVariant
+    Canvas(modifier) {
+        val h = size.height; val w = size.width
+        for (i in 0..3) {
+            val y = h * i / 3f
+            drawLine(grid, Offset(0f, y), Offset(w, y), strokeWidth = 1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 8f)))
+        }
+        if (points.size < 2) return@Canvas
+        val line = Path()
+        points.forEachIndexed { i, (x, y) ->
+            val px = x * w; val py = h - y * (h - 6.dp.toPx())
+            if (i == 0) line.moveTo(px, py) else {
+                line.lineTo(px, h - points[i - 1].second * (h - 6.dp.toPx()))
+                line.lineTo(px, py)
+            }
+        }
+        val fill = Path().apply { addPath(line); lineTo(points.last().first * w, h); lineTo(points.first().first * w, h); close() }
+        clipRect(right = w * reveal.value) {
+            drawPath(fill, Brush.verticalGradient(listOf(color.copy(alpha = 0.28f), color.copy(alpha = 0.0f))))
+            drawPath(line, color, style = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+        }
+        val last = points.last()
+        if (reveal.value > 0.98f) drawCircle(color, 5.dp.toPx(), Offset(last.first * w, h - last.second * (h - 6.dp.toPx())))
+    }
+}
+
+/** Runder Haken-Knopf mit federnder Animation. */
+@Composable
+fun CheckToggle(checked: Boolean, enabled: Boolean, color: Color, onClick: () -> Unit) {
+    val scale by animateFloatAsState(if (checked) 1f else 0f, spring(dampingRatio = 0.45f, stiffness = 400f), label = "chk")
+    val outline = MaterialTheme.colorScheme.outline
+    IconButton(onClick = onClick, enabled = enabled) {
+        Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) {
+            Canvas(Modifier.fillMaxSize()) { drawCircle(outline, style = Stroke(2.dp.toPx())) }
+            Box(Modifier.fillMaxSize().scale(scale).clip(CircleShape).background(color), contentAlignment = Alignment.Center) {
+                Icon(Icons.Rounded.Check, null, tint = Color.White, modifier = Modifier.size(18.dp))
+            }
+        }
+    }
+}
+
+@Composable
+fun SectionTitle(text: String, modifier: Modifier = Modifier, trailing: @Composable (() -> Unit)? = null) {
+    Row(modifier.fillMaxWidth().padding(top = 8.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(text.uppercase(), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+        trailing?.invoke()
+    }
+}
+
+@Composable
+fun AppCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Surface(modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, tonalElevation = 0.dp) {
+        Column(Modifier.padding(20.dp), content = content)
+    }
+}
+
+@Composable
+fun EmptyState(icon: ImageVector, title: String, text: String, modifier: Modifier = Modifier) {
+    val inf = rememberInfiniteTransition(label = "float")
+    val dy by inf.animateFloat(-6f, 6f, infiniteRepeatable(tween(1800, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "dy")
+    Column(modifier.fillMaxWidth().padding(vertical = 40.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(
+            Modifier.offset(y = dy.dp).size(88.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer),
+            contentAlignment = Alignment.Center,
+        ) { Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(40.dp)) }
+        Spacer(Modifier.height(20.dp))
+        Text(title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(6.dp))
+        Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+    }
+}
+
+@Composable
+fun StatTile(label: String, cents: Long, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.onSurface) {
+    Surface(modifier, shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.6f)) {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 12.dp)) {
+            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.height(4.dp))
+            AnimatedAmount(cents, MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold), color = color)
+        }
+    }
+}
+
+/** Pillen-Tabs mit gleitendem Indikator. */
+@Composable
+fun PillTabs(tabs: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
+    BoxWithConstraints(
+        modifier.fillMaxWidth().height(44.dp).clip(CircleShape)
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(4.dp)
+    ) {
+        val w = maxWidth / tabs.size
+        val x by animateDpAsState(w * selected, spring(dampingRatio = 0.8f, stiffness = 500f), label = "tab")
+        Box(
+            Modifier.offset(x = x).width(w).fillMaxHeight().clip(CircleShape)
+                .background(MaterialTheme.colorScheme.surfaceContainerLowest)
+        )
+        Row(Modifier.fillMaxSize()) {
+            tabs.forEachIndexed { i, t ->
+                val c by animateColorAsState(
+                    if (i == selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                    label = "tc",
+                )
+                TextButton(onClick = { onSelect(i) }, modifier = Modifier.weight(1f).fillMaxHeight(), contentPadding = PaddingValues(0.dp)) {
+                    Text(t, color = c, style = MaterialTheme.typography.labelLarge)
+                }
+            }
+        }
+    }
+}
