@@ -21,12 +21,14 @@ import androidx.compose.ui.unit.dp
 import de.adebt.L
 import de.adebt.MainActivity
 import de.adebt.MainViewModel
+import de.adebt.AppSettings
 import de.adebt.Money
+import de.adebt.Reminders
+import de.adebt.timeLabel
 import de.adebt.Prefs
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.clip
 import java.util.Currency
-import java.util.Locale
 import androidx.compose.ui.platform.LocalContext
 import de.adebt.data.PersonState
 import de.adebt.money
@@ -95,6 +97,20 @@ fun MoreScreen(vm: MainViewModel, persons: List<String>, pad: PaddingValues, onA
                         onCheckedChange = { on -> lockOn = on; act?.setLockEnabled(on) },
                     )
                 }
+                Spacer(Modifier.height(12.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Rounded.VisibilityOff, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+                    Spacer(Modifier.width(14.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(L.hideAmounts, style = MaterialTheme.typography.titleSmall)
+                        Text(L.hideAmountsText, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Switch(
+                        checked = AppSettings.hideAmounts,
+                        onCheckedChange = { on -> act?.let { AppSettings.setHideAmounts(it, on) }; vm.refreshWidget() },
+                    )
+                }
                 Bullet(Icons.Rounded.Widgets, L.widget, L.widgetText)
             }
         }
@@ -136,6 +152,8 @@ fun MoreScreen(vm: MainViewModel, persons: List<String>, pad: PaddingValues, onA
 private fun SettingsCard(vm: MainViewModel) {
     val act = LocalContext.current as? MainActivity
     var pickCurrency by remember { mutableStateOf(false) }
+    var pickTime by remember { mutableStateOf(false) }
+    var reminderMinutes by remember { mutableIntStateOf(act?.let { Prefs.reminderMinutes(it) } ?: 9 * 60) }
     AppCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.Contrast, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
@@ -153,6 +171,26 @@ private fun SettingsCard(vm: MainViewModel) {
                 ) { Text(label, maxLines = 1) }
             }
         }
+        Spacer(Modifier.height(18.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.Translate, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+            Spacer(Modifier.width(14.dp))
+            Text(L.language, style = MaterialTheme.typography.titleSmall)
+        }
+        Spacer(Modifier.height(12.dp))
+        val langs = listOf(null to L.languageAuto, "de" to "Deutsch", "en" to "English")
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+            langs.forEachIndexed { i, (code, label) ->
+                SegmentedButton(
+                    selected = AppSettings.language == code,
+                    onClick = {
+                        act?.let { AppSettings.setLanguage(it, code); Reminders.createChannel(it) }
+                        vm.refreshWidget()
+                    },
+                    shape = SegmentedButtonDefaults.itemShape(i, langs.size),
+                ) { Text(label, maxLines = 1) }
+            }
+        }
         HorizontalDivider(Modifier.padding(vertical = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
         Row(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { pickCurrency = true }.padding(vertical = 4.dp),
@@ -166,6 +204,24 @@ private fun SettingsCard(vm: MainViewModel) {
             }
             Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+        Spacer(Modifier.height(8.dp))
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { pickTime = true }.padding(vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(Icons.Rounded.NotificationsActive, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Text(L.reminders, style = MaterialTheme.typography.titleSmall)
+                Text(L.remindersAt(timeLabel(reminderMinutes)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+    if (pickTime) ReminderTimeDialog(reminderMinutes, onDismiss = { pickTime = false }) { m ->
+        pickTime = false
+        reminderMinutes = m
+        vm.setReminderMinutes(m)
     }
     if (pickCurrency) CurrencyDialog(
         onDismiss = { pickCurrency = false },
@@ -176,10 +232,24 @@ private fun SettingsCard(vm: MainViewModel) {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ReminderTimeDialog(minutes: Int, onDismiss: () -> Unit, onPick: (Int) -> Unit) {
+    val ctx = LocalContext.current
+    val state = rememberTimePickerState(minutes / 60, minutes % 60, android.text.format.DateFormat.is24HourFormat(ctx))
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(L.reminders) },
+        text = { TimePicker(state) },
+        confirmButton = { TextButton(onClick = { onPick(state.hour * 60 + state.minute) }) { Text(L.apply) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(L.cancel) } },
+    )
+}
+
 private fun currencyLabel(code: String?): String {
     if (code == null) return L.currencyAuto(Money.regionCurrency().currencyCode)
     val c = runCatching { Currency.getInstance(code) }.getOrNull() ?: return code
-    return "${c.getDisplayName(Locale.getDefault())} (${c.getSymbol(Locale.getDefault())})"
+    return "${c.getDisplayName(de.adebt.appLocale())} (${c.getSymbol(java.util.Locale.getDefault())})"
 }
 
 @Composable

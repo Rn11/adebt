@@ -40,8 +40,8 @@ object Widgets {
         val ids = ids(c)
         if (ids.isEmpty()) return
         val open = states.filter { it.open > 0 }
-        // With the app lock on, the home screen must not reveal amounts.
-        val hidden = Prefs.lockEnabled(c)
+        // With the app lock or "hide amounts" on, the home screen must not reveal amounts.
+        val hidden = Prefs.lockEnabled(c) || Prefs.hideAmounts(c)
         val v = RemoteViews(c.packageName, R.layout.widget_total)
         v.setTextViewText(R.id.w_label, L.openTotal)
         v.setTextViewText(R.id.w_amount, if (hidden) "••••" else open.sumOf { it.open }.money())

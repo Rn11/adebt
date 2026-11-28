@@ -32,6 +32,11 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
     /** Set when the widget's plus button opened the app; the UI then shows the add sheet. */
     val openAdd = MutableStateFlow(false)
 
+    fun setReminderMinutes(m: Int) {
+        Prefs.setReminderMinutes(app, m)
+        viewModelScope.launch(Dispatchers.IO) { runCatching { Reminders.rescheduleAll(app) } }
+    }
+
     fun refreshWidget(): Unit = launch { states.value?.let { runCatching { Widgets.push(app, it) } } }
 
     private val _events = Channel<UiEvent>(Channel.BUFFERED)

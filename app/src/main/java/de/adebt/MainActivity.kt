@@ -102,6 +102,7 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         super.onStop()
         if (!authenticating) stoppedAt = SystemClock.elapsedRealtime()
+        AppSettings.revealed = false
     }
 
     private fun lockActive() = Prefs.lockEnabled(this) && lockAvailable()

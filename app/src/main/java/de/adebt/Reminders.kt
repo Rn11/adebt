@@ -37,7 +37,7 @@ object Reminders {
     fun schedule(ctx: Context, d: Debt) {
         val due = d.dueAt ?: return
         if (d.manualSettledAt != null) return
-        val at = dueDate(due).atTime(9, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        val at = Prefs.reminderMinutes(ctx).let { m -> dueDate(due).atTime(m / 60, m % 60) }.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
         if (at < System.currentTimeMillis()) return
         ctx.getSystemService(AlarmManager::class.java).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi(ctx, d.id))
     }
