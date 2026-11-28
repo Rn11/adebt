@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0
+- New: quick add. Each person's usual amounts (with reason) appear as one-tap buttons on their page and in the "New debt" sheet.
+- New: friendly reminders. "Remind" on a person's page opens the share sheet with a ready-made text listing what is still open (German or English). Adebt still has no internet permission.
+- New (optional, off by default): app lock with fingerprint or device PIN under More → Security. While it is on, the app is hidden in recent apps and the widget hides amounts.
+- New (optional): home screen widget with the total open amount and a plus button for a new debt.
+- Polish: haptic feedback when checking off items and on quick add, press animation on person cards, a small celebration when everything is paid back, rounded snackbars and a proper empty state in a person's history.
+
 ## 1.1.1
 - Adebt is now free software under the GNU GPL v3.0.
 - Added store texts and icon for F-Droid (fastlane metadata) and Obtainium instructions in the README.

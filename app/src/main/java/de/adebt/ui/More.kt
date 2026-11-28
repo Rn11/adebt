@@ -19,7 +19,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 
 import de.adebt.L
+import de.adebt.MainActivity
 import de.adebt.MainViewModel
+import de.adebt.Prefs
+import androidx.compose.ui.platform.LocalContext
 import de.adebt.data.PersonState
 import de.adebt.eur
 import java.time.LocalDate
@@ -61,6 +64,31 @@ fun MoreScreen(vm: MainViewModel, persons: List<String>, pad: PaddingValues, onA
                         Icon(Icons.Rounded.Restore, null); Spacer(Modifier.width(6.dp)); Text(L.load)
                     }
                 }
+            }
+        }
+        item { SectionTitle(L.security) }
+        item {
+            val act = LocalContext.current as? MainActivity
+            val available = remember { act?.lockAvailable() == true }
+            var lockOn by remember { mutableStateOf(act?.let { Prefs.lockEnabled(it) } == true) }
+            AppCard {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Rounded.Fingerprint, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+                    Spacer(Modifier.width(14.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(L.appLock, style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            if (available || lockOn) L.appLockText else L.appLockUnavailable,
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Switch(
+                        checked = lockOn, enabled = available || lockOn,
+                        onCheckedChange = { on -> lockOn = on; act?.setLockEnabled(on) },
+                    )
+                }
+                Bullet(Icons.Rounded.Widgets, L.widget, L.widgetText)
             }
         }
         item { SectionTitle(L.privacy) }

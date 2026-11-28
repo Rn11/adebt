@@ -8,9 +8,12 @@ You know the situation: a friend borrows a few euros for lunch, you cover the co
 
 - **Quick entry:** person + amount, optionally a reason and a due date (with reminder)
 - **Per-person overview:** a total ring on the home screen and a progress bar for every person
+- **Quick add:** each person's usual amounts (with reason) appear as one-tap buttons
+- **Friendly reminders:** share a ready-made reminder text ("Hey Kai, you still owe me …") via WhatsApp, SMS or any other app – Adebt itself stays offline
 - **Partial payments:** automatically applied to the oldest open items first (FIFO); single items can be checked off manually
 - **Archive, review and timeline:** settled debts, cumulative totals (30 days up to all time) and a chronological history
 - **NFC:** write a tag in the app (person + amount + reason). Scanning it books the debt instantly – even when the app is closed – with an "Undo" option
+- **Optional extras (off by default):** app lock with fingerprint or device PIN, and a home screen widget with the total and a plus button
 - **Language:** follows your phone's language (German, otherwise English)
 - **Private by design:** no internet permission, no Google libraries, encrypted database (SQLCipher), no cloud backup; optional password-encrypted backup file
 

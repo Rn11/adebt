@@ -1,6 +1,12 @@
 package de.adebt.ui
 
+import androidx.compose.animation.*
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -37,7 +43,7 @@ fun HomeScreen(states: List<PersonState>?, pad: PaddingValues, onPerson: (Long) 
                 Text(L.homeSubtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        item(key = "ring") { RingCard(open, total) }
+        item(key = "ring") { RingCard(open, total, settledAll = all.isNotEmpty()) }
         if (states != null && all.isEmpty()) item(key = "empty") {
             EmptyState(Icons.Rounded.Savings, L.noDebts, L.noDebtsText)
         }
@@ -49,13 +55,17 @@ fun HomeScreen(states: List<PersonState>?, pad: PaddingValues, onPerson: (Long) 
 }
 
 @Composable
-private fun RingCard(open: List<PersonState>, total: Long) {
+private fun RingCard(open: List<PersonState>, total: Long, settledAll: Boolean) {
     AppCard {
         DonutRing(
             segments = if (open.isEmpty()) emptyList() else open.map { it.open.toFloat() to personColor(it.person.id) },
             modifier = Modifier.align(Alignment.CenterHorizontally).size(220.dp),
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                // Small celebration once everything is paid back.
+                AnimatedVisibility(settledAll && total == 0L, enter = scaleIn(spring(dampingRatio = 0.4f, stiffness = 300f)) + fadeIn(), exit = scaleOut() + fadeOut()) {
+                    Icon(Icons.Rounded.CheckCircle, null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(32.dp).padding(bottom = 4.dp))
+                }
                 Text(L.openTotal, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 AnimatedAmount(total, MaterialTheme.typography.headlineMedium)
                 Text(
@@ -92,7 +102,10 @@ private fun FlowRowLegend(items: List<PersonState>) {
 @Composable
 fun PersonRow(s: PersonState, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val color = personColor(s.person.id)
-    Surface(onClick = onClick, modifier = modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
+    val press = remember { MutableInteractionSource() }
+    val pressed by press.collectIsPressedAsState()
+    val scale by animateFloatAsState(if (pressed) 0.97f else 1f, spring(dampingRatio = 0.6f, stiffness = 600f), label = "press")
+    Surface(onClick = onClick, interactionSource = press, modifier = modifier.fillMaxWidth().graphicsLayer { scaleX = scale; scaleY = scale }, shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Avatar(s.person.name, color)

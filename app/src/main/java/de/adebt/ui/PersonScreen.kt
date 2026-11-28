@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalFoundationApi::class)
+@file:OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 
 package de.adebt.ui
 
@@ -23,6 +23,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -30,7 +33,10 @@ import de.adebt.*
 import de.adebt.data.Debt
 import de.adebt.data.DebtState
 import de.adebt.data.PersonState
+import de.adebt.data.templates
 import de.adebt.data.timelineOf
+import android.content.Context
+import android.content.Intent
 import kotlin.math.roundToInt
 
 @Composable
@@ -48,6 +54,8 @@ fun PersonScreen(state: PersonState?, loaded: Boolean, vm: MainViewModel, pad: P
     var deletePerson by remember { mutableStateOf(false) }
     var deleteDebt by remember { mutableStateOf<Debt?>(null) }
     var showSettled by rememberSaveable { mutableStateOf(false) }
+    val haptic = LocalHapticFeedback.current
+    val ctx = LocalContext.current
 
     LazyColumn(
         Modifier.fillMaxSize(),
@@ -63,6 +71,7 @@ fun PersonScreen(state: PersonState?, loaded: Boolean, vm: MainViewModel, pad: P
                     IconButton(onClick = { menu = true }) { Icon(Icons.Rounded.MoreVert, L.more) }
                     DropdownMenu(menu, { menu = false }, shape = RoundedCornerShape(16.dp)) {
                         DropdownMenuItem(text = { Text(L.rename) }, leadingIcon = { Icon(Icons.Rounded.Edit, null) }, onClick = { menu = false; rename = true })
+                        DropdownMenuItem(text = { Text(L.shareVia) }, leadingIcon = { Icon(Icons.Rounded.Share, null) }, enabled = state.open > 0, onClick = { menu = false; shareReminder(ctx, state) })
                         DropdownMenuItem(text = { Text(L.writeTag) }, leadingIcon = { Icon(Icons.Rounded.Nfc, null) }, onClick = { menu = false; nfc = true })
                         DropdownMenuItem(text = { Text(L.deletePerson) }, leadingIcon = { Icon(Icons.Rounded.Delete, null) }, onClick = { menu = false; deletePerson = true })
                     }
@@ -96,8 +105,29 @@ fun PersonScreen(state: PersonState?, loaded: Boolean, vm: MainViewModel, pad: P
                         Icon(Icons.Rounded.Add, null); Spacer(Modifier.width(8.dp)); Text(L.debt)
                     }
                 }
-                TextButton(onClick = { nfc = true }) {
-                    Icon(Icons.Rounded.Nfc, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(L.writeTag)
+                val templates = remember(state) { state.templates() }
+                if (templates.isNotEmpty()) {
+                    Spacer(Modifier.height(14.dp))
+                    SectionTitle(L.quickAdd)
+                    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        templates.forEach { t ->
+                            AssistChip(
+                                onClick = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); vm.quickAdd(state, t) },
+                                label = { Text(t.label(), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 200.dp)) },
+                                leadingIcon = { Icon(Icons.Rounded.Bolt, null, Modifier.size(18.dp), tint = color) },
+                                shape = CircleShape,
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(4.dp))
+                }
+                Row(horizontalArrangement = Arrangement.Center) {
+                    TextButton(onClick = { shareReminder(ctx, state) }, enabled = state.open > 0) {
+                        Icon(Icons.Rounded.Share, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(L.remind)
+                    }
+                    TextButton(onClick = { nfc = true }) {
+                        Icon(Icons.Rounded.Nfc, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(L.writeTag)
+                    }
                 }
                 PillTabs(listOf(L.tabOpen, L.tabReview, L.tabHistory), tab, { tab = it })
             }
@@ -124,7 +154,7 @@ fun PersonScreen(state: PersonState?, loaded: Boolean, vm: MainViewModel, pad: P
             1 -> item(key = "review") { ReviewPanel(state, color) }
             else -> {
                 val ev = timelineOf(listOf(state))
-                if (ev.isEmpty()) item(key = "noev") { Text(L.noEntries) }
+                if (ev.isEmpty()) item(key = "noev") { EmptyState(Icons.Rounded.History, L.noEntries, L.nothingYetText) }
                 timelineItems(ev, showPerson = false)
             }
         }
@@ -231,4 +261,16 @@ private fun ReviewPanel(s: PersonState, color: Color) {
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+}
+
+/** Opens the Android share sheet with a friendly, ready-to-send reminder text. Nothing goes online. */
+fun shareReminder(ctx: Context, s: PersonState) {
+    val items = s.active.sortedBy { it.debt.createdAt }.take(10).map { d ->
+        val what = d.debt.reason ?: L.noReason
+        (if (s.active.size == 1) what else "$what (${d.debt.createdAt.dateLabel()})") to d.open.eur()
+    }
+    val first = s.person.name.trim().substringBefore(' ')
+    val text = L.remindText(first, s.open.eur(), items)
+    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+    runCatching { ctx.startActivity(Intent.createChooser(send, L.shareVia)) }
 }

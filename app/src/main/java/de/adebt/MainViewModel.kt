@@ -23,7 +23,16 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
     init {
         // Alarms are lost on force-stop; re-register them whenever the app starts.
         viewModelScope.launch(Dispatchers.IO) { runCatching { Reminders.rescheduleAll(app) } }
+        // Keep the optional home screen widget in sync with the data.
+        viewModelScope.launch(Dispatchers.Default) {
+            states.filterNotNull().collect { runCatching { Widgets.push(app, it) } }
+        }
     }
+
+    /** Set when the widget's plus button opened the app; the UI then shows the add sheet. */
+    val openAdd = MutableStateFlow(false)
+
+    fun refreshWidget(): Unit = launch { states.value?.let { runCatching { Widgets.push(app, it) } } }
 
     private val _events = Channel<UiEvent>(Channel.BUFFERED)
     val events = _events.receiveAsFlow()
@@ -50,6 +59,12 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
         emit(UiEvent(L.added(amount.eur(), name.trim()), L.undo) {
             launch { Reminders.cancel(app, id); dao.deleteDebt(id); removeIfEmpty(pid, created) }
         })
+    }
+
+    /** One-tap booking from a person's quick-add template. */
+    fun quickAdd(s: PersonState, t: Template): Unit = launch {
+        val id = dao.insertDebt(Debt(personId = s.person.id, amount = t.amount, reason = t.reason, createdAt = now()))
+        emit(UiEvent(L.added(t.amount.eur(), s.person.name), L.undo) { launch { dao.deleteDebt(id) } })
     }
 
     fun bookTag(t: NfcTag.Data): Unit = launch {
