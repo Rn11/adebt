@@ -32,10 +32,10 @@ jobs:
           else
             echo "::warning::ADEBT_KEYSTORE secret missing: APK is debug-signed and will not be released."
           fi
-      - name: Build APK
+      - name: Run unit tests and build APK
         env:
           ADEBT_KEYSTORE_PASSWORD: ${{ secrets.ADEBT_KEYSTORE_PASSWORD }}
-        run: ./gradlew --no-daemon assembleRelease
+        run: ./gradlew --no-daemon testReleaseUnitTest assembleRelease
       - name: Rename APK
         run: cp app/build/outputs/apk/release/app-release.apk Adebt.apk
       - uses: actions/upload-artifact@v4

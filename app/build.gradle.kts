@@ -13,8 +13,8 @@ android {
         applicationId = "de.adebt"
         minSdk = 26
         targetSdk = 35
-        versionCode = 9
-        versionName = "1.4.0"
+        versionCode = 10
+        versionName = "1.4.1"
     }
 
     // Release signing key comes from CI secrets (never committed). Without it,
@@ -66,4 +66,8 @@ dependencies {
     ksp("androidx.room:room-compiler:2.6.1")
     implementation("net.zetetic:sqlcipher-android:4.6.1@aar")
     implementation("androidx.sqlite:sqlite:2.4.0")
+
+    testImplementation("junit:junit:4.13.2")
+    // Real org.json for unit tests (the Android stub jar only throws)
+    testImplementation("org.json:json:20250517")
 }

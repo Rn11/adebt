@@ -78,7 +78,9 @@ class ReminderReceiver : BroadcastReceiver() {
                 val states = computeStates(dao.allPersons(), dao.allDebts(), dao.allPayments())
                 for (s in states) {
                     val d = s.active.firstOrNull { it.debt.id == id } ?: continue
-                    Reminders.show(
+                    // With the app lock or "hide amounts" on, a notification must not reveal names or amounts.
+                    if (Prefs.lockEnabled(ctx) || Prefs.hideAmounts(ctx)) Reminders.show(ctx, id, L.dueNotifText, L.dueNotifOpen)
+                    else Reminders.show(
                         ctx, id, L.dueNotif(s.person.name, d.open.money()),
                         d.debt.reason ?: L.dueNotifText,
                     )

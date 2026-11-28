@@ -38,25 +38,28 @@ class MainActivity : ComponentActivity() {
 
     // Optional app lock (off by default). Uses the platform's BiometricPrompt / device
     // credential screen, so no extra libraries and no Google services are needed.
+    // The unlocked state lives in AppLock (process memory), never in the saved instance state:
+    // after the process was killed in the background the app must come back locked.
     private val locked = mutableStateOf(false)
+    /** Tags scanned while locked; booked after a successful unlock. */
+    private val pendingTags = ArrayList<NfcTag.Data>()
     val themeMode = mutableIntStateOf(Prefs.THEME_AUTO)
     private var authenticating = false
     private var promptOnResume = false
-    private var stoppedAt = 0L
     private val credential = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         authenticating = false
-        if (it.resultCode == RESULT_OK) locked.value = false
+        if (it.resultCode == RESULT_OK) unlock()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         themeMode.intValue = Prefs.theme(this)
         applySystemBars()
-        nfc = NfcController(this) { vm.bookTag(it) }
+        nfc = NfcController(this) { book(it) }
         Reminders.createChannel(this)
         applySecureFlag()
-        val wasLocked = savedInstanceState?.getBoolean("locked") ?: true // fresh start: lock
-        if (wasLocked && lockActive()) { locked.value = true; promptOnResume = true }
+        if (!lockActive()) AppLock.unlocked = true
+        else if (AppLock.lockOnCreate(savedInstanceState == null, SystemClock.elapsedRealtime())) lock()
         if (savedInstanceState == null) handle(intent)
         setContent {
             val dark = when (themeMode.intValue) {
@@ -73,11 +76,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    override fun onSaveInstanceState(outState: Bundle) {
-        super.onSaveInstanceState(outState)
-        outState.putBoolean("locked", locked.value)
-    }
-
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handle(intent)
@@ -86,9 +84,7 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         // Lock again after 30 seconds in the background.
-        if (!locked.value && stoppedAt > 0 && lockActive() && SystemClock.elapsedRealtime() - stoppedAt > 30_000) {
-            locked.value = true; promptOnResume = true
-        }
+        if (!locked.value && lockActive() && AppLock.expired(SystemClock.elapsedRealtime())) lock()
     }
 
     override fun onResume() {
@@ -101,8 +97,29 @@ class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         super.onStop()
-        if (!authenticating) stoppedAt = SystemClock.elapsedRealtime()
+        if (!authenticating) AppLock.stoppedAt = SystemClock.elapsedRealtime()
         AppSettings.revealed = false
+    }
+
+    private fun lock() {
+        AppLock.unlocked = false
+        locked.value = true
+        promptOnResume = true
+    }
+
+    private fun unlock() {
+        authenticating = false
+        AppLock.unlocked = true
+        AppLock.stoppedAt = 0
+        locked.value = false
+        pendingTags.forEach { vm.bookTag(it) }
+        pendingTags.clear()
+    }
+
+    /** Books a scanned tag. While the app lock is engaged the booking waits for the unlock. */
+    private fun book(d: NfcTag.Data) {
+        if (!locked.value) vm.bookTag(d)
+        else if (pendingTags.size < MAX_PENDING_TAGS) pendingTags += d
     }
 
     private fun lockActive() = Prefs.lockEnabled(this) && lockAvailable()
@@ -111,6 +128,7 @@ class MainActivity : ComponentActivity() {
 
     fun setLockEnabled(on: Boolean) {
         Prefs.setLockEnabled(this, on)
+        AppLock.unlocked = true // the user is inside the app right now
         applySecureFlag()
         vm.refreshWidget()
     }
@@ -144,7 +162,7 @@ class MainActivity : ComponentActivity() {
 
     private fun authenticate() {
         if (authenticating) return
-        if (!lockAvailable()) { locked.value = false; return } // screen lock was removed
+        if (!lockAvailable()) { unlock(); return } // screen lock was removed
         authenticating = true
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val b = BiometricPrompt.Builder(this).setTitle(L.unlockTitle)
@@ -155,32 +173,38 @@ class MainActivity : ComponentActivity() {
             }
             b.build().authenticate(CancellationSignal(), mainExecutor, object : BiometricPrompt.AuthenticationCallback() {
                 override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                    authenticating = false; locked.value = false
+                    unlock()
                 }
                 override fun onAuthenticationError(code: Int, msg: CharSequence) { authenticating = false }
             })
         } else {
             @Suppress("DEPRECATION")
             val i = getSystemService(KeyguardManager::class.java)?.createConfirmDeviceCredentialIntent(L.unlockTitle, null)
-            if (i == null) { authenticating = false; locked.value = false } else credential.launch(i)
+            if (i == null) unlock() else credential.launch(i)
         }
     }
 
     private fun handle(i: Intent?) {
-        if (i?.action == Widgets.ACTION_ADD) {
+        // Re-opened from the recent-apps list: the system re-delivers the original intent.
+        // It was handled when it first arrived and must not book a second time.
+        if (i == null || (i.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return
+        if (i.action == Widgets.ACTION_ADD) {
             vm.openAdd.value = true
             i.action = null
             return
         }
-        if (i?.action == NfcAdapter.ACTION_NDEF_DISCOVERED) {
+        if (i.action == NfcAdapter.ACTION_NDEF_DISCOVERED) {
             // The activity is exported (launcher), so other apps could send this action.
-            // Only the system NFC dispatch attaches a Tag; ignore intents without one.
+            // The system NFC dispatch always attaches a Tag and its id; ignore intents without
+            // them. A determined local app could still forge both, so this path is also
+            // rate-limited (NfcController.acceptIntent) and waits for the app lock (book()).
             val tag: Tag? = if (Build.VERSION.SDK_INT >= 33) i.getParcelableExtra(NfcAdapter.EXTRA_TAG, Tag::class.java)
             else @Suppress("DEPRECATION") i.getParcelableExtra(NfcAdapter.EXTRA_TAG)
-            if (tag == null) { i.action = null; return }
             val id = i.getByteArrayExtra(NfcAdapter.EXTRA_ID)
-            if (!nfc.recentlySeen(id)) NfcTag.parse(i)?.let { vm.bookTag(it) }
+            if (tag != null && id != null && nfc.acceptIntent(id)) NfcTag.parse(i)?.let { book(it) }
             i.action = null
         }
     }
+
+    private companion object { const val MAX_PENDING_TAGS = 3 }
 }
