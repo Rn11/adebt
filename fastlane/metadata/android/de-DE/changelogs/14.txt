@@ -1,0 +1,1 @@
+Läuft wieder auf x86-Geräten (Emulatoren, Chromebooks); kleine APK je Prozessortyp, Adebt.apk läuft überall. Rund 50 Währungen, die verbreitetsten zuerst, jede mit ihrem Symbol.

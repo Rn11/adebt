@@ -13,13 +13,21 @@ android {
         applicationId = "de.adebt"
         minSdk = 26
         targetSdk = 35
-        versionCode = 13
-        versionName = "1.6.0"
+        versionCode = 14
+        versionName = "1.7.0"
+    }
 
-        // Phones only: 64-bit and 32-bit ARM. x86/x86_64 (emulators, a few
-        // Chromebooks) are left out; they made up half of the APK because every
-        // ABI carries its own copy of the SQLCipher native library.
-        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
+    // Every ABI carries its own copy of the SQLCipher native library (4-6 MB
+    // each). CI builds one small APK per ABI plus a universal APK (all four),
+    // enabled with -Padebt.abiSplits=true. Without the flag (local and F-Droid
+    // builds) a single universal APK is produced, as before.
+    splits {
+        abi {
+            isEnable = providers.gradleProperty("adebt.abiSplits").orNull == "true"
+            reset()
+            include("arm64-v8a", "armeabi-v7a", "x86_64", "x86")
+            isUniversalApk = true
+        }
     }
 
     // UI texts live in Strings.kt (de/en); drop other library translations.
