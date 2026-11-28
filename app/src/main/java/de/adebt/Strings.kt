@@ -1,8 +1,24 @@
 package de.adebt
 
 
-/** All UI texts. Language follows the setting, else the system: German, otherwise English. */
-val L: Strings get() = if (appLocale().language == "de") De else En
+/** All UI texts. Language follows the setting, else the system; unsupported languages fall back to English. */
+val L: Strings get() = stringsFor(appLocale().language)
+
+/** App languages with their native names, sorted by number of speakers worldwide. */
+val Languages = listOf(
+    "en" to "English", "zh" to "中文（简体）", "hi" to "हिन्दी", "es" to "Español", "ar" to "العربية",
+    "fr" to "Français", "bn" to "বাংলা", "pt" to "Português", "ru" to "Русский", "id" to "Bahasa Indonesia",
+    "ur" to "اردو", "de" to "Deutsch", "ja" to "日本語",
+)
+
+/** Android reports Indonesian as the legacy code "in". */
+fun normalizeLanguage(code: String) = if (code == "in") "id" else code
+
+fun stringsFor(language: String): Strings = when (normalizeLanguage(language)) {
+    "de" -> De; "zh" -> Zh; "hi" -> Hi; "es" -> Es; "ar" -> Ar; "fr" -> Fr; "bn" -> Bn
+    "pt" -> Pt; "ru" -> Ru; "id" -> Id; "ur" -> Ur; "ja" -> Ja
+    else -> En
+}
 
 interface Strings {
     val datePattern: String; val shortDatePattern: String

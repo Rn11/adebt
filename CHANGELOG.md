@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.0
+- 11 more languages, chosen by number of speakers worldwide: Chinese, Hindi, Spanish, Arabic, French, Bengali, Portuguese, Russian, Indonesian, Urdu and Japanese (plus English and German). The app follows the phone's language; under More → Settings → Language you can pick one from a list.
+- Arabic and Urdu are shown right-to-left.
+
 ## 1.7.1
 - Fixed: with the app lock enabled, the app crashed on start and could not be opened anymore. Your data was not affected.
 

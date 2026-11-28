@@ -10,7 +10,7 @@
 <li>Schnell erfassen: die üblichen Beträge einer Person als Ein-Tipp-Knöpfe</li>
 <li>Freundliche Erinnerung: fertigen Text über jeden Messenger teilen</li>
 <li>Optional: App-Sperre (Fingerabdruck oder Geräte-PIN) und Startbildschirm-Widget</li>
-<li>Deutsch und Englisch, je nach Sprache des Handys</li>
+<li>13 Sprachen (u. a. Deutsch, Englisch, Spanisch, Französisch, Chinesisch, Arabisch), je nach Sprache des Handys oder frei wählbar</li>
 <li>Heller und dunkler Modus</li>
 </ul>
 <p><b>Privat von Grund auf</b></p>

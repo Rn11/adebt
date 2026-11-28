@@ -13,8 +13,8 @@ android {
         applicationId = "de.adebt"
         minSdk = 26
         targetSdk = 35
-        versionCode = 15
-        versionName = "1.7.1"
+        versionCode = 16
+        versionName = "1.8.0"
     }
 
     // Every ABI carries its own copy of the SQLCipher native library (4-6 MB
@@ -30,8 +30,8 @@ android {
         }
     }
 
-    // UI texts live in Strings.kt (de/en); drop other library translations.
-    androidResources { localeFilters += listOf("en", "de") }
+    // UI texts live in Strings*.kt; keep only library translations for the app's languages ("in" = Indonesian).
+    androidResources { localeFilters += listOf("en", "zh", "hi", "es", "ar", "fr", "bn", "pt", "ru", "in", "ur", "de", "ja") }
 
     // Release signing key comes from CI secrets (never committed). Without it,
     // release builds fall back to the debug key and must not be published.

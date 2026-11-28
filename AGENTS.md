@@ -12,7 +12,7 @@ A single-user Android app for tracking money that other people owe you. No accou
 - **No Google libraries or services** (Play Services, Firebase, ML Kit, Google Analytics …). AndroidX and Jetpack Compose are fine. The app must stay buildable for F-Droid.
 - **No tracking, no ads, no cloud backup.** `allowBackup` stays `false`.
 - **Data stays encrypted.** The Room database is opened through SQLCipher with a key held in the Android Keystore (`data/Db.kt`).
-- **Two languages.** Every user-visible text goes into `Strings.kt`, in both `De` and `En`. No hard-coded UI strings.
+- **All app languages.** Every user-visible text goes into the `Strings` interface (`Strings.kt`) and must be translated in every language object (`De`, `En` in `Strings.kt`, the others in `Strings<Lang>.kt`). The compiler enforces completeness. The list of languages (sorted by speakers worldwide) is `Languages` in `Strings.kt`; a new language also needs an entry in `stringsFor()`, in `localeFilters` (`app/build.gradle.kts`) and a `values-<lang>/strings.xml`. No hard-coded UI strings.
 - **English in the repo.** Code, comments, commit messages, PRs, README and changelogs are written in English.
 - **Amounts are `Long` cents.** Never use floating point for money.
 
@@ -30,7 +30,8 @@ app/src/main/java/de/adebt/
   AppLock.kt          app lock state (process memory only, so a killed app comes back locked)
   Widget.kt           home screen widget (TotalWidget)
   Prefs.kt            small settings ("adebt_settings" SharedPreferences)
-  Strings.kt          all UI texts, German and English
+  Strings.kt          Strings interface, language list, German and English texts
+  Strings<Lang>.kt    UI texts for the other languages (zh, hi, es, ar, fr, bn, pt, ru, id, ur, ja)
   Format.kt           money and date formatting/parsing
   ui/                 Jetpack Compose screens (Home, PersonScreen, Timeline, More, Sheets, Lock) and theme
 fastlane/metadata/    F-Droid store texts, icon and per-version changelogs
