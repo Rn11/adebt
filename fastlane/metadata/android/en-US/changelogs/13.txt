@@ -1,0 +1,1 @@
+Smaller app: the APK is about half its previous size, for download and on the phone. Supports ARM phones (64-bit and 32-bit); x86 devices are no longer supported. No functional changes.

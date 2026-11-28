@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.2
+- Smaller app: the APK is about half its previous size (download and storage on the phone). It now only contains code for ARM phones (64-bit and 32-bit), which covers practically all Android phones. x86 devices (emulators, some Chromebooks) are no longer supported.
+- No functional changes; your data stays as it is.
+
 ## 1.5.0
 - New: entries booked with an NFC tag are marked with a small NFC icon (person list, timeline and archive). Existing entries count as entered by hand. Backups keep the mark; older backups can still be restored.
 - New: screenshot block, on by default. It prevents screenshots and hides the app preview in recent apps. It can be turned off under More → Security (while the app lock is on it always stays active).

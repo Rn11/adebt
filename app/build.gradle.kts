@@ -13,9 +13,17 @@ android {
         applicationId = "de.adebt"
         minSdk = 26
         targetSdk = 35
-        versionCode = 11
-        versionName = "1.5.0"
+        versionCode = 13
+        versionName = "1.5.2"
+
+        // Phones only: 64-bit and 32-bit ARM. x86/x86_64 (emulators, a few
+        // Chromebooks) are left out; they made up half of the APK because every
+        // ABI carries its own copy of the SQLCipher native library.
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
+
+    // UI texts live in Strings.kt (de/en); drop other library translations.
+    androidResources { localeFilters += listOf("en", "de") }
 
     // Release signing key comes from CI secrets (never committed). Without it,
     // release builds fall back to the debug key and must not be published.
@@ -46,7 +54,17 @@ android {
     buildFeatures { compose = true }
     // F-Droid: no Google-encrypted dependency info block
     dependenciesInfo { includeInApk = false; includeInBundle = false }
-    packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
+    packaging {
+        resources.excludes += listOf(
+            "/META-INF/{AL2.0,LGPL2.1}",
+            "/META-INF/*.version",
+            "/kotlin/**",
+            "DebugProbesKt.bin",
+        )
+        // Keep native libs uncompressed and page-aligned in the APK, so Android
+        // loads them in place instead of extracting a second copy on install.
+        jniLibs.useLegacyPackaging = false
+    }
 }
 
 ksp { arg("room.generateKotlin", "true") }

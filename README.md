@@ -21,7 +21,7 @@ You know the situation: a friend borrows a few euros for lunch, you cover the co
 
 ## Installation
 
-Open the [latest release](../../releases/latest) on your phone, download `Adebt.apk` and open it. On first install, Android asks you to allow installs from this source – allow it once.
+Open the [latest release](../../releases/latest) on your phone, download `Adebt.apk` and open it. The APK runs on ARM phones (64-bit and 32-bit), which covers practically all Android phones. On first install, Android asks you to allow installs from this source – allow it once.
 
 Updates: simply install the new APK over the old one; your data is kept.
 
