@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import de.adebt.eur
 
-/** Mehrfarbiger Ring; jedes Segment = offener Betrag einer Person. Läuft beim Start animiert ein. */
+/** Multi-colour ring; each segment = one person's open amount. Animates in on start. */
 @Composable
 fun DonutRing(
     segments: List<Pair<Float, Color>>,
@@ -73,7 +73,7 @@ fun DonutRing(
     }
 }
 
-/** Betrag, der beim Ändern weich hoch-/runterzählt. */
+/** Amount that smoothly counts up/down when it changes. */
 @Composable
 fun AnimatedAmount(cents: Long, style: TextStyle, modifier: Modifier = Modifier, color: Color = Color.Unspecified) {
     val anim = remember { Animatable(0f) }
@@ -110,7 +110,7 @@ fun Avatar(name: String, color: Color, size: Dp = 44.dp) {
     }
 }
 
-/** Kumulative Stufenlinie; [points] normiert auf 0..1. Zeichnet sich animiert von links nach rechts. */
+/** Cumulative step line; [points] normalized to 0..1. Draws itself from left to right. */
 @Composable
 fun StepChart(points: List<Pair<Float, Float>>, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.primary) {
     val reveal = remember { Animatable(0f) }
@@ -141,7 +141,7 @@ fun StepChart(points: List<Pair<Float, Float>>, modifier: Modifier = Modifier, c
     }
 }
 
-/** Runder Haken-Knopf mit federnder Animation. */
+/** Round check button with a springy animation. */
 @Composable
 fun CheckToggle(checked: Boolean, enabled: Boolean, color: Color, onClick: () -> Unit) {
     val scale by animateFloatAsState(if (checked) 1f else 0f, spring(dampingRatio = 0.45f, stiffness = 400f), label = "chk")
@@ -198,7 +198,7 @@ fun StatTile(label: String, cents: Long, modifier: Modifier = Modifier, color: C
     }
 }
 
-/** Pillen-Tabs mit gleitendem Indikator. */
+/** Pill tabs with a sliding indicator. */
 @Composable
 fun PillTabs(tabs: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
     BoxWithConstraints(

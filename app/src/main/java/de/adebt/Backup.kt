@@ -18,7 +18,7 @@ import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.PBEKeySpec
 import javax.crypto.spec.SecretKeySpec
 
-/** Passwortverschlüsselte Sicherungsdatei: "ADEBT1" | Salt(16) | IV(12) | AES-256-GCM(JSON). */
+/** Password-encrypted backup file: "ADEBT1" | Salt(16) | IV(12) | AES-256-GCM(JSON). */
 object Backup {
     private val MAGIC = "ADEBT1".toByteArray()
 

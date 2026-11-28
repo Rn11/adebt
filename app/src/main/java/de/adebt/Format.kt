@@ -42,7 +42,7 @@ fun LocalDate.label(): String {
 fun Long.dateLabel(): String = localDate().label()
 fun Long.monthLabel(): String = localDate().format(monthFmt)
 
-/** Fälligkeitsdatum ist als UTC-Mitternacht gespeichert (wie vom DatePicker geliefert). */
+/** Due date is stored as UTC midnight (as returned by the DatePicker). */
 fun dueDate(due: Long): LocalDate = LocalDate.ofEpochDay(Math.floorDiv(due, DAY))
 fun isOverdue(due: Long) = dueDate(due).isBefore(LocalDate.now())
 fun dueLabel(due: Long): String = if (isOverdue(due)) L.overdueSince(dueDate(due).label()) else L.dueOn(dueDate(due).label())

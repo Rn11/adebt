@@ -159,7 +159,7 @@ fun NfcWriteDialog(personName: String?, persons: List<String> = emptyList(), onD
     val ctx = LocalContext.current
     var amount by rememberSaveable { mutableStateOf("") }
     var reason by rememberSaveable { mutableStateOf("") }
-    var stage by remember { mutableIntStateOf(0) } // 0 Eingabe, 1 warten, 2 fertig
+    var stage by remember { mutableIntStateOf(0) } // 0 input, 1 waiting, 2 done
     var error by remember { mutableStateOf<String?>(null) }
     val cents = parseCents(amount)
     var nfcOn by remember { mutableStateOf(nfc?.enabled == true) }
@@ -169,7 +169,7 @@ fun NfcWriteDialog(personName: String?, persons: List<String> = emptyList(), onD
             if (on && !nfcOn) nfc?.refresh()
             nfcOn = on; delay(700)
         }
-    } // NFC live erkennen
+    } // detect NFC being switched on
     DisposableEffect(Unit) { onDispose { nfc?.stop() } }
     LaunchedEffect(stage) { if (stage == 2) { delay(1400); onDismiss() } }
 

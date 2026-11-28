@@ -2,7 +2,7 @@ package de.adebt
 
 import java.util.Locale
 
-/** Alle UI-Texte. Sprache folgt der Systemsprache: Deutsch, sonst Englisch. */
+/** All UI texts. Language follows the system: German, otherwise English. */
 val L: Strings get() = if (Locale.getDefault().language == "de") De else En
 
 interface Strings {

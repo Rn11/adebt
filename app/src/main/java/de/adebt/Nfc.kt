@@ -28,7 +28,7 @@ object NfcTag {
         return NdefMessage(
             arrayOf(
                 NdefRecord.createMime(MIME, json.toString().toByteArray()),
-                NdefRecord.createApplicationRecord(pkg), // öffnet Adebt auch, wenn die App geschlossen ist
+                NdefRecord.createApplicationRecord(pkg), // opens Adebt even when the app is closed
             )
         )
     }
@@ -71,9 +71,9 @@ object NfcTag {
 }
 
 /**
- * Solange Adebt im Vordergrund ist, läuft der NFC-Lesemodus selbst: ein angelegter Tag
- * wird so nur einmal gemeldet (kein Dauerfeuer). Zusätzlich gilt pro Tag eine Sperrzeit,
- * und nach dem Beschreiben bucht der noch anliegende Tag nicht.
+ * While Adebt is in the foreground it runs NFC reader mode itself, so a tag held against
+ * the phone is reported only once (no repeated bookings). Each tag also has a cooldown,
+ * and a tag that was just written does not book right away.
  */
 class NfcController(private val activity: Activity, private val onRead: (NfcTag.Data) -> Unit) {
     private val adapter: NfcAdapter? = NfcAdapter.getDefaultAdapter(activity)
@@ -84,7 +84,7 @@ class NfcController(private val activity: Activity, private val onRead: (NfcTag.
     val available get() = adapter != null
     val enabled get() = adapter?.isEnabled == true
 
-    /** true, wenn der Tag innerhalb der Sperrzeit schon gesehen wurde. Merkt sich den Tag. */
+    /** True if the tag was already seen within the cooldown. Remembers the tag. */
     @Synchronized
     fun recentlySeen(id: ByteArray?): Boolean {
         if (id == null) return false
@@ -115,7 +115,7 @@ class NfcController(private val activity: Activity, private val onRead: (NfcTag.
         runCatching { adapter?.disableReaderMode(activity) }
     }
 
-    /** Lesemodus (neu) aktivieren, z. B. nachdem NFC eingeschaltet wurde. */
+    /** (Re-)enable reader mode, e.g. after NFC was switched on. */
     fun refresh() = enable()
 
     private fun enable() {
@@ -133,7 +133,7 @@ class NfcController(private val activity: Activity, private val onRead: (NfcTag.
             val err = runCatching { NfcTag.write(tag, p.first) }.exceptionOrNull()?.let {
                 if (it is IllegalStateException) it.message else L.tagWriteFailed
             }
-            recentlySeen(tag.id) // frisch beschriebener Tag bucht nicht sofort
+            recentlySeen(tag.id) // a freshly written tag must not book immediately
             activity.runOnUiThread {
                 if (err == null) pending = null
                 p.second(err)

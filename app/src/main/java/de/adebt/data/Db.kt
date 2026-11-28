@@ -21,7 +21,7 @@ data class Person(
     val createdAt: Long,
 )
 
-/** Eine einzelne Schuld. Beträge in Cent. [dueAt] = UTC-Mitternacht des Fälligkeitstags. */
+/** A single debt. Amounts in cents. [dueAt] = UTC midnight of the due date. */
 @Entity(tableName = "debt", indices = [Index("personId")])
 data class Debt(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -33,7 +33,7 @@ data class Debt(
     val manualSettledAt: Long? = null,
 )
 
-/** Teil- oder Komplettzahlung einer Person; wird FIFO auf die ältesten offenen Posten verrechnet. */
+/** Partial or full payment by a person; applied FIFO to the oldest open items. */
 @Entity(tableName = "payment", indices = [Index("personId")])
 data class Payment(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -102,7 +102,7 @@ abstract class AppDb : RoomDatabase() {
     }
 }
 
-/** Zufälliger DB-Schlüssel, geschützt durch einen nicht exportierbaren Schlüssel im Android Keystore. */
+/** Random DB key, protected by a non-exportable key in the Android Keystore. */
 internal object DbKey {
     private const val ALIAS = "adebt_db_key"
 

@@ -1,4 +1,4 @@
-name: APK bauen
+name: Build APK
 
 on:
   push:
@@ -21,19 +21,19 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
-      - name: APK bauen
+      - name: Build APK
         run: ./gradlew --no-daemon assembleRelease
-      - name: APK umbenennen
+      - name: Rename APK
         run: cp app/build/outputs/apk/release/app-release.apk Adebt.apk
       - uses: actions/upload-artifact@v4
         with:
           name: Adebt-APK
           path: Adebt.apk
-      - name: Release veröffentlichen (nur main)
+      - name: Publish release (main only)
         if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           VERSION=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
           TAG="v${VERSION}-${GITHUB_RUN_NUMBER}"
-          gh release create "$TAG" Adebt.apk --title "Adebt $VERSION (Build $GITHUB_RUN_NUMBER)" --notes "Automatisch gebaute APK. Herunterladen, öffnen, installieren." --latest
+          gh release create "$TAG" Adebt.apk --title "Adebt $VERSION (Build $GITHUB_RUN_NUMBER)" --notes "Automatically built APK. Download, open, install." --latest

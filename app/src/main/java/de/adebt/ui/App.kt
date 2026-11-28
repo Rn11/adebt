@@ -62,7 +62,7 @@ fun AdebtApp(vm: MainViewModel) {
         ) notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
 
-    var addFor by remember { mutableStateOf<String?>(null) } // null = zu, "" = ohne Person
+    var addFor by remember { mutableStateOf<String?>(null) } // null = closed, "" = no preset person
     val all = states ?: emptyList()
 
     Scaffold(

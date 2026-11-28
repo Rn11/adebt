@@ -179,7 +179,7 @@ fun DebtRow(d: DebtState, color: Color, modifier: Modifier = Modifier, showPerso
                 (if (d.settled) d.debt.amount else d.open).eur(),
                 style = MaterialTheme.typography.titleSmall.tabular,
             )
-            // Per Zahlung (FIFO) erledigte Posten lassen sich nicht wieder öffnen – nur manuell abgehakte.
+            // Items settled by payments (FIFO) cannot be reopened – only manually checked ones.
             CheckToggle(d.settled, enabled = !d.settled || d.manual, color = cs.tertiary, onClick = onToggle)
         }
     }

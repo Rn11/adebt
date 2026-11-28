@@ -21,8 +21,8 @@ data class PersonState(
 }
 
 /**
- * Berechnet den Zustand aller Schulden. Zahlungen und manuelles Abhaken werden in
- * zeitlicher Reihenfolge abgespielt; Zahlungen füllen die ältesten offenen Posten zuerst (FIFO).
+ * Computes the state of all debts. Payments and manual check-offs are replayed in
+ * chronological order; payments fill the oldest open items first (FIFO).
  */
 fun computeStates(persons: List<Person>, debts: List<Debt>, payments: List<Payment>): List<PersonState> {
     val dBy = debts.groupBy { it.personId }
@@ -32,7 +32,7 @@ fun computeStates(persons: List<Person>, debts: List<Debt>, payments: List<Payme
         val ps = (pBy[p.id] ?: emptyList()).sortedWith(compareBy({ it.createdAt }, { it.id }))
         val paid = LongArray(ds.size)
         val settledAt = arrayOfNulls<Long>(ds.size)
-        // Ereignisse: (Zeit, Zahlung oder Index einer manuell erledigten Schuld)
+        // Events: (time, payment or index of a manually settled debt)
         val events = ps.map { it.createdAt to (it as Any) } +
             ds.mapIndexedNotNull { i, d -> d.manualSettledAt?.let { it to (i as Any) } }
         var credit = 0L
@@ -49,7 +49,7 @@ fun computeStates(persons: List<Person>, debts: List<Debt>, payments: List<Payme
             }
             credit = rest
         }
-        // Guthaben aus früheren Zahlungen auf später entstandene Posten anrechnen
+        // Apply credit from earlier payments to debts created later
         if (credit > 0) for (i in ds.indices) {
             if (credit == 0L) break
             if (settledAt[i] != null) continue

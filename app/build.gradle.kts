@@ -42,7 +42,7 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true }
-    // F-Droid: keine Google-Signaturblöcke mit Abhängigkeitsinfos
+    // F-Droid: no Google-encrypted dependency info block
     dependenciesInfo { includeInApk = false; includeInBundle = false }
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
 }
