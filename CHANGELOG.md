@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1
+- Adebt is now free software under the GNU GPL v3.0.
+- Added store texts and icon for F-Droid (fastlane metadata) and Obtainium instructions in the README.
+- No changes to the app itself.
+
 ## 1.1.0
 - Security: the app is now signed with a new, private key. The previous signing key was public in this repository and has been retired.
 - **Important:** Android cannot update across a key change. Create a backup in the old app (More → Save backup), uninstall it, install this version, then restore the backup.

@@ -18,10 +18,26 @@ You know the situation: a friend borrows a few euros for lunch, you cover the co
 
 Open the [latest release](../../releases/latest) on your phone, download `Adebt.apk` and open it. On first install, Android asks you to allow installs from this source – allow it once.
 
-Updates: simply install the new APK over the old one; your data is kept. With [Obtainium](https://github.com/ImranR98/Obtainium) you can get updates automatically from this repository.
+Updates: simply install the new APK over the old one; your data is kept.
+
+### Automatic updates with Obtainium
+
+[Obtainium](https://github.com/ImranR98/Obtainium) installs and updates apps straight from their GitHub releases, without an app store.
+
+1. Install Obtainium (for example from F-Droid or its GitHub releases).
+2. In Obtainium, tap **Add app** and paste `https://github.com/Rn11/adebt`.
+3. Tap **Add**, then **Install**. Obtainium checks for new Adebt releases and offers each update.
+
+### F-Droid
+
+Adebt is being submitted to [F-Droid](https://f-droid.org). Store texts and the icon live in `fastlane/metadata/android/`. Note that F-Droid signs apps with its own key, so you cannot switch between the F-Droid build and the GitHub/Obtainium build without reinstalling (use a backup to move your data).
 
 ## Tech
 
 Kotlin, Jetpack Compose, Room + SQLCipher, minSdk 26. APKs are built by GitHub Actions (`.github/workflows/build.yml`).
 
 Signing: release builds are signed in CI with a private key stored in the `ADEBT_KEYSTORE` (base64 PKCS12, alias `adebt`) and `ADEBT_KEYSTORE_PASSWORD` repository secrets. Without them the APK is debug-signed and no release is published.
+
+## License
+
+Adebt is free software, released under the [GNU General Public License v3.0](LICENSE).

@@ -1,0 +1,2 @@
+- Adebt ist jetzt freie Software unter der GNU GPL v3.0.
+- Store-Texte und Icon für F-Droid. Keine Änderungen an der App selbst.
