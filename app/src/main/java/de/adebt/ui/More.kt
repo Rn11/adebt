@@ -25,7 +25,8 @@ import de.adebt.eur
 import java.time.LocalDate
 
 @Composable
-fun MoreScreen(vm: MainViewModel, pad: PaddingValues, onArchive: () -> Unit) {
+fun MoreScreen(vm: MainViewModel, persons: List<String>, pad: PaddingValues, onArchive: () -> Unit) {
+    var nfcOpen by remember { mutableStateOf(false) }
     var exportPw by remember { mutableStateOf<CharArray?>(null) }
     var askExportPw by remember { mutableStateOf(false) }
     var importUri by remember { mutableStateOf<Uri?>(null) }
@@ -42,6 +43,7 @@ fun MoreScreen(vm: MainViewModel, pad: PaddingValues, onArchive: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item { Text(L.more, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(bottom = 4.dp)) }
+        item { ActionRow(Icons.Rounded.Nfc, L.writeTag, L.writeTagSub) { nfcOpen = true } }
         item { ActionRow(Icons.Rounded.Inventory2, L.archive, L.archiveSub, onArchive) }
         item { SectionTitle(L.backup) }
         item {
@@ -78,6 +80,7 @@ fun MoreScreen(vm: MainViewModel, pad: PaddingValues, onArchive: () -> Unit) {
         }
     }
 
+    if (nfcOpen) NfcWriteDialog(null, persons) { nfcOpen = false }
     if (askExportPw) PasswordDialog(
         L.encryptBackup, L.encryptBackupText, confirm = true,
         onDismiss = { askExportPw = false },

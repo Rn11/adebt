@@ -115,7 +115,7 @@ fun AdebtApp(vm: MainViewModel) {
             when (s) {
                 Screen.Home -> HomeScreen(states, pad) { stack.add(Screen.Detail(it)) }
                 Screen.Timeline -> TimelineScreen(all, pad)
-                Screen.More -> MoreScreen(vm, pad) { stack.add(Screen.Archive) }
+                Screen.More -> MoreScreen(vm, all.map { it.person.name }, pad) { stack.add(Screen.Archive) }
                 Screen.Archive -> ArchiveScreen(all, vm, pad) { stack.removeAt(stack.lastIndex) }
                 is Screen.Detail -> PersonScreen(
                     state = all.firstOrNull { it.person.id == s.id },
