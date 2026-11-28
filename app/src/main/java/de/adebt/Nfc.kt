@@ -1,7 +1,11 @@
 package de.adebt
 
 import android.app.Activity
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
+import androidx.core.content.ContextCompat
 import android.nfc.NdefMessage
 import android.nfc.NdefRecord
 import android.nfc.NfcAdapter
@@ -93,8 +97,23 @@ class NfcController(private val activity: Activity, private val onRead: (NfcTag.
     fun startWrite(msg: NdefMessage, onDone: (error: String?) -> Unit) { pending = msg to onDone; refresh() }
     fun stop() { pending = null }
 
-    fun onResume() { resumed = true; enable() }
-    fun onPause() { resumed = false; runCatching { adapter?.disableReaderMode(activity) } }
+    private val stateReceiver = object : BroadcastReceiver() {
+        override fun onReceive(c: Context, i: Intent) { enable() }
+    }
+
+    fun onResume() {
+        resumed = true
+        if (adapter != null) ContextCompat.registerReceiver(
+            activity, stateReceiver, IntentFilter(NfcAdapter.ACTION_ADAPTER_STATE_CHANGED), ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
+        enable()
+    }
+
+    fun onPause() {
+        resumed = false
+        if (adapter != null) runCatching { activity.unregisterReceiver(stateReceiver) }
+        runCatching { adapter?.disableReaderMode(activity) }
+    }
 
     /** Lesemodus (neu) aktivieren, z. B. nachdem NFC eingeschaltet wurde. */
     fun refresh() = enable()
