@@ -1,4 +1,3 @@
-- Sicherheit: Die App-Sperre lässt sich nicht mehr umgehen, wenn Android die App im Hintergrund beendet hat.
-- Sicherheit: Bei aktiver App-Sperre zeigen Erinnerungen keine Namen und Beträge; NFC-Scans werden erst nach dem Entsperren gebucht.
-- Behoben: Ein NFC-Tag konnte doppelt gebucht werden, wenn die App über die letzten Apps geöffnet wurde.
-- Sicherungen: stärkerer Passwortschutz und strengere Prüfung beim Wiederherstellen. Ältere Sicherungen funktionieren weiter.
+- Neu: App-Sprache wählbar (Deutsch oder Englisch).
+- Neu: Uhrzeit für Fälligkeits-Erinnerungen wählbar.
+- Neu: Beträge auf Startseite und im Widget optional verbergen, bis man tippt.

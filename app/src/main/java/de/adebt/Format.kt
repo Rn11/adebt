@@ -14,9 +14,9 @@ import java.util.Currency
 import java.util.Locale
 
 private fun moneyFmt() = NumberFormat.getCurrencyInstance(Locale.getDefault()).apply { currency = Money.currency }
-private val dateFmt get() = DateTimeFormatter.ofPattern(L.datePattern, Locale.getDefault())
-private val shortFmt get() = DateTimeFormatter.ofPattern(L.shortDatePattern, Locale.getDefault())
-private val monthFmt get() = DateTimeFormatter.ofPattern("LLLL yyyy", Locale.getDefault())
+private val dateFmt get() = DateTimeFormatter.ofPattern(L.datePattern, appLocale())
+private val shortFmt get() = DateTimeFormatter.ofPattern(L.shortDatePattern, appLocale())
+private val monthFmt get() = DateTimeFormatter.ofPattern("LLLL yyyy", appLocale())
 const val DAY = 86_400_000L
 
 /** One currency for the whole app. Amounts are stored without a currency, so changing it only changes the display. */
@@ -76,6 +76,10 @@ fun LocalDate.label(): String {
         else -> if (year == today.year) format(shortFmt) else format(dateFmt)
     }
 }
+
+/** "09:00" or "9:00 AM", following the phone's 12/24 h style via the locale. */
+fun timeLabel(minutes: Int): String =
+    java.time.LocalTime.of(minutes / 60, minutes % 60).format(DateTimeFormatter.ofLocalizedTime(java.time.format.FormatStyle.SHORT).withLocale(appLocale()))
 
 fun Long.dateLabel(): String = localDate().label()
 fun Long.monthLabel(): String = localDate().format(monthFmt)

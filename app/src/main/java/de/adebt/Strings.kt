@@ -1,9 +1,8 @@
 package de.adebt
 
-import java.util.Locale
 
-/** All UI texts. Language follows the system: German, otherwise English. */
-val L: Strings get() = if (Locale.getDefault().language == "de") De else En
+/** All UI texts. Language follows the setting, else the system: German, otherwise English. */
+val L: Strings get() = if (appLocale().language == "de") De else En
 
 interface Strings {
     val datePattern: String; val shortDatePattern: String
@@ -60,6 +59,9 @@ interface Strings {
     val widget: String; val widgetText: String
     val settings: String; val appearance: String; val themeAuto: String; val themeLight: String; val themeDark: String
     val currency: String; fun currencyAuto(code: String): String; val currencyText: String
+    val language: String; val languageAuto: String
+    val reminders: String; fun remindersAt(time: String): String
+    val hideAmounts: String; val hideAmountsText: String; val tapToShow: String
 }
 
 object De : Strings {
@@ -141,6 +143,11 @@ object De : Strings {
     override val themeAuto = "Automatisch"; override val themeLight = "Hell"; override val themeDark = "Dunkel"
     override val currency = "Währung"; override fun currencyAuto(code: String) = "Automatisch ($code)"
     override val currencyText = "Gilt für die ganze App. Beträge werden nicht umgerechnet, nur anders angezeigt."
+    override val language = "Sprache"; override val languageAuto = "Automatisch"
+    override val reminders = "Erinnerungen"; override fun remindersAt(time: String) = "Am Fälligkeitstag um $time"
+    override val hideAmounts = "Beträge verbergen"
+    override val hideAmountsText = "Startseite und Widget zeigen Summen erst nach Antippen."
+    override val tapToShow = "Tippen zum Anzeigen"
 }
 
 object En : Strings {
@@ -222,4 +229,9 @@ object En : Strings {
     override val themeAuto = "Automatic"; override val themeLight = "Light"; override val themeDark = "Dark"
     override val currency = "Currency"; override fun currencyAuto(code: String) = "Automatic ($code)"
     override val currencyText = "Used across the whole app. Amounts are not converted, only shown differently."
+    override val language = "Language"; override val languageAuto = "Automatic"
+    override val reminders = "Reminders"; override fun remindersAt(time: String) = "On the due date at $time"
+    override val hideAmounts = "Hide amounts"
+    override val hideAmountsText = "Home screen and widget show totals only after a tap."
+    override val tapToShow = "Tap to show"
 }

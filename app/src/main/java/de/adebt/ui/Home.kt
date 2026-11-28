@@ -4,6 +4,8 @@ import androidx.compose.animation.*
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.ui.graphics.graphicsLayer
@@ -56,7 +58,8 @@ fun HomeScreen(states: List<PersonState>?, pad: PaddingValues, onPerson: (Long) 
 
 @Composable
 private fun RingCard(open: List<PersonState>, total: Long, settledAll: Boolean) {
-    AppCard {
+    val canReveal = AppSettings.hideAmounts
+    AppCard(Modifier.clip(RoundedCornerShape(24.dp)).clickable(enabled = canReveal) { AppSettings.revealed = !AppSettings.revealed }) {
         DonutRing(
             segments = if (open.isEmpty()) emptyList() else open.map { it.open.toFloat() to personColor(it.person.id) },
             modifier = Modifier.align(Alignment.CenterHorizontally).size(220.dp),
@@ -67,9 +70,10 @@ private fun RingCard(open: List<PersonState>, total: Long, settledAll: Boolean) 
                     Icon(Icons.Rounded.CheckCircle, null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(32.dp).padding(bottom = 4.dp))
                 }
                 Text(L.openTotal, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                AnimatedAmount(total, MaterialTheme.typography.headlineMedium)
+                if (AppSettings.amountsHidden) HiddenAmount(MaterialTheme.typography.headlineMedium)
+                else AnimatedAmount(total, MaterialTheme.typography.headlineMedium)
                 Text(
-                    L.atPersons(open.size),
+                    if (AppSettings.amountsHidden && total > 0) L.tapToShow else L.atPersons(open.size),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -125,18 +129,24 @@ fun PersonRow(s: PersonState, modifier: Modifier = Modifier, onClick: () -> Unit
                         color = if (overdue) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                if (s.open > 0) AnimatedAmount(s.open, MaterialTheme.typography.titleMedium)
+                if (s.open > 0 && AppSettings.amountsHidden) HiddenAmount(MaterialTheme.typography.titleMedium)
+                else if (s.open > 0) AnimatedAmount(s.open, MaterialTheme.typography.titleMedium)
                 else Icon(Icons.Rounded.CheckCircle, null, tint = MaterialTheme.colorScheme.tertiary)
             }
             if (s.activeTotal > 0) {
                 Spacer(Modifier.height(14.dp))
                 SoftProgress(s.progress, color = color)
                 Spacer(Modifier.height(6.dp))
-                Text(
+                if (!AppSettings.amountsHidden) Text(
                     L.repaidOf((s.progress * 100).roundToInt(), s.activeTotal.money()),
                     style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
     }
+}
+
+@Composable
+private fun HiddenAmount(style: TextStyle) {
+    Text("••••", style = style, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
 }

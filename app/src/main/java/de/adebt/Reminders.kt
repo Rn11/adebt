@@ -37,7 +37,7 @@ object Reminders {
     fun schedule(ctx: Context, d: Debt) {
         val due = d.dueAt ?: return
         if (d.manualSettledAt != null) return
-        val at = dueDate(due).atTime(9, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        val at = Prefs.reminderMinutes(ctx).let { m -> dueDate(due).atTime(m / 60, m % 60) }.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
         if (at < System.currentTimeMillis()) return
         ctx.getSystemService(AlarmManager::class.java).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi(ctx, d.id))
     }
@@ -78,8 +78,8 @@ class ReminderReceiver : BroadcastReceiver() {
                 val states = computeStates(dao.allPersons(), dao.allDebts(), dao.allPayments())
                 for (s in states) {
                     val d = s.active.firstOrNull { it.debt.id == id } ?: continue
-                    // With the app lock on, a notification must not reveal names or amounts.
-                    if (Prefs.lockEnabled(ctx)) Reminders.show(ctx, id, L.dueNotifText, L.dueNotifOpen)
+                    // With the app lock or "hide amounts" on, a notification must not reveal names or amounts.
+                    if (Prefs.lockEnabled(ctx) || Prefs.hideAmounts(ctx)) Reminders.show(ctx, id, L.dueNotifText, L.dueNotifOpen)
                     else Reminders.show(
                         ctx, id, L.dueNotif(s.person.name, d.open.money()),
                         d.debt.reason ?: L.dueNotifText,
