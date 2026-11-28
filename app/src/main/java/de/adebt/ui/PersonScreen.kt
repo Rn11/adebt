@@ -35,6 +35,7 @@ import de.adebt.data.DebtState
 import de.adebt.data.PersonState
 import de.adebt.data.templates
 import de.adebt.data.timelineOf
+import de.adebt.data.viaNfc
 import android.content.Context
 import android.content.Intent
 import kotlin.math.roundToInt
@@ -194,10 +195,7 @@ fun DebtRow(d: DebtState, color: Color, modifier: Modifier = Modifier, showPerso
                     if (d.settled) append(" · " + L.doneOn(d.settledAt!!.dateLabel()))
                     else if (due != null) append(" · ${dueLabel(due)}")
                 }
-                Text(
-                    sub, style = MaterialTheme.typography.bodySmall,
-                    color = if (!d.settled && due != null && isOverdue(due)) cs.error else cs.onSurfaceVariant,
-                )
+                SubLine(sub, d.debt.viaNfc, if (!d.settled && due != null && isOverdue(due)) cs.error else cs.onSurfaceVariant)
                 if (!d.settled && d.paid > 0) {
                     Spacer(Modifier.height(8.dp))
                     SoftProgress(d.paid.toFloat() / d.debt.amount, Modifier.padding(end = 12.dp), color = color, height = 4.dp)

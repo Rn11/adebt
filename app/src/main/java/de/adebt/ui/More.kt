@@ -98,6 +98,25 @@ fun MoreScreen(vm: MainViewModel, persons: List<String>, pad: PaddingValues, onA
                     )
                 }
                 Spacer(Modifier.height(12.dp))
+                var blockOn by remember { mutableStateOf(act?.let { Prefs.screenshotBlock(it) } != false) }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Rounded.ScreenLockPortrait, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+                    Spacer(Modifier.width(14.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(L.screenshotBlock, style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            if (lockOn) L.screenshotBlockLocked else L.screenshotBlockText,
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    // The app lock always keeps the window secure, so the switch is fixed while it is on.
+                    Switch(
+                        checked = blockOn || lockOn, enabled = !lockOn,
+                        onCheckedChange = { on -> blockOn = on; act?.setScreenshotBlock(on) },
+                    )
+                }
+                Spacer(Modifier.height(12.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.VisibilityOff, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
                     Spacer(Modifier.width(14.dp))

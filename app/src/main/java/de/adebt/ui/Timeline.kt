@@ -23,6 +23,7 @@ import de.adebt.*
 import de.adebt.data.PersonState
 import de.adebt.data.TimelineEvent
 import de.adebt.data.timelineOf
+import de.adebt.data.viaNfc
 
 @Composable
 fun TimelineScreen(states: List<PersonState>, pad: PaddingValues) {
@@ -108,7 +109,7 @@ private fun TimelineRow(e: TimelineEvent, showPerson: Boolean, isLast: Boolean, 
             Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text("${e.time.dateLabel()} · $sub", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    SubLine("${e.time.dateLabel()} · $sub", e is TimelineEvent.Created && e.d.debt.viaNfc, cs.onSurfaceVariant)
                 }
                 Spacer(Modifier.width(8.dp))
                 Text(amount, style = MaterialTheme.typography.titleSmall.tabular, color = amountColor)

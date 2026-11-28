@@ -9,6 +9,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Nfc
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -26,8 +27,10 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import de.adebt.L
 import de.adebt.money
 
 /** Multi-colour ring; each segment = one person's open amount. Animates in on start. */
@@ -225,5 +228,17 @@ fun PillTabs(tabs: List<String>, selected: Int, onSelect: (Int) -> Unit, modifie
                 }
             }
         }
+    }
+}
+
+/** Small subtitle line; entries booked by NFC get a discreet NFC icon in front. */
+@Composable
+fun SubLine(text: String, nfc: Boolean, color: Color) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        if (nfc) {
+            Icon(Icons.Rounded.Nfc, L.viaNfc, Modifier.size(14.dp), tint = color)
+            Spacer(Modifier.width(4.dp))
+        }
+        Text(text, style = MaterialTheme.typography.bodySmall, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

@@ -13,8 +13,8 @@ android {
         applicationId = "de.adebt"
         minSdk = 26
         targetSdk = 35
-        versionCode = 10
-        versionName = "1.4.1"
+        versionCode = 11
+        versionName = "1.5.0"
     }
 
     // Release signing key comes from CI secrets (never committed). Without it,

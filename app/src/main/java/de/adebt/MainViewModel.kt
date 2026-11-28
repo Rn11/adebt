@@ -79,7 +79,7 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
     fun bookTag(t: NfcTag.Data): Unit = launch {
         if (t.amount !in 1..MAX_CENTS || t.person.isBlank()) return@launch
         val (pid, created) = personFor(t.person)
-        val id = dao.insertDebt(Debt(personId = pid, amount = t.amount, reason = t.reason, createdAt = now()))
+        val id = dao.insertDebt(Debt(personId = pid, amount = t.amount, reason = t.reason, createdAt = now(), source = Debt.SOURCE_NFC))
         emit(UiEvent(L.nfcBooked(t.amount.money(), t.person), L.undo) {
             launch { dao.deleteDebt(id); removeIfEmpty(pid, created) }
         })

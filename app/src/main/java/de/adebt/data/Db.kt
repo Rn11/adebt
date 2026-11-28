@@ -5,6 +5,8 @@ import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
 import androidx.room.*
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
 import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 import java.security.KeyStore
@@ -31,7 +33,16 @@ data class Debt(
     val createdAt: Long,
     val dueAt: Long? = null,
     val manualSettledAt: Long? = null,
-)
+    /** How the entry was made: [SOURCE_MANUAL] or [SOURCE_NFC]. */
+    @ColumnInfo(defaultValue = "0") val source: Int = SOURCE_MANUAL,
+) {
+    companion object {
+        const val SOURCE_MANUAL = 0
+        const val SOURCE_NFC = 1
+    }
+}
+
+val Debt.viaNfc: Boolean get() = source == Debt.SOURCE_NFC
 
 /** Partial or full payment by a person; applied FIFO to the oldest open items. */
 @Entity(tableName = "payment", indices = [Index("personId")])
@@ -83,7 +94,7 @@ interface AdebtDao {
     }
 }
 
-@Database(entities = [Person::class, Debt::class, Payment::class], version = 1, exportSchema = false)
+@Database(entities = [Person::class, Debt::class, Payment::class], version = 2, exportSchema = false)
 abstract class AppDb : RoomDatabase() {
     abstract fun dao(): AdebtDao
 
@@ -97,7 +108,15 @@ abstract class AppDb : RoomDatabase() {
             System.loadLibrary("sqlcipher")
             return Room.databaseBuilder(c, AppDb::class.java, "adebt.db")
                 .openHelperFactory(SupportOpenHelperFactory(DbKey.get(c)))
+                .addMigrations(MIGRATION_1_2)
                 .build()
+        }
+
+        /** 1 -> 2: debts remember whether they were booked by NFC. Existing entries count as manual. */
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE debt ADD COLUMN source INTEGER NOT NULL DEFAULT 0")
+            }
         }
     }
 }

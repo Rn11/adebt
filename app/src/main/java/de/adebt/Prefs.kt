@@ -29,6 +29,10 @@ object Prefs {
     fun reminderMinutes(c: Context) = p(c).getInt("reminder_minutes", 9 * 60).coerceIn(0, 24 * 60 - 1)
     fun setReminderMinutes(c: Context, m: Int) = p(c).edit().putInt("reminder_minutes", m).apply()
 
+    /** Block screenshots and the recent-apps preview (FLAG_SECURE). On by default. */
+    fun screenshotBlock(c: Context) = p(c).getBoolean("screenshot_block", true)
+    fun setScreenshotBlock(c: Context, on: Boolean) = p(c).edit().putBoolean("screenshot_block", on).apply()
+
     fun hideAmounts(c: Context) = p(c).getBoolean("hide_amounts", false)
     fun setHideAmounts(c: Context, on: Boolean) = p(c).edit().putBoolean("hide_amounts", on).apply()
 }

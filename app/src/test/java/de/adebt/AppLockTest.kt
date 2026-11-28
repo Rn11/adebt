@@ -31,4 +31,10 @@ class AppLockTest {
         assertTrue(AppLock.expired(1_001 + AppLock.GRACE_MS))
         assertTrue(AppLock.lockOnCreate(freshStart = false, now = 1_001 + AppLock.GRACE_MS))
     }
+
+    @Test fun windowIsSecureWithScreenshotBlockOrAppLock() {
+        assertTrue(secureWindow(lockEnabled = false, screenshotBlock = true))
+        assertTrue(secureWindow(lockEnabled = true, screenshotBlock = false))
+        assertFalse(secureWindow(lockEnabled = false, screenshotBlock = false))
+    }
 }

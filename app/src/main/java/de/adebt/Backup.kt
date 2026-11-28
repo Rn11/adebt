@@ -99,6 +99,7 @@ object Backup {
             JSONObject().put("id", it.id).put("p", it.personId).put("a", it.amount)
                 .put("r", it.reason ?: JSONObject.NULL).put("c", it.createdAt)
                 .put("due", it.dueAt.orNull()).put("s", it.manualSettledAt.orNull())
+                .put("src", it.source)
         }))
         .put("payments", JSONArray(d.payments.map {
             JSONObject().put("id", it.id).put("p", it.personId).put("a", it.amount).put("c", it.createdAt)
@@ -122,6 +123,8 @@ object Backup {
                         it.getLong("id"), it.getLong("p"), it.getLong("a"),
                         if (it.isNull("r")) null else it.getString("r"), it.getLong("c"),
                         it.longOrNull("due"), it.longOrNull("s"),
+                        // "src" was added in 1.5.0; older backups have no source = manual.
+                        if (it.has("src")) it.getInt("src") else Debt.SOURCE_MANUAL,
                     )
                 },
                 arr("payments").map { Payment(it.getLong("id"), it.getLong("p"), it.getLong("a"), it.getLong("c")) },
@@ -141,7 +144,7 @@ object Backup {
             d.persons.all { it.name.isNotBlank() && it.name.length <= MAX_NAME && time(it.createdAt) } &&
             d.debts.all {
                 it.personId in persons && it.amount in 1..MAX_CENTS && (it.reason?.length ?: 0) <= MAX_REASON &&
-                    time(it.createdAt) && time(it.dueAt) && time(it.manualSettledAt)
+                    time(it.createdAt) && time(it.dueAt) && time(it.manualSettledAt) && it.source in Debt.SOURCE_MANUAL..Debt.SOURCE_NFC
             } &&
             d.payments.all { it.personId in persons && it.amount in 1..MAX_CENTS && time(it.createdAt) }
     }
