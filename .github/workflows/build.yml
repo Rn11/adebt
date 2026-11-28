@@ -29,11 +29,17 @@ jobs:
         with:
           name: Adebt-APK
           path: Adebt.apk
-      - name: Publish release (main only)
+      - name: Publish release (main only, once per version)
         if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           VERSION=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
-          TAG="v${VERSION}-${GITHUB_RUN_NUMBER}"
-          gh release create "$TAG" Adebt.apk --title "Adebt $VERSION (Build $GITHUB_RUN_NUMBER)" --notes "Automatically built APK. Download, open, install." --latest
+          TAG="v${VERSION}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists, skipping."
+            exit 0
+          fi
+          awk -v v="## ${VERSION}" '$0==v{f=1;next} /^## /{f=0} f' CHANGELOG.md > notes.md
+          [ -s notes.md ] || echo "Adebt ${VERSION}" > notes.md
+          gh release create "$TAG" Adebt.apk --title "Adebt ${VERSION}" --notes-file notes.md --latest
