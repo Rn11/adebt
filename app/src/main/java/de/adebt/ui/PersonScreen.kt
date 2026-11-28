@@ -96,7 +96,9 @@ fun PersonScreen(state: PersonState?, loaded: Boolean, vm: MainViewModel, pad: P
                         Icon(Icons.Rounded.Add, null); Spacer(Modifier.width(8.dp)); Text(L.debt)
                     }
                 }
-                Spacer(Modifier.height(10.dp))
+                TextButton(onClick = { nfc = true }) {
+                    Icon(Icons.Rounded.Nfc, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(L.writeTag)
+                }
                 PillTabs(listOf(L.tabOpen, L.tabReview, L.tabHistory), tab, { tab = it })
             }
         }

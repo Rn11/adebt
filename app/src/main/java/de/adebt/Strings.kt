@@ -30,7 +30,7 @@ interface Strings {
     val encryptBackup: String; val encryptBackupText: String; val loadBackup: String; val loadBackupText: String
     val backupFileName: String
     val back: String; val archiveEmpty: String; val archiveEmptyText: String
-    val writeTag: String; val rename: String; val deletePerson: String; val stillOpen: String
+    val writeTag: String; val writeTagSub: String; val rename: String; val deletePerson: String; val stillOpen: String
     fun credit(a: String): String; val payment: String; val debt: String
     val tabOpen: String; val tabReview: String; val tabHistory: String
     val noOpenItems: String; fun owesNothing(name: String): String; fun doneCount(n: Int): String
@@ -83,12 +83,12 @@ object De : Strings {
     override val noInternet = "Kein Internet"; override val noInternetText = "Die App hat keine Internet-Berechtigung."
     override val encrypted = "Verschlüsselt"; override val encryptedText = "Datenbank mit SQLCipher (AES-256), Schlüssel im Android-Keystore."
     override val noGoogle = "Kein Google-Backup"; override val noGoogleText = "Keine Google-Dienste, kein automatisches Cloud-Backup."
-    override val nfcInfo = "Tags beschreibst du in der Ansicht einer Person (NFC-Symbol oben rechts)."; override val openSource = "quelloffen"
+    override val nfcInfo = "Tags beschreibst du unter Mehr → „NFC-Tag beschreiben“ oder auf der Seite einer Person."; override val openSource = "quelloffen"
     override val encryptBackup = "Sicherung verschlüsseln"; override val encryptBackupText = "Ohne dieses Passwort lässt sich die Sicherung nicht öffnen. Bitte gut merken."
     override val loadBackup = "Sicherung laden"; override val loadBackupText = "Achtung: Alle aktuellen Daten werden durch die Sicherung ersetzt."
     override val backupFileName = "adebt-sicherung"
     override val back = "Zurück"; override val archiveEmpty = "Archiv ist leer"; override val archiveEmptyText = "Erledigte Schulden landen automatisch hier."
-    override val writeTag = "NFC-Tag beschreiben"; override val rename = "Umbenennen"; override val deletePerson = "Person löschen"; override val stillOpen = "noch offen"
+    override val writeTag = "NFC-Tag beschreiben"; override val writeTagSub = "Tag scannen = Schuld sofort gebucht"; override val rename = "Umbenennen"; override val deletePerson = "Person löschen"; override val stillOpen = "noch offen"
     override fun credit(a: String) = "Guthaben: $a"; override val payment = "Zahlung"; override val debt = "Schuld"
     override val tabOpen = "Offen"; override val tabReview = "Rückblick"; override val tabHistory = "Verlauf"
     override val noOpenItems = "Keine offenen Posten"; override fun owesNothing(name: String) = "$name schuldet dir gerade nichts."
@@ -146,12 +146,12 @@ object En : Strings {
     override val noInternet = "No internet"; override val noInternetText = "The app has no internet permission."
     override val encrypted = "Encrypted"; override val encryptedText = "Database encrypted with SQLCipher (AES-256), key in the Android Keystore."
     override val noGoogle = "No Google backup"; override val noGoogleText = "No Google services, no automatic cloud backup."
-    override val nfcInfo = "Write tags from a person's page (NFC icon at the top right)."; override val openSource = "open source"
+    override val nfcInfo = "Write tags under More → “Write NFC tag” or from a person's page."; override val openSource = "open source"
     override val encryptBackup = "Encrypt backup"; override val encryptBackupText = "The backup can't be opened without this password. Keep it safe."
     override val loadBackup = "Restore backup"; override val loadBackupText = "Warning: all current data will be replaced by the backup."
     override val backupFileName = "adebt-backup"
     override val back = "Back"; override val archiveEmpty = "Archive is empty"; override val archiveEmptyText = "Settled debts show up here automatically."
-    override val writeTag = "Write NFC tag"; override val rename = "Rename"; override val deletePerson = "Delete person"; override val stillOpen = "still open"
+    override val writeTag = "Write NFC tag"; override val writeTagSub = "Scan the tag = debt booked instantly"; override val rename = "Rename"; override val deletePerson = "Delete person"; override val stillOpen = "still open"
     override fun credit(a: String) = "Credit: $a"; override val payment = "Payment"; override val debt = "Debt"
     override val tabOpen = "Open"; override val tabReview = "Review"; override val tabHistory = "History"
     override val noOpenItems = "No open items"; override fun owesNothing(name: String) = "$name doesn't owe you anything right now."

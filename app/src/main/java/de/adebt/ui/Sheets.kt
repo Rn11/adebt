@@ -153,7 +153,8 @@ fun PaymentDialog(open: Long, onDismiss: () -> Unit, onPay: (Long) -> Unit) {
 }
 
 @Composable
-fun NfcWriteDialog(personName: String, onDismiss: () -> Unit) {
+fun NfcWriteDialog(personName: String?, persons: List<String> = emptyList(), onDismiss: () -> Unit) {
+    var name by rememberSaveable { mutableStateOf(personName ?: "") }
     val nfc = LocalNfc.current
     val ctx = LocalContext.current
     var amount by rememberSaveable { mutableStateOf("") }
@@ -172,7 +173,17 @@ fun NfcWriteDialog(personName: String, onDismiss: () -> Unit) {
                 when {
                     nfc == null || !nfc.available -> Text(L.noNfc)
                     st == 0 -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text(L.nfcHint(personName), style = MaterialTheme.typography.bodyMedium)
+                        Text(L.nfcHint(name.trim().ifBlank { "…" }), style = MaterialTheme.typography.bodyMedium)
+                        if (personName == null) {
+                            OutlinedTextField(
+                                name, { name = it }, label = { Text(L.whoOwes) }, singleLine = true, shape = fieldShape,
+                                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+                            )
+                            val sug = persons.filter { it.contains(name.trim(), true) && !it.equals(name.trim(), true) }.take(6)
+                            if (sug.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                sug.forEach { p -> SuggestionChip(onClick = { name = p }, label = { Text(p) }, shape = CircleShape) }
+                            }
+                        }
                         OutlinedTextField(
                             amount, { amount = it.filter { c -> c.isDigit() || c == ',' || c == '.' } },
                             label = { Text(L.amountPerScan) }, suffix = { Text("€") }, singleLine = true, shape = fieldShape,
@@ -203,10 +214,10 @@ fun NfcWriteDialog(personName: String, onDismiss: () -> Unit) {
         },
         confirmButton = {
             if (stage == 0 && nfc?.available == true) Button(
-                enabled = cents != null && nfc.enabled,
+                enabled = cents != null && name.isNotBlank() && nfc.enabled,
                 onClick = {
                     stage = 1; error = null
-                    nfc.startWrite(NfcTag.message(ctx.packageName, NfcTag.Data(personName, cents!!, reason.trim().ifBlank { null }))) { err ->
+                    nfc.startWrite(NfcTag.message(ctx.packageName, NfcTag.Data(name.trim(), cents!!, reason.trim().ifBlank { null }))) { err ->
                         if (err == null) stage = 2 else error = err
                     }
                 },
