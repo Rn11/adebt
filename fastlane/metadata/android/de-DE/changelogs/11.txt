@@ -1,0 +1,2 @@
+- Neu: Per NFC gebuchte Einträge sind mit einem kleinen NFC-Symbol markiert.
+- Neu: Screenshot-Sperre (standardmäßig an) verhindert Screenshots und verbirgt die Vorschau unter „Letzte Apps“. Abschaltbar unter Mehr → Sicherheit.

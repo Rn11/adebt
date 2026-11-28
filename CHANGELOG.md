@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.0
+- New: entries booked with an NFC tag are marked with a small NFC icon (person list, timeline and archive). Existing entries count as entered by hand. Backups keep the mark; older backups can still be restored.
+- New: screenshot block, on by default. It prevents screenshots and hides the app preview in recent apps. It can be turned off under More → Security (while the app lock is on it always stays active).
+
 ## 1.4.1
 Security review release. No new features; your data and existing backups stay compatible.
 - App lock: fixed a way around the lock. If Android closed Adebt in the background and it was reopened from the recent-apps list, it came back unlocked. It now always comes back locked.

@@ -20,7 +20,7 @@ class BackupTest {
     private val pw get() = "correct horse".toCharArray()
     private val data = Backup.Data(
         listOf(Person(1, "Anna", 1000), Person(2, "Ben \"B\" Müller", 2000)),
-        listOf(Debt(1, 1, 1250, "Pizza 🍕", 3000, 86_400_000, null), Debt(2, 2, 99, null, 4000, null, 5000)),
+        listOf(Debt(1, 1, 1250, "Pizza 🍕", 3000, 86_400_000, null), Debt(2, 2, 99, null, 4000, null, 5000, Debt.SOURCE_NFC)),
         listOf(Payment(1, 1, 250, 6000)),
     )
 
@@ -125,5 +125,19 @@ class BackupTest {
     @Test fun oversizedFilesAreRejectedWhileReading() {
         assertEquals(100, Backup.readCapped(ByteArrayInputStream(ByteArray(100)), 100).size)
         assertThrows<Backup.BadFile> { Backup.readCapped(ByteArrayInputStream(ByteArray(101)), 100) }
+    }
+
+    @Test fun nfcSourceSurvivesAndOldBackupsCountAsManual() {
+        val back = Backup.parse(Backup.toJson(data))
+        assertEquals(Debt.SOURCE_NFC, back.debts.first { it.id == 2L }.source)
+        // Backups from before 1.5.0 have no "src" field.
+        val old = Backup.parse(json(debts = """[{"id":1,"p":1,"a":100,"r":null,"c":1,"due":null,"s":null}]"""))
+        assertEquals(Debt.SOURCE_MANUAL, old.debts.single().source)
+    }
+
+    @Test fun rejectsUnknownSource() {
+        assertThrows<Backup.BadFile> {
+            Backup.parse(json(debts = """[{"id":1,"p":1,"a":100,"r":null,"c":1,"due":null,"s":null,"src":7}]"""))
+        }
     }
 }

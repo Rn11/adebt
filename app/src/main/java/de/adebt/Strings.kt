@@ -62,6 +62,7 @@ interface Strings {
     val language: String; val languageAuto: String
     val reminders: String; fun remindersAt(time: String): String
     val hideAmounts: String; val hideAmountsText: String; val tapToShow: String
+    val screenshotBlock: String; val screenshotBlockText: String; val screenshotBlockLocked: String; val viaNfc: String
 }
 
 object De : Strings {
@@ -145,6 +146,10 @@ object De : Strings {
     override val currencyText = "Gilt für die ganze App. Beträge werden nicht umgerechnet, nur anders angezeigt."
     override val language = "Sprache"; override val languageAuto = "Automatisch"
     override val reminders = "Erinnerungen"; override fun remindersAt(time: String) = "Am Fälligkeitstag um $time"
+    override val screenshotBlock = "Screenshot-Sperre"
+    override val screenshotBlockText = "Verhindert Screenshots und verbirgt die Vorschau unter „Letzte Apps“."
+    override val screenshotBlockLocked = "Immer aktiv, solange die App-Sperre an ist."
+    override val viaNfc = "Per NFC gebucht"
     override val hideAmounts = "Beträge verbergen"
     override val hideAmountsText = "Startseite und Widget zeigen Summen erst nach Antippen."
     override val tapToShow = "Tippen zum Anzeigen"
@@ -231,6 +236,10 @@ object En : Strings {
     override val currencyText = "Used across the whole app. Amounts are not converted, only shown differently."
     override val language = "Language"; override val languageAuto = "Automatic"
     override val reminders = "Reminders"; override fun remindersAt(time: String) = "On the due date at $time"
+    override val screenshotBlock = "Block screenshots"
+    override val screenshotBlockText = "Prevents screenshots and hides the preview in recent apps."
+    override val screenshotBlockLocked = "Always on while the app lock is on."
+    override val viaNfc = "Booked via NFC"
     override val hideAmounts = "Hide amounts"
     override val hideAmountsText = "Home screen and widget show totals only after a tap."
     override val tapToShow = "Tap to show"

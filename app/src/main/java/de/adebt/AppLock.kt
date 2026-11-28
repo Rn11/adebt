@@ -20,3 +20,6 @@ object AppLock {
     /** Whether a newly created activity has to show the lock screen (lock is enabled). */
     fun lockOnCreate(freshStart: Boolean, now: Long) = freshStart || !unlocked || expired(now)
 }
+
+/** The window is secured when the screenshot block is on, and always while the app lock is on. */
+fun secureWindow(lockEnabled: Boolean, screenshotBlock: Boolean) = lockEnabled || screenshotBlock

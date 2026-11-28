@@ -1,0 +1,2 @@
+- New: entries booked by NFC are marked with a small NFC icon.
+- New: screenshot block (on by default) prevents screenshots and hides the preview in recent apps. Can be turned off under More → Security.

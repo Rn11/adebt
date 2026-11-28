@@ -154,9 +154,14 @@ class MainActivity : ComponentActivity() {
         )
     }
 
-    /** Hide the app content from the recent-apps screen while the lock is on. */
+    fun setScreenshotBlock(on: Boolean) {
+        Prefs.setScreenshotBlock(this, on)
+        applySecureFlag()
+    }
+
+    /** Block screenshots and hide the app content from the recent-apps screen. */
     private fun applySecureFlag() {
-        if (Prefs.lockEnabled(this)) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        if (secureWindow(Prefs.lockEnabled(this), Prefs.screenshotBlock(this))) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
     }
 
