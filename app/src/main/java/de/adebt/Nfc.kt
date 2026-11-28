@@ -9,6 +9,8 @@ import android.nfc.Tag
 import android.nfc.tech.Ndef
 import android.nfc.tech.NdefFormatable
 import android.os.Build
+import android.os.Bundle
+import android.os.SystemClock
 import org.json.JSONObject
 
 object NfcTag {
@@ -34,7 +36,11 @@ object NfcTag {
             @Suppress("DEPRECATION")
             intent.getParcelableArrayExtra(NfcAdapter.EXTRA_NDEF_MESSAGES)?.filterIsInstance<NdefMessage>()
         } ?: return null
-        val rec = msgs.flatMap { it.records.toList() }.firstOrNull {
+        return msgs.firstNotNullOfOrNull { parse(it) }
+    }
+
+    fun parse(msg: NdefMessage): Data? {
+        val rec = msg.records.firstOrNull {
             it.tnf == NdefRecord.TNF_MIME_MEDIA && String(it.type) == MIME
         } ?: return null
         return runCatching {
@@ -60,36 +66,64 @@ object NfcTag {
     }
 }
 
-/** Kapselt den NFC-Lesemodus zum Beschreiben eines Tags. */
-class NfcController(private val activity: Activity) {
+/**
+ * Solange Adebt im Vordergrund ist, läuft der NFC-Lesemodus selbst: ein angelegter Tag
+ * wird so nur einmal gemeldet (kein Dauerfeuer). Zusätzlich gilt pro Tag eine Sperrzeit,
+ * und nach dem Beschreiben bucht der noch anliegende Tag nicht.
+ */
+class NfcController(private val activity: Activity, private val onRead: (NfcTag.Data) -> Unit) {
     private val adapter: NfcAdapter? = NfcAdapter.getDefaultAdapter(activity)
-    private var pending: Pair<NdefMessage, (String?) -> Unit>? = null
+    @Volatile private var pending: Pair<NdefMessage, (String?) -> Unit>? = null
+    private var resumed = false
+    private val lastSeen = HashMap<String, Long>()
 
     val available get() = adapter != null
     val enabled get() = adapter?.isEnabled == true
 
-    fun startWrite(msg: NdefMessage, onDone: (error: String?) -> Unit) {
-        pending = msg to onDone
-        enable()
+    /** true, wenn der Tag innerhalb der Sperrzeit schon gesehen wurde. Merkt sich den Tag. */
+    @Synchronized
+    fun recentlySeen(id: ByteArray?): Boolean {
+        if (id == null) return false
+        val key = id.joinToString("") { "%02x".format(it) }
+        val now = SystemClock.elapsedRealtime()
+        val prev = lastSeen.put(key, now)
+        return prev != null && now - prev < COOLDOWN_MS
     }
 
-    fun stop() { pending = null; runCatching { adapter?.disableReaderMode(activity) } }
+    fun startWrite(msg: NdefMessage, onDone: (error: String?) -> Unit) { pending = msg to onDone; refresh() }
+    fun stop() { pending = null }
 
-    fun onResume() { if (pending != null) enable() }
-    fun onPause() { runCatching { adapter?.disableReaderMode(activity) } }
+    fun onResume() { resumed = true; enable() }
+    fun onPause() { resumed = false; runCatching { adapter?.disableReaderMode(activity) } }
+
+    /** Lesemodus (neu) aktivieren, z. B. nachdem NFC eingeschaltet wurde. */
+    fun refresh() = enable()
 
     private fun enable() {
+        if (!resumed || adapter == null) return
         val flags = NfcAdapter.FLAG_READER_NFC_A or NfcAdapter.FLAG_READER_NFC_B or
             NfcAdapter.FLAG_READER_NFC_F or NfcAdapter.FLAG_READER_NFC_V
-        adapter?.enableReaderMode(activity, { tag ->
-            val (msg, cb) = pending ?: return@enableReaderMode
-            val err = runCatching { NfcTag.write(tag, msg) }.exceptionOrNull()?.let {
+        val extras = Bundle().apply { putInt(NfcAdapter.EXTRA_READER_PRESENCE_CHECK_DELAY, 500) }
+        runCatching { adapter.enableReaderMode(activity, { onTag(it) }, flags, extras) }
+    }
+
+    private fun onTag(tag: Tag) {
+        val p = pending
+        if (p != null) {
+            val err = runCatching { NfcTag.write(tag, p.first) }.exceptionOrNull()?.let {
                 if (it is IllegalStateException) it.message else L.tagWriteFailed
             }
+            recentlySeen(tag.id) // frisch beschriebener Tag bucht nicht sofort
             activity.runOnUiThread {
-                if (err == null) stop()
-                cb(err)
+                if (err == null) pending = null
+                p.second(err)
             }
-        }, flags, null)
+            return
+        }
+        if (recentlySeen(tag.id)) return
+        val data = runCatching { Ndef.get(tag)?.cachedNdefMessage }.getOrNull()?.let { NfcTag.parse(it) } ?: return
+        activity.runOnUiThread { onRead(data) }
     }
+
+    companion object { const val COOLDOWN_MS = 10_000L }
 }
