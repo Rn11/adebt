@@ -1,0 +1,2 @@
+- Sicherheit: Die App wird jetzt mit einem neuen, privaten Schlüssel signiert. Der bisherige Schlüssel war öffentlich und wurde ersetzt.
+- Wichtig bei Installation über GitHub: Android kann über einen Schlüsselwechsel nicht aktualisieren. In der alten App sichern (Mehr > Sicherung), deinstallieren, diese Version installieren, dann die Sicherung wiederherstellen.
