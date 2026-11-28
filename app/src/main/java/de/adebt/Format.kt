@@ -20,10 +20,19 @@ fun Long.eur(): String = eurFmt.format(this / 100.0)
 fun parseCents(input: String): Long? {
     var t = input.trim().replace("€", "").replace(" ", "")
     if (t.isEmpty()) return null
-    t = if (t.contains(',')) t.replace(".", "").replace(',', '.') else t
+    t = when {
+        t.contains(',') -> t.replace(".", "").replace(',', '.')
+        THOUSANDS.matches(t) -> t.replace(".", "") // "1.000" means one thousand, not 1.00
+        else -> t
+    }
     return runCatching { BigDecimal(t).movePointRight(2).setScale(0, java.math.RoundingMode.HALF_UP).longValueExact() }
-        .getOrNull()?.takeIf { it > 0 }
+        .getOrNull()?.takeIf { it in 1..MAX_CENTS }
 }
+
+private val THOUSANDS = Regex("""^\d{1,3}(\.\d{3})+$""")
+
+/** Upper bound for a single amount (10 million EUR); keeps sums far away from overflow. */
+const val MAX_CENTS = 1_000_000_000L
 
 fun centsToInput(c: Long): String = if (c % 100 == 0L) "${c / 100}" else "%d,%02d".format(c / 100, c % 100)
 

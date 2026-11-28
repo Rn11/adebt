@@ -15,7 +15,7 @@ interface Strings {
     val undo: String; val markedDone: String; val entryDeleted: String
     fun deleted(name: String): String
     val backupSaved: String; fun backupFailed(m: String?): String; val backupRestored: String; val restoreFailed: String
-    val wrongPassword: String; val badFile: String
+    val wrongPassword: String; val badFile: String; fun nameTaken(name: String): String
     val tagReadOnly: String; val tagTooSmall: String; val tagUnsupported: String; val tagWriteFailed: String
     val channelName: String; val channelDesc: String; fun dueNotif(name: String, amount: String): String; val dueNotifText: String
     val navHome: String; val navTimeline: String; val navMore: String; val newDebt: String
@@ -66,6 +66,7 @@ object De : Strings {
     override val backupSaved = "Sicherung gespeichert"; override fun backupFailed(m: String?) = "Sicherung fehlgeschlagen" + (m?.let { ": $it" } ?: "")
     override val backupRestored = "Sicherung wiederhergestellt"; override val restoreFailed = "Wiederherstellen fehlgeschlagen"
     override val wrongPassword = "Falsches Passwort"; override val badFile = "Keine gültige Adebt-Sicherung"
+    override fun nameTaken(name: String) = "„$name“ gibt es schon"
     override val tagReadOnly = "Dieser Tag ist schreibgeschützt."; override val tagTooSmall = "Der Tag hat zu wenig Speicher."
     override val tagUnsupported = "Dieser Tag-Typ wird nicht unterstützt."; override val tagWriteFailed = "Schreiben fehlgeschlagen. Tag ruhig halten und erneut versuchen."
     override val channelName = "Fälligkeiten"; override val channelDesc = "Erinnerung, wenn eine Schuld fällig wird"
@@ -129,6 +130,7 @@ object En : Strings {
     override val backupSaved = "Backup saved"; override fun backupFailed(m: String?) = "Backup failed" + (m?.let { ": $it" } ?: "")
     override val backupRestored = "Backup restored"; override val restoreFailed = "Restore failed"
     override val wrongPassword = "Wrong password"; override val badFile = "Not a valid Adebt backup"
+    override fun nameTaken(name: String) = "\"$name\" already exists"
     override val tagReadOnly = "This tag is read-only."; override val tagTooSmall = "The tag doesn't have enough memory."
     override val tagUnsupported = "This tag type isn't supported."; override val tagWriteFailed = "Writing failed. Hold the tag still and try again."
     override val channelName = "Due dates"; override val channelDesc = "Reminder when a debt is due"

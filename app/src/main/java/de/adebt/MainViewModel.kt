@@ -20,6 +20,11 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
             .flowOn(Dispatchers.Default)
             .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
+    init {
+        // Alarms are lost on force-stop; re-register them whenever the app starts.
+        viewModelScope.launch(Dispatchers.IO) { runCatching { Reminders.rescheduleAll(app) } }
+    }
+
     private val _events = Channel<UiEvent>(Channel.BUFFERED)
     val events = _events.receiveAsFlow()
 
@@ -81,7 +86,13 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
         emit(UiEvent(L.deleted(s.person.name)))
     }
 
-    fun renamePerson(p: Person, name: String): Unit = launch { dao.updatePerson(p.copy(name = name.trim())) }
+    fun renamePerson(p: Person, name: String): Unit = launch {
+        val n = name.trim().take(80)
+        if (n.isEmpty()) return@launch
+        val other = dao.personByName(n)
+        if (other != null && other.id != p.id) { emit(UiEvent(L.nameTaken(n))); return@launch }
+        dao.updatePerson(p.copy(name = n))
+    }
 
     fun exportBackup(uri: Uri, pw: CharArray): Unit = launch {
         runCatching { Backup.export(app, uri, pw) }

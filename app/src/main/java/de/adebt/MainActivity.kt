@@ -2,6 +2,8 @@ package de.adebt
 
 import android.content.Intent
 import android.nfc.NfcAdapter
+import android.nfc.Tag
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -39,6 +41,11 @@ class MainActivity : ComponentActivity() {
 
     private fun handle(i: Intent?) {
         if (i?.action == NfcAdapter.ACTION_NDEF_DISCOVERED) {
+            // The activity is exported (launcher), so other apps could send this action.
+            // Only the system NFC dispatch attaches a Tag; ignore intents without one.
+            val tag: Tag? = if (Build.VERSION.SDK_INT >= 33) i.getParcelableExtra(NfcAdapter.EXTRA_TAG, Tag::class.java)
+            else @Suppress("DEPRECATION") i.getParcelableExtra(NfcAdapter.EXTRA_TAG)
+            if (tag == null) { i.action = null; return }
             val id = i.getByteArrayExtra(NfcAdapter.EXTRA_ID)
             if (!nfc.recentlySeen(id)) NfcTag.parse(i)?.let { vm.bookTag(it) }
             i.action = null

@@ -19,6 +19,8 @@ import org.json.JSONObject
 
 object NfcTag {
     const val MIME = "application/vnd.de.adebt.tag"
+    private const val MAX_NAME = 80
+    private const val MAX_REASON = 200
 
     data class Data(val person: String, val amount: Long, val reason: String?)
 
@@ -49,8 +51,8 @@ object NfcTag {
         } ?: return null
         return runCatching {
             val o = JSONObject(String(rec.payload))
-            Data(o.getString("p"), o.getLong("a"), o.optString("r").ifBlank { null })
-        }.getOrNull()?.takeIf { it.amount > 0 && it.person.isNotBlank() }
+            Data(o.getString("p").trim().take(MAX_NAME), o.getLong("a"), o.optString("r").trim().take(MAX_REASON).ifBlank { null })
+        }.getOrNull()?.takeIf { it.amount in 1..MAX_CENTS && it.person.isNotBlank() }
     }
 
     fun write(tag: Tag, msg: NdefMessage) {

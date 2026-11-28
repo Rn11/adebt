@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.3
+- Security: NFC bookings are only accepted from real NFC scans; other apps can no longer inject debts through the app's NFC entry point.
+- Security: data read from NFC tags is length- and range-checked.
+- Fixed: amounts like "1.000" are now read as one thousand euros instead of 1 euro; unrealistically large amounts are rejected.
+- Fixed: due-date reminders are restored after an app update and whenever the app starts (e.g. after a force stop).
+- Fixed: renaming a person to a name that already exists is refused instead of creating two people with the same name.
+- Fixed: damaged or inconsistent backup files are rejected before anything is overwritten.
+
 ## 1.0.2
 - Fixed: holding an NFC tag against the phone booked the debt several times per second. A tag now books once per tap, with a 10-second cooldown per tag.
 - Fixed: a freshly written NFC tag no longer books a debt immediately.
