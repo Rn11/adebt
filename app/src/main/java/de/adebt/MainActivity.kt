@@ -39,7 +39,7 @@ class MainActivity : ComponentActivity() {
     // Optional app lock (off by default). Uses the platform's BiometricPrompt / device
     // credential screen, so no extra libraries and no Google services are needed.
     private val locked = mutableStateOf(false)
-    val theme = mutableIntStateOf(Prefs.THEME_AUTO)
+    val themeMode = mutableIntStateOf(Prefs.THEME_AUTO)
     private var authenticating = false
     private var promptOnResume = false
     private var stoppedAt = 0L
@@ -50,7 +50,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        theme.intValue = Prefs.theme(this)
+        themeMode.intValue = Prefs.theme(this)
         applySystemBars()
         nfc = NfcController(this) { vm.bookTag(it) }
         Reminders.createChannel(this)
@@ -59,7 +59,7 @@ class MainActivity : ComponentActivity() {
         if (wasLocked && lockActive()) { locked.value = true; promptOnResume = true }
         if (savedInstanceState == null) handle(intent)
         setContent {
-            val dark = when (theme.intValue) {
+            val dark = when (themeMode.intValue) {
                 Prefs.THEME_LIGHT -> false
                 Prefs.THEME_DARK -> true
                 else -> isSystemInDarkTheme()
@@ -114,16 +114,16 @@ class MainActivity : ComponentActivity() {
         vm.refreshWidget()
     }
 
-    fun setTheme(t: Int) {
+    fun setThemeMode(t: Int) {
         Prefs.setTheme(this, t)
-        theme.intValue = t
+        themeMode.intValue = t
         applySystemBars()
     }
 
     /** Status and navigation bar icons follow the chosen theme, not only the system setting. */
     private fun applySystemBars() {
         val isDark = { r: android.content.res.Resources ->
-            when (theme.intValue) {
+            when (themeMode.intValue) {
                 Prefs.THEME_LIGHT -> false
                 Prefs.THEME_DARK -> true
                 else -> (r.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES

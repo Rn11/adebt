@@ -144,11 +144,11 @@ private fun SettingsCard(vm: MainViewModel) {
         }
         Spacer(Modifier.height(12.dp))
         val options = listOf(Prefs.THEME_AUTO to L.themeAuto, Prefs.THEME_LIGHT to L.themeLight, Prefs.THEME_DARK to L.themeDark)
-        val current = act?.theme?.intValue ?: Prefs.THEME_AUTO
+        val current = act?.themeMode?.intValue ?: Prefs.THEME_AUTO
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
             options.forEachIndexed { i, (value, label) ->
                 SegmentedButton(
-                    selected = current == value, onClick = { act?.setTheme(value) },
+                    selected = current == value, onClick = { act?.setThemeMode(value) },
                     shape = SegmentedButtonDefaults.itemShape(i, options.size),
                 ) { Text(label, maxLines = 1) }
             }
