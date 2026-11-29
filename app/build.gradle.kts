@@ -115,5 +115,6 @@ dependencies {
     testImplementation("io.github.takahirom.roborazzi:roborazzi:1.43.1")
     testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.43.1")
     testImplementation("androidx.compose.ui:ui-test-junit4")
-    testImplementation("androidx.compose.ui:ui-test-manifest")
+    // Registers the empty test activity in debug builds only (never in the release APK)
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
 }
