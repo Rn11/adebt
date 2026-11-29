@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.2
+- Fixed: unlocking the app with a fingerprint often failed ("touch the fingerprint sensor" / "not recognized"), especially with sensors under the display. The unlock prompt now opens only once the app window is fully shown.
+- Leaving the app while the unlock prompt is open closes it; it opens again when you come back.
+
 ## 1.8.1
 - Fixed: amounts typed with Arabic digits and the Arabic decimal separator (for example ١٢٫٥٠) were read as 100 times too much. Bengali, Hindi and Urdu digits are understood too.
 - Arabic and Urdu: names, reasons and +/− amounts no longer appear in a jumbled order.
