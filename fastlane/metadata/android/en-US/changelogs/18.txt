@@ -1,0 +1,1 @@
+- Fixed: unlocking with a fingerprint often failed ("touch the sensor" / "not recognized"), especially with sensors under the display.

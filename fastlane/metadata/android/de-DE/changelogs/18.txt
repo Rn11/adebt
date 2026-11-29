@@ -1,0 +1,1 @@
+- Behoben: Entsperren per Fingerabdruck schlug oft fehl („Sensor berühren“ / „nicht erkannt“), vor allem bei Sensoren im Display.

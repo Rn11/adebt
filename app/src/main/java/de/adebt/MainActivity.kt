@@ -27,6 +27,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.lifecycle.Lifecycle
 import de.adebt.ui.AdebtApp
 import de.adebt.ui.AdebtTheme
 import de.adebt.ui.LocalNfc
@@ -45,7 +46,10 @@ class MainActivity : ComponentActivity() {
     private val pendingTags = ArrayList<NfcTag.Data>()
     val themeMode = mutableIntStateOf(Prefs.THEME_AUTO)
     private var authenticating = false
-    private var promptOnResume = false
+    /** Show the unlock prompt as soon as the window has focus (see onWindowFocusChanged). */
+    private var promptWhenFocused = false
+    /** Cancels a running BiometricPrompt, null when none is shown. */
+    private var promptCancel: CancellationSignal? = null
     private val credential = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         authenticating = false
         if (it.resultCode == RESULT_OK) unlock()
@@ -85,12 +89,26 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         // Lock again after 30 seconds in the background.
         if (!locked.value && lockActive() && AppLock.expired(SystemClock.elapsedRealtime())) lock()
+        else if (locked.value && !authenticating) promptWhenFocused = true
     }
 
     override fun onResume() {
         super.onResume()
         nfc.onResume()
-        if (promptOnResume) { promptOnResume = false; authenticate() }
+    }
+
+    // The prompt is shown only once the window has focus, plus a short delay. Shown earlier (in
+    // onResume, while the window is still being drawn or animated in) some devices, especially
+    // with a fingerprint sensor under the display, show the dialog but never read the finger
+    // properly ("touch the sensor" / "not recognized").
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus && promptWhenFocused) {
+            promptWhenFocused = false
+            window.decorView.postDelayed({
+                if (locked.value && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) authenticate()
+            }, PROMPT_DELAY_MS)
+        }
     }
 
     override fun onPause() { super.onPause(); nfc.onPause() }
@@ -98,17 +116,20 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         super.onStop()
         if (!authenticating) AppLock.stoppedAt = SystemClock.elapsedRealtime()
+        // Leaving the app closes a running prompt, so it is shown fresh when the user comes back.
+        promptCancel?.let { it.cancel(); promptCancel = null; authenticating = false }
         AppSettings.revealed = false
     }
 
     private fun lock() {
         AppLock.unlocked = false
         locked.value = true
-        promptOnResume = true
+        promptWhenFocused = true
     }
 
     private fun unlock() {
         authenticating = false
+        promptCancel = null
         AppLock.unlocked = true
         AppLock.stoppedAt = 0
         locked.value = false
@@ -176,14 +197,19 @@ class MainActivity : ComponentActivity() {
             } else {
                 @Suppress("DEPRECATION") b.setDeviceCredentialAllowed(true)
             }
+            val cancel = CancellationSignal()
             try {
-                b.build().authenticate(CancellationSignal(), mainExecutor, object : BiometricPrompt.AuthenticationCallback() {
+                b.build().authenticate(cancel, mainExecutor, object : BiometricPrompt.AuthenticationCallback() {
                     override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                        unlock()
+                        if (promptCancel === cancel) unlock()
                     }
-                    override fun onAuthenticationError(code: Int, msg: CharSequence) { authenticating = false }
+                    override fun onAuthenticationError(code: Int, msg: CharSequence) {
+                        if (promptCancel === cancel) { promptCancel = null; authenticating = false }
+                    }
                 })
+                promptCancel = cancel
             } catch (e: RuntimeException) {
+                promptCancel = null
                 // Never crash on resume (that made the app impossible to open). Fall back to
                 // the device credential screen, which needs no extra permission.
                 confirmCredential()
@@ -221,5 +247,8 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private companion object { const val MAX_PENDING_TAGS = 3 }
+    private companion object {
+        const val MAX_PENDING_TAGS = 3
+        const val PROMPT_DELAY_MS = 300L
+    }
 }
