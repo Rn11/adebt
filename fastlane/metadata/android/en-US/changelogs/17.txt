@@ -1,0 +1,4 @@
+- Fixed: amounts typed with Arabic digits (e.g. ١٢٫٥٠) were read as 100 times too much.
+- Arabic and Urdu: names, reasons and amounts no longer appear jumbled.
+- Month headings and home currency symbols (¥, $) as usual in each language.
+- Small layout and wording fixes in several languages.

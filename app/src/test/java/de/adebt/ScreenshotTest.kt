@@ -53,7 +53,6 @@ class ScreenshotTest(private val tag: String) {
     private val opts = RoborazziOptions(recordOptions = RoborazziOptions.RecordOptions(resizeScale = 0.5))
 
     @Test fun screens() {
-        System.setProperty("roborazzi.test.record", "true")
         Locale.setDefault(Locale.forLanguageTag(tag))
         val app = ApplicationProvider.getApplicationContext<Application>()
         AppSettings.setLanguage(app, null)

@@ -4,11 +4,9 @@ name: Screenshots
 # and uploads the PNGs as the "Adebt-screenshots" artifact. Start it from the Actions tab.
 on:
   workflow_dispatch:
-  push:
-    branches: ["claude/project-thread-udzoeu"]
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   screenshots:
@@ -29,14 +27,3 @@ jobs:
           path: |
             app/build/screenshots
             app/build/reports/tests
-      - name: Publish to temporary branch
-        if: always() && github.event_name == 'push'
-        env:
-          TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          mkdir -p app/build/screenshots && cp -r app/build/reports/tests app/build/screenshots/report 2>/dev/null || true
-          cd app/build/screenshots
-          git init -q -b screenshots-tmp
-          git add .
-          git -c user.name=ci -c user.email=ci@localhost commit -qm "Screenshots ${GITHUB_SHA}"
-          git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" screenshots-tmp

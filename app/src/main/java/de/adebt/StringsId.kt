@@ -76,7 +76,7 @@ object Id : Strings {
     override val unlock = "Buka kunci"; override val unlockTitle = "Buka kunci Adebt"
     override val widget = "Widget"; override val widgetText = "Total dan tombol plus di layar utama: tekan lama layar utama → Widget → Adebt."
     override val settings = "Setelan"; override val appearance = "Tema"
-    override val themeAuto = "Otomatis"; override val themeLight = "Terang"; override val themeDark = "Gelap"
+    override val themeAuto = "Sistem"; override val themeLight = "Terang"; override val themeDark = "Gelap"
     override val currency = "Mata uang"; override fun currencyAuto(code: String) = "Otomatis ($code)"
     override val currencyText = "Berlaku di seluruh aplikasi. Jumlah tidak dikonversi, hanya ditampilkan berbeda."
     override val language = "Bahasa"; override val languageAuto = "Otomatis"

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.8.1
+- Fixed: amounts typed with Arabic digits and the Arabic decimal separator (for example ١٢٫٥٠) were read as 100 times too much. Bengali, Hindi and Urdu digits are understood too.
+- Arabic and Urdu: names, reasons and +/− amounts no longer appear in a jumbled order.
+- Month headings follow each language's usual form (for example 2026年11月 in Chinese and Japanese).
+- In China, Japan, Canada, Australia and similar countries the home currency is shown with its plain symbol (¥, $) instead of CN¥, CA$ …
+- Small layout fixes: long names no longer touch the amount, the payment button no longer breaks into two lines (Indonesian), and the theme choice is no longer cut off ("System" instead of "Automatic").
+- Smaller wording fixes in Chinese, Hindi and Urdu.
+
 ## 1.8.0
 - 11 more languages, chosen by number of speakers worldwide: Chinese, Hindi, Spanish, Arabic, French, Bengali, Portuguese, Russian, Indonesian, Urdu and Japanese (plus English and German). The app follows the phone's language; under More → Settings → Language you can pick one from a list.
 - Arabic and Urdu are shown right-to-left.
