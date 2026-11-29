@@ -4,8 +4,6 @@ name: Screenshots
 # and uploads the PNGs as the "Adebt-screenshots" artifact. Start it from the Actions tab.
 on:
   workflow_dispatch:
-  push:
-    branches: ["claude/project-thread-udzoeu"]
 
 permissions:
   contents: read
