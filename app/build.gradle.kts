@@ -60,6 +60,15 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true }
+    testOptions {
+        // Robolectric renders the Compose UI in unit tests (screenshot test, see ScreenshotTest.kt).
+        unitTests.isIncludeAndroidResources = true
+        val screenshots = providers.gradleProperty("adebt.screenshots").orNull == "true"
+        unitTests.all {
+            // Only on request (-Padebt.screenshots=true, workflow "Screenshots"); keeps the normal CI build fast.
+            if (!screenshots) it.exclude("**/ScreenshotTest*")
+        }
+    }
     // F-Droid: no Google-encrypted dependency info block
     dependenciesInfo { includeInApk = false; includeInBundle = false }
     packaging {
@@ -96,4 +105,11 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     // Real org.json for unit tests (the Android stub jar only throws)
     testImplementation("org.json:json:20250517")
+    // Screenshot test of every app language (test-only, not in the APK)
+    testImplementation(platform("androidx.compose:compose-bom:2025.01.00"))
+    testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi:1.43.1")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.43.1")
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    testImplementation("androidx.compose.ui:ui-test-manifest")
 }

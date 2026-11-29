@@ -15,8 +15,9 @@ data class UiEvent(val text: String, val action: String? = null, val onAction: (
 private const val MAX_NAME = 80
 private const val MAX_REASON = 200
 
-class MainViewModel(private val app: Application) : AndroidViewModel(app) {
-    private val dao = AppDb.get(app).dao()
+class MainViewModel internal constructor(private val app: Application, private val dao: AdebtDao) : AndroidViewModel(app) {
+    /** Used by the default ViewModel factory; tests pass their own [AdebtDao]. */
+    constructor(app: Application) : this(app, AppDb.get(app).dao())
 
     val states: StateFlow<List<PersonState>?> =
         combine(dao.persons(), dao.debts(), dao.payments()) { p, d, pay -> computeStates(p, d, pay) }
