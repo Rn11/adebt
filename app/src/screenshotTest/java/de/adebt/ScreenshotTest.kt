@@ -32,8 +32,9 @@ import java.util.Locale
 /**
  * Renders the main screens in every app language with sample data and saves PNGs to
  * app/build/screenshots, to check layout, truncation, right-to-left mirroring and formatting.
- * Runs only with -Padebt.screenshots=true (GitHub workflow "Screenshots").
+ * Compiled and run only with -Padebt.screenshots=true (GitHub workflow "Screenshots").
  */
+@OptIn(com.github.takahirom.roborazzi.ExperimentalRoborazziApi::class)
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "w360dp-h800dp-xxhdpi")

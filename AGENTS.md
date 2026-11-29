@@ -46,7 +46,7 @@ Data model: a `Person` has many `Debt`s and `Payment`s. Payments are not linked 
 - CI: `.github/workflows/build.yml` builds an APK on every push and PR (changes to `*.md` only are skipped). The APK is uploaded as the `Adebt-APK` artifact.
 - Sandboxed agents often cannot reach `dl.google.com`. In that case push a branch and use the CI result instead of building locally.
 - Unit tests live under `app/src/test` (payment allocation, amount parsing, NFC payload validation, backup crypto and validation, app lock state). CI runs them before building the APK (`./gradlew testReleaseUnitTest`). Add tests when you change that logic.
-- Screenshots of the main screens in every language: run the "Screenshots" workflow (Actions tab, or `./gradlew testDebugUnitTest --tests de.adebt.ScreenshotTest -Padebt.screenshots=true`). It renders with Robolectric and sample data (`ScreenshotTest.kt`) and uploads the PNGs as the `Adebt-screenshots` artifact. Check new texts there for truncation and right-to-left order.
+- Screenshots of the main screens in every language: run the "Screenshots" workflow (Actions tab, or `./gradlew testDebugUnitTest --tests de.adebt.ScreenshotTest -Padebt.screenshots=true`). It renders with Robolectric and sample data (`app/src/screenshotTest/.../ScreenshotTest.kt`) and uploads the PNGs as the `Adebt-screenshots` artifact. Check new texts there for truncation and right-to-left order.
 
 ## Releasing
 

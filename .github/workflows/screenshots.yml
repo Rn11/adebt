@@ -1,9 +1,11 @@
 name: Screenshots
 
-# Renders the main screens in every app language (app/src/test/.../ScreenshotTest.kt)
+# Renders the main screens in every app language (app/src/screenshotTest/.../ScreenshotTest.kt)
 # and uploads the PNGs as the "Adebt-screenshots" artifact. Start it from the Actions tab.
 on:
   workflow_dispatch:
+  push:
+    branches: ["claude/project-thread-udzoeu"]
 
 permissions:
   contents: read
