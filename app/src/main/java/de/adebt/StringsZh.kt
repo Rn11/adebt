@@ -22,7 +22,7 @@ object Zh : Strings {
     override val homeSubtitle = "谁还欠你钱"; override val noDebts = "还没有欠款"
     override val noDebtsText = "点按“新欠款”，几秒钟即可添加第一条记录。"
     override fun openCount(n: Int) = "未还 · $n"; override val settledSection = "已还清"; override val openTotal = "未还总额"
-    override fun atPersons(n: Int) = if (n == 0) "全部还清" else "来自 $n 人"
+    override fun atPersons(n: Int) = if (n == 0) "全部还清" else "共 $n 人"
     override val allSettled = "全部还清"; override fun openItems(n: Int) = "$n 笔未还"
     override fun repaidOf(pct: Int, total: String) = "已还 $total 的 $pct%"
     override val more = "更多"; override val archive = "归档"; override val archiveSub = "所有已还清的欠款"; override val backup = "备份"

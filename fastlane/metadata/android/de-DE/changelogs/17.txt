@@ -1,0 +1,4 @@
+- Behoben: Mit arabischen Ziffern eingegebene Beträge (z. B. ١٢٫٥٠) wurden 100-mal zu hoch gelesen.
+- Arabisch und Urdu: Namen, Gründe und Beträge erscheinen nicht mehr durcheinander.
+- Monatsüberschriften und Währungssymbole (¥, $) wie in jeder Sprache üblich.
+- Kleine Layout- und Textkorrekturen in mehreren Sprachen.

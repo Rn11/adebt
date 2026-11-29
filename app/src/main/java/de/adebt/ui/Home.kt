@@ -95,7 +95,7 @@ private fun FlowRowLegend(items: List<PersonState>) {
                 Box(Modifier.size(8.dp).clip(CircleShape).background(personColor(it.person.id)))
                 Spacer(Modifier.width(6.dp))
                 Text(
-                    "${it.person.name} ${(it.open * 100f / total).roundToInt()} %",
+                    "${it.person.name.isolated()} ${(it.open * 100f / total).roundToInt()} %",
                     style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -129,6 +129,7 @@ fun PersonRow(s: PersonState, modifier: Modifier = Modifier, onClick: () -> Unit
                         color = if (overdue) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+                Spacer(Modifier.width(12.dp))
                 if (s.open > 0 && AppSettings.amountsHidden) HiddenAmount(MaterialTheme.typography.titleMedium)
                 else if (s.open > 0) AnimatedAmount(s.open, MaterialTheme.typography.titleMedium)
                 else Icon(Icons.Rounded.CheckCircle, null, tint = MaterialTheme.colorScheme.tertiary)

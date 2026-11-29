@@ -76,7 +76,7 @@ object Fr : Strings {
     override val unlock = "Déverrouiller"; override val unlockTitle = "Déverrouiller Adebt"
     override val widget = "Widget"; override val widgetText = "Total et bouton « + » sur l’écran d’accueil : appui long sur l’écran d’accueil → Widgets → Adebt."
     override val settings = "Paramètres"; override val appearance = "Thème"
-    override val themeAuto = "Automatique"; override val themeLight = "Clair"; override val themeDark = "Sombre"
+    override val themeAuto = "Système"; override val themeLight = "Clair"; override val themeDark = "Sombre"
     override val currency = "Devise"; override fun currencyAuto(code: String) = "Automatique ($code)"
     override val currencyText = "Utilisée dans toute l’app. Les montants ne sont pas convertis, seulement affichés autrement."
     override val language = "Langue"; override val languageAuto = "Automatique"

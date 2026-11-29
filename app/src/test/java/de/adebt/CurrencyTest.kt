@@ -19,6 +19,18 @@ class CurrencyTest {
         assertTrue(Money.choices.indexOf("RUB") < Money.choices.indexOf("PLN"))
     }
 
+    @Test fun dropsCountryPrefixAtHome() {
+        val old = java.util.Locale.getDefault()
+        try {
+            java.util.Locale.setDefault(java.util.Locale.forLanguageTag("zh-CN"))
+            assertEquals("¥", Money.symbolOf(Currency.getInstance("CNY")))
+            assertEquals("CA$", Money.symbolOf(Currency.getInstance("CAD")))
+            java.util.Locale.setDefault(java.util.Locale.forLanguageTag("en-CA"))
+            assertEquals("$", Money.symbolOf(Currency.getInstance("CAD")))
+            assertEquals("CN¥", Money.symbolOf(Currency.getInstance("CNY")))
+        } finally { java.util.Locale.setDefault(old) }
+    }
+
     @Test fun usesLocalSymbols() {
         assertEquals("zł", Money.symbolOf(Currency.getInstance("PLN")))
         assertEquals("₽", Money.symbolOf(Currency.getInstance("RUB")))

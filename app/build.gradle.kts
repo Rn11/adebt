@@ -5,6 +5,10 @@ plugins {
     id("com.google.devtools.ksp")
 }
 
+// Screenshot test of every app language (app/src/screenshotTest, workflow "Screenshots").
+// Only with -Padebt.screenshots=true, so normal and F-Droid builds don't need its test libraries.
+val screenshots = providers.gradleProperty("adebt.screenshots").orNull == "true"
+
 android {
     namespace = "de.adebt"
     compileSdk = 35
@@ -13,8 +17,8 @@ android {
         applicationId = "de.adebt"
         minSdk = 26
         targetSdk = 35
-        versionCode = 16
-        versionName = "1.8.0"
+        versionCode = 17
+        versionName = "1.8.1"
     }
 
     // Every ABI carries its own copy of the SQLCipher native library (4-6 MB
@@ -60,6 +64,18 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true }
+    if (screenshots) sourceSets["test"].java.srcDir("src/screenshotTest/java")
+    testOptions {
+        // Robolectric renders the Compose UI in the screenshot test.
+        unitTests.isIncludeAndroidResources = screenshots
+        unitTests.all {
+            if (screenshots) it.systemProperty("roborazzi.test.record", "true")
+            it.testLogging {
+                events("failed")
+                exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+            }
+        }
+    }
     // F-Droid: no Google-encrypted dependency info block
     dependenciesInfo { includeInApk = false; includeInBundle = false }
     packaging {
@@ -96,4 +112,12 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     // Real org.json for unit tests (the Android stub jar only throws)
     testImplementation("org.json:json:20250517")
+    if (screenshots) {
+        testImplementation(platform("androidx.compose:compose-bom:2025.01.00"))
+        testImplementation("org.robolectric:robolectric:4.14.1")
+        testImplementation("io.github.takahirom.roborazzi:roborazzi:1.43.1")
+        testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.43.1")
+        testImplementation("androidx.compose.ui:ui-test-junit4")
+        debugImplementation("androidx.compose.ui:ui-test-manifest") // empty test activity, debug builds only
+    }
 }

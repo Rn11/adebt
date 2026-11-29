@@ -325,4 +325,4 @@ fun RenameDialog(current: String, onDismiss: () -> Unit, onOk: (String) -> Unit)
 }
 
 /** "20,00 € · Pizza" */
-fun Template.label(): String = amount.money() + (reason?.let { " · $it" } ?: "")
+fun Template.label(): String = amount.money().isolated() + (reason?.let { " · ${it.isolated()}" } ?: "")

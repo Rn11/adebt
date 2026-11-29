@@ -80,7 +80,7 @@ object Hi : Strings {
     override val currency = "मुद्रा"; override fun currencyAuto(code: String) = "स्वचालित ($code)"
     override val currencyText = "पूरे ऐप पर लागू। राशियाँ बदली नहीं जातीं, सिर्फ़ अलग तरह से दिखती हैं।"
     override val language = "भाषा"; override val languageAuto = "स्वचालित"
-    override val reminders = "रिमाइंडर"; override fun remindersAt(time: String) = "देय तिथि पर $time बजे"
+    override val reminders = "रिमाइंडर"; override fun remindersAt(time: String) = "देय तिथि पर $time"
     override val screenshotBlock = "स्क्रीनशॉट रोकें"
     override val screenshotBlockText = "स्क्रीनशॉट रोकता है और हाल के ऐप्स में प्रीव्यू छिपाता है।"
     override val screenshotBlockLocked = "ऐप लॉक चालू रहने तक हमेशा सक्रिय।"
