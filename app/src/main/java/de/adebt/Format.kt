@@ -69,9 +69,16 @@ fun Long.money(): String = moneyFmt().format(this / 100.0)
 /** Whole amounts without decimals, for preset buttons ("20 €", "$20"). */
 fun Long.moneyWhole(): String = moneyFmt().apply { maximumFractionDigits = 0; minimumFractionDigits = 0 }.format(this / 100.0)
 
-/** "12,50", "12.5", "12 €" → Cent */
+/** "12,50", "12.5", "12 €", "١٢٫٥٠" → Cent */
 fun parseCents(input: String): Long? {
-    var t = input.filter { it.isDigit() || it == ',' || it == '.' || it == '-' }
+    var t = input.mapNotNull { c ->
+        when {
+            c.isDigit() -> '0' + Character.digit(c, 10) // Arabic-Indic, Bengali, Devanagari … digits
+            c == '\u066B' -> ',' // Arabic decimal separator
+            c == ',' || c == '.' || c == '-' -> c
+            else -> null // also drops the Arabic thousands separator U+066C
+        }
+    }.joinToString("")
     if (t.isEmpty()) return null
     t = when {
         t.contains(',') -> t.replace(".", "").replace(',', '.')
@@ -87,7 +94,7 @@ private val THOUSANDS = Regex("""^\d{1,3}(\.\d{3})+$""")
 /** Upper bound for a single amount (10 million in the app currency); keeps sums far away from overflow. */
 const val MAX_CENTS = 1_000_000_000L
 
-fun centsToInput(c: Long): String = if (c % 100 == 0L) "${c / 100}" else "%d,%02d".format(c / 100, c % 100)
+fun centsToInput(c: Long): String = if (c % 100 == 0L) "${c / 100}" else String.format(Locale.ROOT, "%d,%02d", c / 100, c % 100)
 
 fun Long.localDate(): LocalDate = Instant.ofEpochMilli(this).atZone(ZoneId.systemDefault()).toLocalDate()
 

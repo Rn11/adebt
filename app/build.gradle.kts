@@ -67,6 +67,10 @@ android {
         unitTests.all {
             // Only on request (-Padebt.screenshots=true, workflow "Screenshots"); keeps the normal CI build fast.
             if (!screenshots) it.exclude("**/ScreenshotTest*")
+            it.testLogging {
+                events("failed")
+                exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+            }
         }
     }
     // F-Droid: no Google-encrypted dependency info block

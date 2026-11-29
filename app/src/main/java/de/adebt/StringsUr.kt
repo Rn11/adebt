@@ -3,7 +3,7 @@ package de.adebt
 object Ur : Strings {
     override val datePattern = "d MMM yyyy"; override val shortDatePattern = "d MMM"
     override val today = "آج"; override val yesterday = "گزشتہ کل"; override val tomorrow = "آئندہ کل"
-    override fun overdueSince(d: String) = "$d سے واجب الادا"; override fun dueOn(d: String) = "ادائیگی $d"
+    override fun overdueSince(d: String) = "$d سے زائد المیعاد"; override fun dueOn(d: String) = "ادائیگی $d"
     override fun added(amount: String, name: String) = "$name کے لیے $amount درج کیا گیا"
     override fun nfcBooked(amount: String, name: String) = "NFC: $name کے لیے $amount درج کیا گیا"
     override fun paymentBooked(amount: String) = "$amount کی ادائیگی شامل کی گئی"
