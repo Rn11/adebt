@@ -98,11 +98,11 @@ fun PersonScreen(state: PersonState?, loaded: Boolean, vm: MainViewModel, pad: P
                 if (state.credit > 0) Text(L.credit(state.credit.money()), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.tertiary)
                 Spacer(Modifier.height(18.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Button(onClick = { pay = true }, enabled = state.open > 0, modifier = Modifier.weight(1f).height(50.dp), shape = RoundedCornerShape(16.dp)) {
-                        Icon(Icons.Rounded.Payments, null); Spacer(Modifier.width(8.dp)); Text(L.payment)
+                    Button(onClick = { pay = true }, enabled = state.open > 0, modifier = Modifier.weight(1f).height(50.dp), shape = RoundedCornerShape(16.dp), contentPadding = PaddingValues(horizontal = 12.dp)) {
+                        Icon(Icons.Rounded.Payments, null); Spacer(Modifier.width(8.dp)); Text(L.payment, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
-                    FilledTonalButton(onClick = { onAdd(state.person.name) }, modifier = Modifier.weight(1f).height(50.dp), shape = RoundedCornerShape(16.dp)) {
-                        Icon(Icons.Rounded.Add, null); Spacer(Modifier.width(8.dp)); Text(L.debt)
+                    FilledTonalButton(onClick = { onAdd(state.person.name) }, modifier = Modifier.weight(1f).height(50.dp), shape = RoundedCornerShape(16.dp), contentPadding = PaddingValues(horizontal = 12.dp)) {
+                        Icon(Icons.Rounded.Add, null); Spacer(Modifier.width(8.dp)); Text(L.debt, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
                 val templates = remember(state) { state.templates() }

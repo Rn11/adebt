@@ -80,7 +80,7 @@ object Ur : Strings {
     override val currency = "کرنسی"; override fun currencyAuto(code: String) = "خودکار ($code)"
     override val currencyText = "پوری ایپ پر لاگو۔ رقمیں تبدیل نہیں ہوتیں، صرف مختلف انداز میں دکھائی جاتی ہیں۔"
     override val language = "زبان"; override val languageAuto = "خودکار"
-    override val reminders = "یاد دہانیاں"; override fun remindersAt(time: String) = "ادائیگی کے دن $time بجے"
+    override val reminders = "یاد دہانیاں"; override fun remindersAt(time: String) = "ادائیگی کے دن $time"
     override val screenshotBlock = "اسکرین شاٹ روکیں"
     override val screenshotBlockText = "اسکرین شاٹس روکتا ہے اور حالیہ ایپس میں پیش منظر چھپاتا ہے۔"
     override val screenshotBlockLocked = "ایپ لاک آن ہونے تک ہمیشہ فعال۔"

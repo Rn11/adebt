@@ -21,7 +21,14 @@ private fun moneyFmt() = NumberFormat.getCurrencyInstance(Locale.getDefault()).a
 }
 private val dateFmt get() = DateTimeFormatter.ofPattern(L.datePattern, appLocale())
 private val shortFmt get() = DateTimeFormatter.ofPattern(L.shortDatePattern, appLocale())
-private val monthFmt get() = DateTimeFormatter.ofPattern("LLLL yyyy", appLocale())
+// "November 2026", "2026年11月", "ноябрь 2026 г." – order and words as usual in each language
+private val monthFmt get() = appLocale().let { DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(it, "yMMMM"), it) }
+
+/** Keeps a name or reason in its own writing direction inside a sentence (e.g. Latin names in Arabic text). */
+fun String.isolated(): String = "\u2068$this\u2069"
+
+/** Keeps a signed amount ("+12,80 €") together, so the sign stays in front in right-to-left languages. */
+fun String.ltr(): String = "\u2066$this\u2069"
 const val DAY = 86_400_000L
 
 /** One currency for the whole app. Amounts are stored without a currency, so changing it only changes the display. */
@@ -50,7 +57,12 @@ object Money {
     )
     val choices: List<String> get() = symbols.keys.toList()
 
-    fun symbolOf(c: Currency): String = symbols[c.currencyCode] ?: c.getSymbol(Locale.getDefault())
+    fun symbolOf(c: Currency): String {
+        val s = symbols[c.currencyCode] ?: return c.getSymbol(Locale.getDefault())
+        // At home people write just "¥" or "$" (China, Canada, Australia …); the prefix only matters abroad.
+        val home = runCatching { Currency.getInstance(Locale.getDefault()) }.getOrNull()
+        return if (home == c && (s.endsWith("$") || s.endsWith("¥"))) s.takeLast(1) else s
+    }
 
     val currency: Currency get() = code?.let { runCatching { Currency.getInstance(it) }.getOrNull() } ?: regionCurrency()
 

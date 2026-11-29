@@ -16,6 +16,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
 import de.adebt.L
@@ -190,7 +191,8 @@ private fun SettingsCard(vm: MainViewModel) {
                 SegmentedButton(
                     selected = current == value, onClick = { act?.setThemeMode(value) },
                     shape = SegmentedButtonDefaults.itemShape(i, options.size),
-                ) { Text(label, maxLines = 1) }
+                    icon = {}, // no check mark: it cut off longer labels ("Automatis…") on small phones
+                ) { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) }
             }
         }
         HorizontalDivider(Modifier.padding(vertical = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)

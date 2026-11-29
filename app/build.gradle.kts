@@ -66,7 +66,7 @@ android {
         val screenshots = providers.gradleProperty("adebt.screenshots").orNull == "true"
         unitTests.all {
             // Only on request (-Padebt.screenshots=true, workflow "Screenshots"); keeps the normal CI build fast.
-            if (!screenshots) it.exclude("**/ScreenshotTest*")
+            if (!screenshots) it.exclude("**/ScreenshotTest*") else it.systemProperty("roborazzi.test.record", "true")
             it.testLogging {
                 events("failed")
                 exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL

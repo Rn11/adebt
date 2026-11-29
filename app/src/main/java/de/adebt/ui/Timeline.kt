@@ -96,12 +96,12 @@ private fun TimelineRow(e: TimelineEvent, showPerson: Boolean, isLast: Boolean, 
                 (if (showPerson) "${e.person.name} · " else "") + (e.d.debt.reason ?: L.debtWord),
                 if (open) (if (e.d.paid > 0) L.stillOpenAmount(e.d.open.money()) else L.openWord) + (e.d.debt.dueAt?.let { " · ${dueLabel(it)}" } ?: "")
                 else L.doneOn(e.d.settledAt?.dateLabel() ?: ""),
-                "+${e.d.debt.amount.money()}", if (open) cs.onSurface else cs.onSurfaceVariant,
+                "+${e.d.debt.amount.money()}".ltr(), if (open) cs.onSurface else cs.onSurfaceVariant,
             )
         }
         is TimelineEvent.Paid -> Quint(
             cs.tertiary, if (showPerson) L.hasPaid(e.person.name) else L.paymentReceived,
-            L.fifoApplied, "−${e.p.amount.money()}", cs.tertiary,
+            L.fifoApplied, "−${e.p.amount.money()}".ltr(), cs.tertiary,
         )
         is TimelineEvent.Settled -> Quint(
             cs.tertiary, (if (showPerson) "${e.person.name} · " else "") + L.itemDone(e.d.debt.reason ?: L.itemWord),
