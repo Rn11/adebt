@@ -83,9 +83,10 @@ class ScreenshotTest(private val tag: String) {
 
         rule.onAllNodesWithText(L.navHome).onFirst().performClick()
         rule.waitForIdle()
-        rule.onAllNodesWithText(L.newDebt).onFirst().performClick()
+        rule.onRoot().captureRoboImage("$dir/$lang-5-home-again.png", opts)
+        rule.onAllNodesWithText(L.newDebt, useUnmergedTree = true).onFirst().performClick()
         rule.waitForIdle()
-        captureScreenRoboImage("$dir/$lang-5-add.png", opts)
+        captureScreenRoboImage("$dir/$lang-6-add.png", opts)
     }
 }
 

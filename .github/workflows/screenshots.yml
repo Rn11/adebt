@@ -30,10 +30,11 @@ jobs:
             app/build/screenshots
             app/build/reports/tests
       - name: Publish to temporary branch
-        if: github.event_name == 'push'
+        if: always() && github.event_name == 'push'
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          mkdir -p app/build/screenshots && cp -r app/build/reports/tests app/build/screenshots/report 2>/dev/null || true
           cd app/build/screenshots
           git init -q -b screenshots-tmp
           git add .
