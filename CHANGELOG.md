@@ -3,6 +3,11 @@
 ## 1.8.3
 - Entries can be edited again: tap an entry (on a person, in the archive or in the timeline) and choose "Edit" to change the person, amount, reason or due date. The change can be undone right away.
 - Moving the only entry of a person to someone else removes the now empty person.
+- Fixed: in Arabic and Urdu the amount field dropped the Arabic decimal separator, so 12٫50 became 1250.
+- Fixed: "1,000.50" was read as 1.00; both separators are now understood (the last one is the decimal point).
+- Percentages ("76 %") use the digits and percent sign of the app language and never show 100 % while something is still open.
+- Hardening: NFC tags with fractional or text amounts are ignored; names and reasons from tags lose control and text-direction characters; crafted backup files cannot crash the restore.
+- New randomised tests (fuzzing) for amounts, NFC tags, backup files and the payment ledger.
 
 ## 1.8.2
 - Fixed: unlocking the app with a fingerprint often failed ("touch the fingerprint sensor" / "not recognized"), especially with sensors under the display. The unlock prompt now opens only once the app window is fully shown.

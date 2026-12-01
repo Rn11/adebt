@@ -30,7 +30,7 @@ jobs:
       - name: TEMP push PNGs for review
         if: always()
         run: |
-          mkdir /tmp/out && cp -r app/build/screenshots/. /tmp/out/ && cd /tmp/out
+          mkdir /tmp/out && cp -r app/build/screenshots/. /tmp/out/ || true; cp -r app/build/test-results /tmp/out/ || true; cd /tmp/out
           git init -q -b shots-review && git add -A
           git -c user.name=ci -c user.email=ci@example.invalid commit -qm shots
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" shots-review

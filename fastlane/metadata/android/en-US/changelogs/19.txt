@@ -1,1 +1,2 @@
 - Entries can be edited again: tap an entry and choose "Edit" to change the person, amount, reason or due date (with undo).
+Fixed: Arabic decimal separator in amounts, "1,000.50" read as 1.00. Percentages in the app language. Safer handling of NFC tags and backup files.
