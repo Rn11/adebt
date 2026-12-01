@@ -84,3 +84,10 @@ fun PersonState.templates(max: Int = 4): List<Template> =
         .sortedWith(compareByDescending<Map.Entry<Template, List<DebtState>>> { it.value.size }.thenByDescending { it.value.first().debt.createdAt })
         .take(max)
         .map { it.key }
+
+/**
+ * Applies an edit to an existing debt: person, amount, reason and due date change;
+ * id, creation time, source and a manual check-off stay. A blank reason becomes null.
+ */
+fun editedDebt(old: Debt, personId: Long, amount: Long, reason: String?, dueAt: Long?): Debt =
+    old.copy(personId = personId, amount = amount, reason = reason?.trim()?.ifBlank { null }, dueAt = dueAt)

@@ -44,6 +44,7 @@ object Ur : Strings {
     override val hide = "چھپائیں"; override val show = "دکھائیں"; override val noEntries = "ابھی کوئی اندراج نہیں۔"
     override fun deletePersonQ(name: String) = "$name کو حذف کریں؟"; override val deletePersonText = "اس شخص کے تمام قرض اور ادائیگیاں ہمیشہ کے لیے حذف ہو جائیں گی۔"
     override val delete = "حذف کریں"; override val deleteEntryQ = "اندراج حذف کریں؟"; override val deleteEntry = "اندراج حذف کریں"; override fun willBeRemoved(what: String) = "“$what” حذف کر دیا جائے گا۔"
+    override val editEntry = "ترمیم کریں"; override val editEntryTitle = "اندراج میں ترمیم کریں"; override val entryUpdated = "تبدیلیاں محفوظ ہو گئیں"
     override val noReason = "بغیر وجہ"; override fun doneOn(d: String) = "$d کو ادا"; override fun paidOf(paid: String, total: String) = "$total میں سے $paid ادا"
     override val r30 = "30 دن"; override val r3m = "3 ماہ"; override val r6m = "6 ماہ"; override val r12m = "12 ماہ"; override val rAll = "سب"
     override val cumulative = "مجموعی قرض"; override val created = "بنے"; override val repaid = "ادا شدہ"; override val open = "باقی"

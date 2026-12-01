@@ -44,6 +44,7 @@ object Es : Strings {
     override val hide = "Ocultar"; override val show = "Mostrar"; override val noEntries = "Aún no hay entradas."
     override fun deletePersonQ(name: String) = "¿Eliminar a $name?"; override val deletePersonText = "Todas las deudas y pagos de esta persona se eliminarán para siempre."
     override val delete = "Eliminar"; override val deleteEntryQ = "¿Eliminar entrada?"; override val deleteEntry = "Eliminar entrada"; override fun willBeRemoved(what: String) = "Se eliminará «$what»."
+    override val editEntry = "Editar"; override val editEntryTitle = "Editar entrada"; override val entryUpdated = "Cambios guardados"
     override val noReason = "Sin motivo"; override fun doneOn(d: String) = "saldada $d"; override fun paidOf(paid: String, total: String) = "$paid de $total pagado"
     override val r30 = "30 días"; override val r3m = "3 meses"; override val r6m = "6 meses"; override val r12m = "12 meses"; override val rAll = "Todo"
     override val cumulative = "Deudas acumuladas"; override val created = "Generadas"; override val repaid = "Saldadas"; override val open = "Pendiente"

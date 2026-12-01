@@ -31,6 +31,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import de.adebt.*
+import de.adebt.data.Debt
 import de.adebt.data.Template
 import androidx.compose.ui.text.style.TextOverflow
 import kotlinx.coroutines.delay
@@ -44,25 +45,27 @@ fun AddDebtSheet(
     templatesFor: (String) -> List<Template>,
     onDismiss: () -> Unit,
     onDueChosen: () -> Unit,
+    /** When set, the sheet edits this existing entry instead of creating a new one. */
+    edit: Debt? = null,
     onSave: (String, Long, String?, Long?) -> Unit,
 ) {
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var name by rememberSaveable { mutableStateOf(preset ?: "") }
-    var amount by rememberSaveable { mutableStateOf("") }
-    var reason by rememberSaveable { mutableStateOf("") }
-    var due by rememberSaveable { mutableStateOf<Long?>(null) }
+    var amount by rememberSaveable { mutableStateOf(edit?.let { centsToInput(it.amount) } ?: "") }
+    var reason by rememberSaveable { mutableStateOf(edit?.reason ?: "") }
+    var due by rememberSaveable { mutableStateOf(edit?.dueAt) }
     var pickDate by remember { mutableStateOf(false) }
     val cents = parseCents(amount)
     val nameFocus = remember { FocusRequester() }
     val amountFocus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { delay(250); runCatching { (if (preset == null) nameFocus else amountFocus).requestFocus() } }
+    LaunchedEffect(Unit) { if (edit != null) return@LaunchedEffect; delay(250); runCatching { (if (preset == null) nameFocus else amountFocus).requestFocus() } }
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet, containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
         Column(
             Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 24.dp).imePadding(),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Text(L.newDebt, style = MaterialTheme.typography.headlineSmall)
+            Text(if (edit != null) L.editEntryTitle else L.newDebt, style = MaterialTheme.typography.headlineSmall)
             OutlinedTextField(
                 name, { name = it }, label = { Text(L.whoOwes) }, singleLine = true, shape = fieldShape,
                 leadingIcon = { Icon(Icons.Rounded.Person, null) },
@@ -87,7 +90,7 @@ fun AddDebtSheet(
             )
             // The person's usual amounts (with reason) replace the generic presets once known.
             val tpl = templatesFor(name)
-            AnimatedContent(tpl.isNotEmpty(), label = "presets") { personal ->
+            if (edit == null) AnimatedContent(tpl.isNotEmpty(), label = "presets") { personal ->
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (personal) tpl.forEach { t ->
                         FilterChip(

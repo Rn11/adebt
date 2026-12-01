@@ -53,6 +53,7 @@ interface Strings {
     val hide: String; val show: String; val noEntries: String
     fun deletePersonQ(name: String): String; val deletePersonText: String; val delete: String
     val deleteEntryQ: String; fun willBeRemoved(what: String): String; val deleteEntry: String
+    val editEntry: String; val editEntryTitle: String; val entryUpdated: String
     val noReason: String; fun doneOn(d: String): String; fun paidOf(paid: String, total: String): String
     val r30: String; val r3m: String; val r6m: String; val r12m: String; val rAll: String
     val cumulative: String; val created: String; val repaid: String; val open: String
@@ -125,6 +126,7 @@ object De : Strings {
     override val hide = "Ausblenden"; override val show = "Anzeigen"; override val noEntries = "Noch keine Einträge."
     override fun deletePersonQ(name: String) = "$name löschen?"; override val deletePersonText = "Alle Schulden und Zahlungen dieser Person werden endgültig entfernt."
     override val delete = "Löschen"; override val deleteEntryQ = "Eintrag löschen?"; override val deleteEntry = "Eintrag löschen"; override fun willBeRemoved(what: String) = "$what wird entfernt."
+    override val editEntry = "Bearbeiten"; override val editEntryTitle = "Eintrag bearbeiten"; override val entryUpdated = "Änderung gespeichert"
     override val noReason = "Ohne Grund"; override fun doneOn(d: String) = "erledigt $d"; override fun paidOf(paid: String, total: String) = "$paid von $total bezahlt"
     override val r30 = "30 Tage"; override val r3m = "3 Monate"; override val r6m = "6 Monate"; override val r12m = "12 Monate"; override val rAll = "Gesamt"
     override val cumulative = "Kumulierte Schulden"; override val created = "Entstanden"; override val repaid = "Beglichen"; override val open = "Offen"
@@ -215,6 +217,7 @@ object En : Strings {
     override val hide = "Hide"; override val show = "Show"; override val noEntries = "No entries yet."
     override fun deletePersonQ(name: String) = "Delete $name?"; override val deletePersonText = "All debts and payments of this person will be removed permanently."
     override val delete = "Delete"; override val deleteEntryQ = "Delete entry?"; override val deleteEntry = "Delete entry"; override fun willBeRemoved(what: String) = "$what will be removed."
+    override val editEntry = "Edit"; override val editEntryTitle = "Edit entry"; override val entryUpdated = "Changes saved"
     override val noReason = "No reason"; override fun doneOn(d: String) = "settled $d"; override fun paidOf(paid: String, total: String) = "$paid of $total paid"
     override val r30 = "30 days"; override val r3m = "3 months"; override val r6m = "6 months"; override val r12m = "12 months"; override val rAll = "All time"
     override val cumulative = "Cumulative debts"; override val created = "Created"; override val repaid = "Settled"; override val open = "Open"

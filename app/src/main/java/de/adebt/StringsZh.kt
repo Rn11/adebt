@@ -44,6 +44,7 @@ object Zh : Strings {
     override val hide = "隐藏"; override val show = "显示"; override val noEntries = "还没有记录。"
     override fun deletePersonQ(name: String) = "删除 $name？"; override val deletePersonText = "此人的所有欠款和还款都将被永久删除。"
     override val delete = "删除"; override val deleteEntryQ = "删除记录？"; override val deleteEntry = "删除记录"; override fun willBeRemoved(what: String) = "“$what”将被删除。"
+    override val editEntry = "编辑"; override val editEntryTitle = "编辑记录"; override val entryUpdated = "更改已保存"
     override val noReason = "无原因"; override fun doneOn(d: String) = "$d 还清"; override fun paidOf(paid: String, total: String) = "已还 $paid / $total"
     override val r30 = "30 天"; override val r3m = "3 个月"; override val r6m = "6 个月"; override val r12m = "12 个月"; override val rAll = "全部"
     override val cumulative = "累计欠款"; override val created = "新增"; override val repaid = "已还清"; override val open = "未还"

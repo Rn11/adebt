@@ -1,5 +1,6 @@
 package de.adebt.ui
 
+import de.adebt.data.Debt
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
@@ -10,6 +11,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Nfc
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -269,10 +271,18 @@ fun SwipeToDelete(onDelete: (() -> Unit)?, modifier: Modifier = Modifier, conten
     )
 }
 
-/** Small menu that opens on a tap on an entry and offers to delete it. */
+/** Opens the edit sheet for an entry; provided by the app root. */
+val LocalEditDebt = staticCompositionLocalOf<(Debt) -> Unit> { {} }
+
+/** Small menu that opens on a tap on an entry and offers to edit or delete it. */
 @Composable
-fun DeleteMenu(expanded: Boolean, onClose: () -> Unit, onDelete: () -> Unit) {
+fun EntryMenu(expanded: Boolean, onClose: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit) {
     DropdownMenu(expanded, onClose) {
+        DropdownMenuItem(
+            text = { Text(L.editEntry) },
+            leadingIcon = { Icon(Icons.Rounded.Edit, null) },
+            onClick = { onClose(); onEdit() },
+        )
         DropdownMenuItem(
             text = { Text(L.deleteEntry) },
             leadingIcon = { Icon(Icons.Rounded.Delete, null) },

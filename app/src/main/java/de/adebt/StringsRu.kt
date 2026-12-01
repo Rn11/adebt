@@ -55,6 +55,7 @@ object Ru : Strings {
     override val hide = "Скрыть"; override val show = "Показать"; override val noEntries = "Записей пока нет."
     override fun deletePersonQ(name: String) = "Удалить «$name»?"; override val deletePersonText = "Все долги и платежи этого человека будут удалены навсегда."
     override val delete = "Удалить"; override val deleteEntryQ = "Удалить запись?"; override val deleteEntry = "Удалить запись"; override fun willBeRemoved(what: String) = "«$what» будет удалено."
+    override val editEntry = "Изменить"; override val editEntryTitle = "Изменить запись"; override val entryUpdated = "Изменения сохранены"
     override val noReason = "Без причины"; override fun doneOn(d: String) = "погашено $d"; override fun paidOf(paid: String, total: String) = "Оплачено $paid из $total"
     override val r30 = "30 дней"; override val r3m = "3 месяца"; override val r6m = "6 месяцев"; override val r12m = "12 месяцев"; override val rAll = "Всё время"
     override val cumulative = "Накопленные долги"; override val created = "Возникло"; override val repaid = "Погашено"; override val open = "Осталось"

@@ -28,6 +28,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.adebt.L
 import de.adebt.MainViewModel
+import de.adebt.data.Debt
 import de.adebt.data.PersonState
 import de.adebt.data.templates
 
@@ -72,6 +73,7 @@ fun AdebtApp(vm: MainViewModel) {
     }
 
     var addFor by remember { mutableStateOf<String?>(null) } // null = closed, "" = no preset person
+    var editing by remember { mutableStateOf<Debt?>(null) }
     val all = states ?: emptyList()
     val openAdd by vm.openAdd.collectAsStateWithLifecycle()
     LaunchedEffect(openAdd) {
@@ -136,6 +138,7 @@ fun AdebtApp(vm: MainViewModel) {
             },
             label = "screen",
         ) { s ->
+            CompositionLocalProvider(LocalEditDebt provides { editing = it }) {
             when (s) {
                 Screen.Home -> HomeScreen(states, pad) { stack.add(Screen.Detail(it)) }
                 Screen.Timeline -> TimelineScreen(all, pad, onDelete = { vm.deleteDebt(it) })
@@ -149,6 +152,7 @@ fun AdebtApp(vm: MainViewModel) {
                     onAdd = { addFor = it },
                 )
             }
+            }
         }
     }
 
@@ -160,6 +164,18 @@ fun AdebtApp(vm: MainViewModel) {
             onDismiss = { addFor = null },
             onDueChosen = askNotif,
             onSave = { name, cents, reason, due -> vm.addDebt(name, cents, reason, due); addFor = null },
+        )
+    }
+
+    editing?.let { d ->
+        AddDebtSheet(
+            persons = all.map { it.person.name },
+            preset = all.byId(d.personId)?.person?.name,
+            templatesFor = { emptyList() },
+            onDismiss = { editing = null },
+            onDueChosen = askNotif,
+            edit = d,
+            onSave = { name, cents, reason, due -> vm.editDebt(d, name, cents, reason, due); editing = null },
         )
     }
 }
