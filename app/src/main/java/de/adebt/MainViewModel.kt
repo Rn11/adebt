@@ -105,7 +105,7 @@ class MainViewModel internal constructor(private val app: Application, private v
     fun editDebt(old: Debt, name: String, amount: Long, reason: String?, due: Long?): Unit = launch {
         if (amount !in 1..MAX_CENTS || name.isBlank()) return@launch
         val (pid, created) = personFor(name)
-        val updated = editedDebt(old, pid, amount, reason?.trim()?.take(MAX_REASON), due)
+        val updated = editedDebt(old, pid, amount, reason?.let { cleanText(it, MAX_REASON) }, due)
         if (updated == old) return@launch
         dao.updateDebt(updated)
         Reminders.cancel(app, old.id)
