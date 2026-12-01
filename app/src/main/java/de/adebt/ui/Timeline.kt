@@ -118,7 +118,7 @@ private fun TimelineRow(e: TimelineEvent, showPerson: Boolean, isLast: Boolean, 
             Box(Modifier.padding(top = 20.dp).align(Alignment.TopCenter).size(12.dp).clip(CircleShape).background(cs.surface).padding(2.dp).clip(CircleShape).background(dot))
         }
         Spacer(Modifier.width(10.dp))
-        // Entries (not payments) can be deleted: swipe left, or tap for a menu.
+        // Entries (not payments) can be edited or deleted: tap for a menu, or swipe left to delete.
         SwipeToDelete(onDelete, Modifier.weight(1f).padding(vertical = 4.dp)) {
         Surface(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
@@ -133,7 +133,9 @@ private fun TimelineRow(e: TimelineEvent, showPerson: Boolean, isLast: Boolean, 
                 Spacer(Modifier.width(8.dp))
                 Text(amount, style = MaterialTheme.typography.titleSmall.tabular, color = amountColor)
             }
-            if (onDelete != null) DeleteMenu(menu, { menu = false }, onDelete)
+            val edit = LocalEditDebt.current
+            val debt = when (e) { is TimelineEvent.Created -> e.d.debt; is TimelineEvent.Settled -> e.d.debt; else -> null }
+            if (onDelete != null && debt != null) EntryMenu(menu, { menu = false }, { edit(debt) }, onDelete)
         }
         }
     }

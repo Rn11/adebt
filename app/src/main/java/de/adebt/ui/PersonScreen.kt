@@ -208,7 +208,8 @@ fun DebtRow(d: DebtState, color: Color, modifier: Modifier = Modifier, showPerso
             // Items settled by payments (FIFO) cannot be reopened – only manually checked ones.
             CheckToggle(d.settled, enabled = !d.settled || d.manual, color = cs.tertiary, onClick = onToggle)
         }
-        DeleteMenu(menu, { menu = false }, onDelete)
+        val edit = LocalEditDebt.current
+        EntryMenu(menu, { menu = false }, { edit(d.debt) }, onDelete)
     }
     }
 }

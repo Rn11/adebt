@@ -1,0 +1,1 @@
+- Entries can be edited again: tap an entry and choose "Edit" to change the person, amount, reason or due date (with undo).

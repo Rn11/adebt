@@ -101,6 +101,29 @@ class MainViewModel internal constructor(private val app: Application, private v
         } else Reminders.schedule(app, updated)
     }
 
+    /** Changes person, amount, reason or due date of an existing entry (with undo). */
+    fun editDebt(old: Debt, name: String, amount: Long, reason: String?, due: Long?): Unit = launch {
+        if (amount !in 1..MAX_CENTS || name.isBlank()) return@launch
+        val (pid, created) = personFor(name)
+        val updated = editedDebt(old, pid, amount, reason?.trim()?.take(MAX_REASON), due)
+        if (updated == old) return@launch
+        dao.updateDebt(updated)
+        Reminders.cancel(app, old.id)
+        Reminders.schedule(app, updated)
+        // Moving the only entry away from a person leaves an empty person behind: remove it.
+        val oldPerson = if (pid != old.personId) dao.person(old.personId) else null
+        if (oldPerson != null && dao.debtCount(oldPerson.id) == 0 && dao.paymentCount(oldPerson.id) == 0) dao.deletePerson(oldPerson.id)
+        emit(UiEvent(L.entryUpdated, L.undo) {
+            launch {
+                val back = if (oldPerson != null) old.copy(personId = personFor(oldPerson.name).first) else old
+                dao.updateDebt(back)
+                Reminders.cancel(app, old.id)
+                Reminders.schedule(app, back)
+                removeIfEmpty(pid, created)
+            }
+        })
+    }
+
     fun deleteDebt(d: Debt): Unit = launch {
         dao.deleteDebt(d.id)
         Reminders.cancel(app, d.id)

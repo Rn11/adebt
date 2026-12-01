@@ -1,0 +1,1 @@
+- Einträge lassen sich wieder bearbeiten: Eintrag antippen und „Bearbeiten“ wählen, um Person, Betrag, Grund oder Fälligkeit zu ändern (mit Rückgängig).

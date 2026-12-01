@@ -45,6 +45,7 @@ object Ar : Strings {
     override val hide = "إخفاء"; override val show = "إظهار"; override val noEntries = "لا توجد قيود بعد."
     override fun deletePersonQ(name: String) = "حذف $name؟"; override val deletePersonText = "سيتم حذف كل ديون ودفعات هذا الشخص نهائيًا."
     override val delete = "حذف"; override val deleteEntryQ = "حذف القيد؟"; override val deleteEntry = "حذف القيد"; override fun willBeRemoved(what: String) = "سيتم حذف «$what»."
+    override val editEntry = "تعديل"; override val editEntryTitle = "تعديل القيد"; override val entryUpdated = "تم حفظ التغييرات"
     override val noReason = "بدون سبب"; override fun doneOn(d: String) = "سُدِّد $d"; override fun paidOf(paid: String, total: String) = "تم دفع $paid من $total"
     override val r30 = "30 يومًا"; override val r3m = "3 أشهر"; override val r6m = "6 أشهر"; override val r12m = "12 شهرًا"; override val rAll = "الكل"
     override val cumulative = "الديون التراكمية"; override val created = "نشأت"; override val repaid = "سُدِّدت"; override val open = "متبقٍ"

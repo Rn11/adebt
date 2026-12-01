@@ -44,6 +44,7 @@ object Ja : Strings {
     override val hide = "隠す"; override val show = "表示"; override val noEntries = "まだ記録はありません。"
     override fun deletePersonQ(name: String) = "$name を削除しますか？"; override val deletePersonText = "この相手の貸しと返済はすべて完全に削除されます。"
     override val delete = "削除"; override val deleteEntryQ = "記録を削除しますか？"; override val deleteEntry = "記録を削除"; override fun willBeRemoved(what: String) = "「$what」を削除します。"
+    override val editEntry = "編集"; override val editEntryTitle = "記録を編集"; override val entryUpdated = "変更を保存しました"
     override val noReason = "理由なし"; override fun doneOn(d: String) = "$d 精算"; override fun paidOf(paid: String, total: String) = "$total のうち $paid 返済済み"
     override val r30 = "30 日"; override val r3m = "3 か月"; override val r6m = "6 か月"; override val r12m = "12 か月"; override val rAll = "全期間"
     override val cumulative = "累計の貸し"; override val created = "発生"; override val repaid = "精算"; override val open = "未返済"

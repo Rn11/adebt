@@ -44,6 +44,7 @@ object Hi : Strings {
     override val hide = "छिपाएँ"; override val show = "दिखाएँ"; override val noEntries = "अभी कोई प्रविष्टि नहीं।"
     override fun deletePersonQ(name: String) = "$name को हटाएँ?"; override val deletePersonText = "इस व्यक्ति के सभी उधार और भुगतान हमेशा के लिए हटा दिए जाएँगे।"
     override val delete = "हटाएँ"; override val deleteEntryQ = "प्रविष्टि हटाएँ?"; override val deleteEntry = "प्रविष्टि हटाएँ"; override fun willBeRemoved(what: String) = "“$what” हटा दिया जाएगा।"
+    override val editEntry = "संपादित करें"; override val editEntryTitle = "प्रविष्टि संपादित करें"; override val entryUpdated = "बदलाव सहेजे गए"
     override val noReason = "बिना कारण"; override fun doneOn(d: String) = "$d को चुकता"; override fun paidOf(paid: String, total: String) = "$total में से $paid चुकाया"
     override val r30 = "30 दिन"; override val r3m = "3 महीने"; override val r6m = "6 महीने"; override val r12m = "12 महीने"; override val rAll = "सभी"
     override val cumulative = "कुल उधार"; override val created = "बने"; override val repaid = "चुकता"; override val open = "बाकी"

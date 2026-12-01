@@ -65,6 +65,8 @@ interface AdebtDao {
 
     @Query("SELECT * FROM person WHERE name = :name COLLATE NOCASE LIMIT 1") suspend fun personByName(name: String): Person?
     @Query("SELECT COUNT(*) FROM debt WHERE personId = :pid") suspend fun debtCount(pid: Long): Int
+    @Query("SELECT COUNT(*) FROM payment WHERE personId = :pid") suspend fun paymentCount(pid: Long): Int
+    @Query("SELECT * FROM person WHERE id = :id") suspend fun person(id: Long): Person?
 
     @Insert suspend fun insertPerson(p: Person): Long
     @Insert suspend fun insertDebt(d: Debt): Long
