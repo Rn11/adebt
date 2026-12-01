@@ -66,4 +66,30 @@ class LogicTest {
             assertFalse(s.open < 0)
         }
     }
+
+    @Test fun editKeepsIdentityAndCleansReason() {
+        val old = Debt(7, 1, 1000, "Pizza", 123, null, 456, Debt.SOURCE_NFC)
+        val e = de.adebt.data.editedDebt(old, 2, 1500, "   ", 999)
+        assertEquals(7, e.id); assertEquals(123, e.createdAt); assertEquals(Debt.SOURCE_NFC, e.source)
+        assertEquals(456L, e.manualSettledAt)
+        assertEquals(2, e.personId); assertEquals(1500, e.amount); assertEquals(null, e.reason); assertEquals(999L, e.dueAt)
+        assertEquals("Kino", de.adebt.data.editedDebt(old, 1, 1000, " Kino ", null).reason)
+    }
+
+    @Test fun raisingAPaidAmountReopensTheDebt() {
+        val paid = debt(1, 1000, 10)
+        val before = computeStates(listOf(anna), listOf(paid), listOf(pay(1, 1000, 20))).single()
+        assertTrue(before.debts.single().settled)
+        val edited = de.adebt.data.editedDebt(paid, 1, 1500, null, null)
+        val after = computeStates(listOf(anna), listOf(edited), listOf(pay(1, 1000, 20))).single()
+        assertFalse(after.debts.single().settled)
+        assertEquals(500, after.open)
+    }
+
+    @Test fun loweringAnAmountTurnsOverpaymentIntoCredit() {
+        val d = debt(1, 1000, 10)
+        val s = computeStates(listOf(anna), listOf(de.adebt.data.editedDebt(d, 1, 600, null, null)), listOf(pay(1, 1000, 20))).single()
+        assertTrue(s.debts.single().settled)
+        assertEquals(400, s.credit)
+    }
 }

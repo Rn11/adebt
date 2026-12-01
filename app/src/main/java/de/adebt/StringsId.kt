@@ -44,6 +44,7 @@ object Id : Strings {
     override val hide = "Sembunyikan"; override val show = "Tampilkan"; override val noEntries = "Belum ada catatan."
     override fun deletePersonQ(name: String) = "Hapus $name?"; override val deletePersonText = "Semua utang dan pembayaran orang ini akan dihapus permanen."
     override val delete = "Hapus"; override val deleteEntryQ = "Hapus catatan?"; override val deleteEntry = "Hapus catatan"; override fun willBeRemoved(what: String) = "\"$what\" akan dihapus."
+    override val editEntry = "Ubah"; override val editEntryTitle = "Ubah catatan"; override val entryUpdated = "Perubahan disimpan"
     override val noReason = "Tanpa alasan"; override fun doneOn(d: String) = "lunas $d"; override fun paidOf(paid: String, total: String) = "$paid dari $total dibayar"
     override val r30 = "30 hari"; override val r3m = "3 bulan"; override val r6m = "6 bulan"; override val r12m = "12 bulan"; override val rAll = "Semua"
     override val cumulative = "Utang kumulatif"; override val created = "Dibuat"; override val repaid = "Lunas"; override val open = "Belum lunas"

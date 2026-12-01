@@ -44,6 +44,7 @@ object Bn : Strings {
     override val hide = "লুকান"; override val show = "দেখান"; override val noEntries = "এখনও কোনো এন্ট্রি নেই।"
     override fun deletePersonQ(name: String) = "$name মুছবেন?"; override val deletePersonText = "এই ব্যক্তির সব ধার ও পরিশোধ স্থায়ীভাবে মুছে যাবে।"
     override val delete = "মুছুন"; override val deleteEntryQ = "এন্ট্রি মুছবেন?"; override val deleteEntry = "এন্ট্রি মুছুন"; override fun willBeRemoved(what: String) = "“$what” মুছে ফেলা হবে।"
+    override val editEntry = "সম্পাদনা"; override val editEntryTitle = "এন্ট্রি সম্পাদনা"; override val entryUpdated = "পরিবর্তন সংরক্ষিত হয়েছে"
     override val noReason = "কারণ ছাড়া"; override fun doneOn(d: String) = "$d পরিশোধিত"; override fun paidOf(paid: String, total: String) = "$total-এর মধ্যে $paid পরিশোধিত"
     override val r30 = "30 দিন"; override val r3m = "3 মাস"; override val r6m = "6 মাস"; override val r12m = "12 মাস"; override val rAll = "সব"
     override val cumulative = "মোট জমা ধার"; override val created = "তৈরি"; override val repaid = "পরিশোধিত"; override val open = "বাকি"

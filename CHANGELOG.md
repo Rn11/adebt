@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.3
+- Entries can be edited again: tap an entry (on a person, in the archive or in the timeline) and choose "Edit" to change the person, amount, reason or due date. The change can be undone right away.
+- Moving the only entry of a person to someone else removes the now empty person.
+
 ## 1.8.2
 - Fixed: unlocking the app with a fingerprint often failed ("touch the fingerprint sensor" / "not recognized"), especially with sensors under the display. The unlock prompt now opens only once the app window is fully shown.
 - Leaving the app while the unlock prompt is open closes it; it opens again when you come back.
