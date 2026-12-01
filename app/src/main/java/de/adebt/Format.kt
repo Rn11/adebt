@@ -17,7 +17,9 @@ import java.util.Locale
 private fun moneyFmt() = NumberFormat.getCurrencyInstance(Locale.getDefault()).apply {
     currency = Money.currency
     // Use our own symbol ("zł", "₽", "CA$") instead of the locale's fallback ISO code ("PLN").
-    (this as? DecimalFormat)?.let { it.decimalFormatSymbols = it.decimalFormatSymbols.apply { currencySymbol = Money.symbol } }
+    // Symbols of several characters are kept in their own order in right-to-left text ("E£", not "£E").
+    val sym = Money.symbol.let { if (it.length > 1) "\u2066$it\u2069" else it }
+    (this as? DecimalFormat)?.let { it.decimalFormatSymbols = it.decimalFormatSymbols.apply { currencySymbol = sym } }
 }
 private val dateFmt get() = DateTimeFormatter.ofPattern(L.datePattern, appLocale())
 private val shortFmt get() = DateTimeFormatter.ofPattern(L.shortDatePattern, appLocale())
@@ -147,6 +149,9 @@ fun percentOf(part: Long, total: Long): Int {
     if (part >= total) return 100
     return Math.round(part * 100.0 / total).toInt().coerceIn(1, 99)
 }
+
+/** A count in the digits of the app language ("4", "٤", "৪"). */
+fun Int.num(): String = NumberFormat.getIntegerInstance(appLocale()).format(this)
 
 /** "76 %", "76%", "٧٦٪", "৭৬%": percent sign and digits as usual in the app language. */
 fun Int.percent(): String = NumberFormat.getPercentInstance(appLocale()).format(this / 100.0)

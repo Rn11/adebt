@@ -31,10 +31,10 @@ object Ru : Strings {
     override val navHome = "Обзор"; override val navTimeline = "История"; override val navMore = "Ещё"; override val newDebt = "Новый долг"
     override val homeSubtitle = "Кто вам ещё должен"; override val noDebts = "Долгов пока нет"
     override val noDebtsText = "Нажмите «Новый долг», чтобы добавить первую запись за пару секунд."
-    override fun openCount(n: Int) = "Открытые · $n"; override val settledSection = "Погашенные"; override val openTotal = "Всего к возврату"
-    override fun atPersons(n: Int) = if (n == 0) "всё погашено" else "у $n " + ru(n, "человека", "человек", "человек")
+    override fun openCount(n: Int) = "Открытые · ${n.num()}"; override val settledSection = "Погашенные"; override val openTotal = "Всего к возврату"
+    override fun atPersons(n: Int) = if (n == 0) "всё погашено" else "у ${n.num()} " + ru(n, "человека", "человек", "человек")
     override val allSettled = "Всё погашено"
-    override fun openItems(n: Int) = "$n " + ru(n, "открытая позиция", "открытые позиции", "открытых позиций")
+    override fun openItems(n: Int) = "${n.num()} " + ru(n, "открытая позиция", "открытые позиции", "открытых позиций")
     override fun repaidOf(pct: Int, total: String) = "Возвращено ${pct.percent()} из $total"
     override val more = "Ещё"; override val archive = "Архив"; override val archiveSub = "Все погашенные долги"; override val backup = "Резервная копия"
     override val backupText = "Ваши данные никогда не покидают устройство. При смене телефона создайте защищённую паролем копию и перенесите её, например, на флешку."
@@ -51,7 +51,7 @@ object Ru : Strings {
     override fun credit(a: String) = "Переплата: $a"; override val payment = "Платёж"; override val debt = "Долг"
     override val tabOpen = "Открытые"; override val tabReview = "Обзор"; override val tabHistory = "История"
     override val noOpenItems = "Нет открытых позиций"; override fun owesNothing(name: String) = "$name сейчас вам ничего не должен."
-    override fun doneCount(n: Int) = "Погашено · $n"
+    override fun doneCount(n: Int) = "Погашено · ${n.num()}"
     override val hide = "Скрыть"; override val show = "Показать"; override val noEntries = "Записей пока нет."
     override fun deletePersonQ(name: String) = "Удалить «$name»?"; override val deletePersonText = "Все долги и платежи этого человека будут удалены навсегда."
     override val delete = "Удалить"; override val deleteEntryQ = "Удалить запись?"; override val deleteEntry = "Удалить запись"; override fun willBeRemoved(what: String) = "«$what» будет удалено."
@@ -59,7 +59,7 @@ object Ru : Strings {
     override val noReason = "Без причины"; override fun doneOn(d: String) = "погашено $d"; override fun paidOf(paid: String, total: String) = "Оплачено $paid из $total"
     override val r30 = "30 дней"; override val r3m = "3 месяца"; override val r6m = "6 месяцев"; override val r12m = "12 месяцев"; override val rAll = "Всё время"
     override val cumulative = "Накопленные долги"; override val created = "Возникло"; override val repaid = "Погашено"; override val open = "Осталось"
-    override fun entriesInRange(n: Int) = "$n " + ru(n, "запись", "записи", "записей") + " за период"; override val avg = "ср."
+    override fun entriesInRange(n: Int) = "${n.num()} " + ru(n, "запись", "записи", "записей") + " за период"; override val avg = "ср."
     override val whoOwes = "Кто вам должен?"; override val amount = "Сумма"; override val reasonOpt = "Причина (необязательно)"
     override fun dueAt(d: String) = "Срок: $d"; override val dueAndReminder = "Срок и напоминание"; override val remove = "Убрать"
     override fun saveAmount(a: String) = "Сохранить $a"; override val apply = "Применить"; override val cancel = "Отмена"; override val saveBtn = "Сохранить"
