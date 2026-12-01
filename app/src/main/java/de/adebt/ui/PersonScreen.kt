@@ -38,7 +38,6 @@ import de.adebt.data.timelineOf
 import de.adebt.data.viaNfc
 import android.content.Context
 import android.content.Intent
-import kotlin.math.roundToInt
 
 @Composable
 fun PersonScreen(state: PersonState?, loaded: Boolean, vm: MainViewModel, pad: PaddingValues, onBack: () -> Unit, onAdd: (String) -> Unit) {
@@ -91,7 +90,7 @@ fun PersonScreen(state: PersonState?, loaded: Boolean, vm: MainViewModel, pad: P
                     SoftProgress(state.progress, Modifier.padding(horizontal = 24.dp), color = color, height = 10.dp)
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        L.repaidOf((state.progress * 100).roundToInt(), state.activeTotal.money()),
+                        L.repaidOf(percentOf(state.activeTotal - state.open, state.activeTotal), state.activeTotal.money()),
                         style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }

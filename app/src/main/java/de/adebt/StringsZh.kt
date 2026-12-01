@@ -24,7 +24,7 @@ object Zh : Strings {
     override fun openCount(n: Int) = "未还 · $n"; override val settledSection = "已还清"; override val openTotal = "未还总额"
     override fun atPersons(n: Int) = if (n == 0) "全部还清" else "共 $n 人"
     override val allSettled = "全部还清"; override fun openItems(n: Int) = "$n 笔未还"
-    override fun repaidOf(pct: Int, total: String) = "已还 $total 的 $pct%"
+    override fun repaidOf(pct: Int, total: String) = "已还 $total 的 ${pct.percent()}"
     override val more = "更多"; override val archive = "归档"; override val archiveSub = "所有已还清的欠款"; override val backup = "备份"
     override val backupText = "你的数据从不离开本设备。换手机时，可以创建一个密码保护的备份文件，并复制到 U 盘等位置。"
     override val save = "备份"; override val load = "恢复"; override val privacy = "隐私"

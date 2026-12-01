@@ -78,7 +78,7 @@ fun AddDebtSheet(
                 }
             }
             OutlinedTextField(
-                amount, { amount = it.filter { c -> c.isDigit() || c == ',' || c == '.' } },
+                amount, { amount = amountInput(it) },
                 label = { Text(L.amount) }, singleLine = true, shape = fieldShape,
                 suffix = { Text(Money.symbol) },
                 textStyle = MaterialTheme.typography.headlineSmall.tabular,
@@ -153,7 +153,7 @@ fun PaymentDialog(open: Long, onDismiss: () -> Unit, onPay: (Long) -> Unit) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(L.fifoHint, style = MaterialTheme.typography.bodyMedium)
                 OutlinedTextField(
-                    amount, { amount = it.filter { c -> c.isDigit() || c == ',' || c == '.' } },
+                    amount, { amount = amountInput(it) },
                     label = { Text(L.amount) }, suffix = { Text(Money.symbol) }, singleLine = true, shape = fieldShape,
                     isError = cents != null && cents > open,
                     supportingText = { if (cents != null && cents > open) Text(L.atMostOpen(open.money())) },
@@ -208,7 +208,7 @@ fun NfcWriteDialog(personName: String?, persons: List<String> = emptyList(), onD
                             }
                         }
                         OutlinedTextField(
-                            amount, { amount = it.filter { c -> c.isDigit() || c == ',' || c == '.' } },
+                            amount, { amount = amountInput(it) },
                             label = { Text(L.amountPerScan) }, suffix = { Text(Money.symbol) }, singleLine = true, shape = fieldShape,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         )

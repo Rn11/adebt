@@ -35,7 +35,7 @@ object Ru : Strings {
     override fun atPersons(n: Int) = if (n == 0) "всё погашено" else "у $n " + ru(n, "человека", "человек", "человек")
     override val allSettled = "Всё погашено"
     override fun openItems(n: Int) = "$n " + ru(n, "открытая позиция", "открытые позиции", "открытых позиций")
-    override fun repaidOf(pct: Int, total: String) = "Возвращено $pct % из $total"
+    override fun repaidOf(pct: Int, total: String) = "Возвращено ${pct.percent()} из $total"
     override val more = "Ещё"; override val archive = "Архив"; override val archiveSub = "Все погашенные долги"; override val backup = "Резервная копия"
     override val backupText = "Ваши данные никогда не покидают устройство. При смене телефона создайте защищённую паролем копию и перенесите её, например, на флешку."
     override val save = "Сохранить"; override val load = "Восстановить"; override val privacy = "Конфиденциальность"

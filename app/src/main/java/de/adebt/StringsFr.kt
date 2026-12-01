@@ -24,7 +24,7 @@ object Fr : Strings {
     override fun openCount(n: Int) = "En cours · $n"; override val settledSection = "Réglées"; override val openTotal = "Total dû"
     override fun atPersons(n: Int) = when (n) { 0 -> "tout est réglé"; 1 -> "par 1 personne"; else -> "par $n personnes" }
     override val allSettled = "Tout est réglé"; override fun openItems(n: Int) = if (n <= 1) "$n poste ouvert" else "$n postes ouverts"
-    override fun repaidOf(pct: Int, total: String) = "$pct % de $total remboursé"
+    override fun repaidOf(pct: Int, total: String) = "${pct.percent()} de $total remboursé"
     override val more = "Plus"; override val archive = "Archives"; override val archiveSub = "Toutes les dettes réglées"; override val backup = "Sauvegarde"
     override val backupText = "Vos données ne quittent jamais l’appareil. Pour changer de téléphone, créez une sauvegarde protégée par mot de passe et copiez-la, par ex. sur une clé USB."
     override val save = "Sauvegarder"; override val load = "Restaurer"; override val privacy = "Confidentialité"

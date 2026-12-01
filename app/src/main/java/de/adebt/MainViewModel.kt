@@ -51,7 +51,7 @@ class MainViewModel internal constructor(private val app: Application, private v
     private fun now() = System.currentTimeMillis()
 
     private suspend fun personFor(name: String): Pair<Long, Boolean> {
-        val n = name.trim().take(MAX_NAME)
+        val n = cleanText(name, MAX_NAME)
         dao.personByName(n)?.let { return it.id to false }
         return dao.insertPerson(Person(name = n, createdAt = now())) to true
     }
@@ -63,10 +63,10 @@ class MainViewModel internal constructor(private val app: Application, private v
     fun addDebt(name: String, amount: Long, reason: String?, due: Long?): Unit = launch {
         if (amount !in 1..MAX_CENTS || name.isBlank()) return@launch
         val (pid, created) = personFor(name)
-        val d = Debt(personId = pid, amount = amount, reason = reason?.trim()?.take(MAX_REASON)?.ifBlank { null }, createdAt = now(), dueAt = due)
+        val d = Debt(personId = pid, amount = amount, reason = reason?.let { cleanText(it, MAX_REASON) }?.ifBlank { null }, createdAt = now(), dueAt = due)
         val id = dao.insertDebt(d)
         Reminders.schedule(app, d.copy(id = id))
-        emit(UiEvent(L.added(amount.money(), name.trim()), L.undo) {
+        emit(UiEvent(L.added(amount.money(), cleanText(name, MAX_NAME)), L.undo) {
             launch { Reminders.cancel(app, id); dao.deleteDebt(id); removeIfEmpty(pid, created) }
         })
     }
@@ -114,7 +114,7 @@ class MainViewModel internal constructor(private val app: Application, private v
     }
 
     fun renamePerson(p: Person, name: String): Unit = launch {
-        val n = name.trim().take(MAX_NAME)
+        val n = cleanText(name, MAX_NAME)
         if (n.isEmpty()) return@launch
         val other = dao.personByName(n)
         if (other != null && other.id != p.id) { emit(UiEvent(L.nameTaken(n))); return@launch }

@@ -105,7 +105,7 @@ object De : Strings {
     override fun openCount(n: Int) = "Offen · $n"; override val settledSection = "Beglichen"; override val openTotal = "Offen gesamt"
     override fun atPersons(n: Int) = when (n) { 0 -> "alles beglichen"; 1 -> "bei 1 Person"; else -> "bei $n Personen" }
     override val allSettled = "Alles beglichen"; override fun openItems(n: Int) = if (n == 1) "1 offener Posten" else "$n offene Posten"
-    override fun repaidOf(pct: Int, total: String) = "$pct % von $total zurückgezahlt"
+    override fun repaidOf(pct: Int, total: String) = "${pct.percent()} von $total zurückgezahlt"
     override val more = "Mehr"; override val archive = "Archiv"; override val archiveSub = "Alle erledigten Schulden"; override val backup = "Sicherung"
     override val backupText = "Deine Daten verlassen nie das Gerät. Für einen Handywechsel kannst du eine passwortgeschützte Sicherungsdatei erstellen und z. B. auf einen USB-Stick kopieren."
     override val save = "Sichern"; override val load = "Laden"; override val privacy = "Datenschutz"
@@ -195,7 +195,7 @@ object En : Strings {
     override fun openCount(n: Int) = "Open · $n"; override val settledSection = "Settled"; override val openTotal = "Total open"
     override fun atPersons(n: Int) = when (n) { 0 -> "all settled"; 1 -> "from 1 person"; else -> "from $n people" }
     override val allSettled = "All settled"; override fun openItems(n: Int) = if (n == 1) "1 open item" else "$n open items"
-    override fun repaidOf(pct: Int, total: String) = "$pct % of $total paid back"
+    override fun repaidOf(pct: Int, total: String) = "${pct.percent()} of $total paid back"
     override val more = "More"; override val archive = "Archive"; override val archiveSub = "All settled debts"; override val backup = "Backup"
     override val backupText = "Your data never leaves the device. When switching phones, create a password-protected backup file and copy it, e.g. to a USB stick."
     override val save = "Back up"; override val load = "Restore"; override val privacy = "Privacy"

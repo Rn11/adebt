@@ -24,7 +24,7 @@ object Ur : Strings {
     override fun openCount(n: Int) = "باقی · $n"; override val settledSection = "ادا شدہ"; override val openTotal = "کل باقی"
     override fun atPersons(n: Int) = when (n) { 0 -> "سب ادا ہو گیا"; 1 -> "1 شخص کے ذمے"; else -> "$n افراد کے ذمے" }
     override val allSettled = "سب ادا ہو گیا"; override fun openItems(n: Int) = "$n باقی مدیں"
-    override fun repaidOf(pct: Int, total: String) = "$total میں سے $pct% واپس ہو گیا"
+    override fun repaidOf(pct: Int, total: String) = "$total میں سے ${pct.percent()} واپس ہو گیا"
     override val more = "مزید"; override val archive = "آرکائیو"; override val archiveSub = "تمام ادا شدہ قرض"; override val backup = "بیک اپ"
     override val backupText = "آپ کا ڈیٹا کبھی آلے سے باہر نہیں جاتا۔ فون بدلتے وقت پاس ورڈ سے محفوظ بیک اپ فائل بنائیں اور اسے مثلاً USB اسٹک پر کاپی کریں۔"
     override val save = "بیک اپ لیں"; override val load = "بحال کریں"; override val privacy = "رازداری"

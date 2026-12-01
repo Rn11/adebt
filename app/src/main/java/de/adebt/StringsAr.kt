@@ -25,7 +25,7 @@ object Ar : Strings {
     override fun atPersons(n: Int) = when (n) { 0 -> "كل شيء مسدَّد"; 1 -> "على شخص واحد"; 2 -> "على شخصين"; in 3..10 -> "على $n أشخاص"; else -> "على $n شخصًا" }
     override val allSettled = "كل شيء مسدَّد"
     override fun openItems(n: Int) = when (n) { 1 -> "بند واحد مفتوح"; 2 -> "بندان مفتوحان"; in 3..10 -> "$n بنود مفتوحة"; else -> "$n بندًا مفتوحًا" }
-    override fun repaidOf(pct: Int, total: String) = "تم سداد $pct% من $total"
+    override fun repaidOf(pct: Int, total: String) = "تم سداد ${pct.percent()} من $total"
     override val more = "المزيد"; override val archive = "الأرشيف"; override val archiveSub = "كل الديون المسدَّدة"; override val backup = "النسخ الاحتياطي"
     override val backupText = "لا تغادر بياناتك جهازك أبدًا. عند تغيير الهاتف، أنشئ ملف نسخة احتياطية محميًا بكلمة مرور وانسخه مثلًا إلى ذاكرة USB."
     override val save = "نسخ احتياطي"; override val load = "استعادة"; override val privacy = "الخصوصية"

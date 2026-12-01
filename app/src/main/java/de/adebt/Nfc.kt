@@ -57,8 +57,10 @@ object NfcTag {
     /** Validates the tag content: tags are untrusted input (anyone can write one). */
     fun parsePayload(json: String): Data? = runCatching {
         val o = JSONObject(json)
-        val reason = if (o.isNull("r")) null else o.getString("r").trim().take(MAX_REASON).ifBlank { null }
-        Data(o.getString("p").trim().take(MAX_NAME), o.getLong("a"), reason)
+        val reason = if (o.isNull("r")) null else cleanText(o.getString("r"), MAX_REASON).ifBlank { null }
+        // Only a whole number of cents, as the app writes it; "2.99" or "250" (text) are not truncated or guessed.
+        val amount = when (val a = o.get("a")) { is Int -> a.toLong(); is Long -> a; else -> 0L } // 0 = rejected below
+        Data(cleanText(o.getString("p"), MAX_NAME), amount, reason)
     }.getOrNull()?.takeIf { it.amount in 1..MAX_CENTS && it.person.isNotBlank() }
 
     fun write(tag: Tag, msg: NdefMessage) {

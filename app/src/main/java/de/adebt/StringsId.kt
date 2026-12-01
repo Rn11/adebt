@@ -24,7 +24,7 @@ object Id : Strings {
     override fun openCount(n: Int) = "Belum lunas · $n"; override val settledSection = "Lunas"; override val openTotal = "Total belum lunas"
     override fun atPersons(n: Int) = if (n == 0) "semua lunas" else "dari $n orang"
     override val allSettled = "Semua lunas"; override fun openItems(n: Int) = "$n item belum lunas"
-    override fun repaidOf(pct: Int, total: String) = "$pct % dari $total sudah dibayar"
+    override fun repaidOf(pct: Int, total: String) = "${pct.percent()} dari $total sudah dibayar"
     override val more = "Lainnya"; override val archive = "Arsip"; override val archiveSub = "Semua utang yang lunas"; override val backup = "Cadangan"
     override val backupText = "Datamu tidak pernah keluar dari perangkat. Saat ganti ponsel, buat file cadangan berkata sandi lalu salin, misalnya ke flashdisk."
     override val save = "Cadangkan"; override val load = "Pulihkan"; override val privacy = "Privasi"

@@ -24,7 +24,7 @@ object Ja : Strings {
     override fun openCount(n: Int) = "未返済 · $n"; override val settledSection = "精算済み"; override val openTotal = "未返済の合計"
     override fun atPersons(n: Int) = if (n == 0) "すべて精算済み" else "$n 人"
     override val allSettled = "すべて精算済み"; override fun openItems(n: Int) = "未返済 $n 件"
-    override fun repaidOf(pct: Int, total: String) = "$total のうち $pct% 返済済み"
+    override fun repaidOf(pct: Int, total: String) = "$total のうち ${pct.percent()} 返済済み"
     override val more = "その他"; override val archive = "アーカイブ"; override val archiveSub = "精算済みの貸しすべて"; override val backup = "バックアップ"
     override val backupText = "データが端末の外に出ることはありません。機種変更のときは、パスワード付きのバックアップファイルを作成し、USB メモリなどにコピーしてください。"
     override val save = "バックアップ"; override val load = "復元"; override val privacy = "プライバシー"

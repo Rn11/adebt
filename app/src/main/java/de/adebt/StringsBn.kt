@@ -24,7 +24,7 @@ object Bn : Strings {
     override fun openCount(n: Int) = "বাকি · $n"; override val settledSection = "পরিশোধিত"; override val openTotal = "মোট বাকি"
     override fun atPersons(n: Int) = when (n) { 0 -> "সব পরিশোধিত"; else -> "$n জনের কাছে" }
     override val allSettled = "সব পরিশোধিত"; override fun openItems(n: Int) = "$n টি বাকি দফা"
-    override fun repaidOf(pct: Int, total: String) = "$total-এর $pct% ফেরত দেওয়া হয়েছে"
+    override fun repaidOf(pct: Int, total: String) = "$total-এর ${pct.percent()} ফেরত দেওয়া হয়েছে"
     override val more = "আরও"; override val archive = "আর্কাইভ"; override val archiveSub = "সব পরিশোধিত ধার"; override val backup = "ব্যাকআপ"
     override val backupText = "আপনার ডেটা কখনও ডিভাইসের বাইরে যায় না। ফোন বদলানোর সময় পাসওয়ার্ড-সুরক্ষিত ব্যাকআপ ফাইল তৈরি করে সেটি, যেমন, USB স্টিকে কপি করুন।"
     override val save = "ব্যাকআপ নিন"; override val load = "পুনরুদ্ধার"; override val privacy = "গোপনীয়তা"
