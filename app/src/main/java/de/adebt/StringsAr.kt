@@ -21,11 +21,11 @@ object Ar : Strings {
     override val navHome = "نظرة عامة"; override val navTimeline = "السجل"; override val navMore = "المزيد"; override val newDebt = "دين جديد"
     override val homeSubtitle = "من لا يزال مدينًا لك"; override val noDebts = "لا توجد ديون بعد"
     override val noDebtsText = "اضغط على «دين جديد» لإضافة أول قيد في ثوانٍ."
-    override fun openCount(n: Int) = "مفتوحة · $n"; override val settledSection = "مسدَّدة"; override val openTotal = "إجمالي المستحق"
-    override fun atPersons(n: Int) = when (n) { 0 -> "كل شيء مسدَّد"; 1 -> "على شخص واحد"; 2 -> "على شخصين"; in 3..10 -> "على $n أشخاص"; else -> "على $n شخصًا" }
+    override fun openCount(n: Int) = "مفتوحة · ${n.num()}"; override val settledSection = "مسدَّدة"; override val openTotal = "إجمالي المستحق"
+    override fun atPersons(n: Int) = when (n) { 0 -> "كل شيء مسدَّد"; 1 -> "على شخص واحد"; 2 -> "على شخصين"; in 3..10 -> "على ${n.num()} أشخاص"; else -> "على ${n.num()} شخصًا" }
     override val allSettled = "كل شيء مسدَّد"
-    override fun openItems(n: Int) = when (n) { 1 -> "بند واحد مفتوح"; 2 -> "بندان مفتوحان"; in 3..10 -> "$n بنود مفتوحة"; else -> "$n بندًا مفتوحًا" }
-    override fun repaidOf(pct: Int, total: String) = "تم سداد $pct% من $total"
+    override fun openItems(n: Int) = when (n) { 1 -> "بند واحد مفتوح"; 2 -> "بندان مفتوحان"; in 3..10 -> "${n.num()} بنود مفتوحة"; else -> "${n.num()} بندًا مفتوحًا" }
+    override fun repaidOf(pct: Int, total: String) = "تم سداد ${pct.percent()} من $total"
     override val more = "المزيد"; override val archive = "الأرشيف"; override val archiveSub = "كل الديون المسدَّدة"; override val backup = "النسخ الاحتياطي"
     override val backupText = "لا تغادر بياناتك جهازك أبدًا. عند تغيير الهاتف، أنشئ ملف نسخة احتياطية محميًا بكلمة مرور وانسخه مثلًا إلى ذاكرة USB."
     override val save = "نسخ احتياطي"; override val load = "استعادة"; override val privacy = "الخصوصية"
@@ -41,7 +41,7 @@ object Ar : Strings {
     override fun credit(a: String) = "رصيد: $a"; override val payment = "دفعة"; override val debt = "دين"
     override val tabOpen = "مفتوحة"; override val tabReview = "مراجعة"; override val tabHistory = "السجل"
     override val noOpenItems = "لا توجد بنود مفتوحة"; override fun owesNothing(name: String) = "$name غير مدين لك بشيء حاليًا."
-    override fun doneCount(n: Int) = "مسدَّدة · $n"
+    override fun doneCount(n: Int) = "مسدَّدة · ${n.num()}"
     override val hide = "إخفاء"; override val show = "إظهار"; override val noEntries = "لا توجد قيود بعد."
     override fun deletePersonQ(name: String) = "حذف $name؟"; override val deletePersonText = "سيتم حذف كل ديون ودفعات هذا الشخص نهائيًا."
     override val delete = "حذف"; override val deleteEntryQ = "حذف القيد؟"; override val deleteEntry = "حذف القيد"; override fun willBeRemoved(what: String) = "سيتم حذف «$what»."
@@ -49,7 +49,7 @@ object Ar : Strings {
     override val noReason = "بدون سبب"; override fun doneOn(d: String) = "سُدِّد $d"; override fun paidOf(paid: String, total: String) = "تم دفع $paid من $total"
     override val r30 = "30 يومًا"; override val r3m = "3 أشهر"; override val r6m = "6 أشهر"; override val r12m = "12 شهرًا"; override val rAll = "الكل"
     override val cumulative = "الديون التراكمية"; override val created = "نشأت"; override val repaid = "سُدِّدت"; override val open = "متبقٍ"
-    override fun entriesInRange(n: Int) = "عدد القيود في الفترة: $n"; override val avg = "المتوسط"
+    override fun entriesInRange(n: Int) = "عدد القيود في الفترة: ${n.num()}"; override val avg = "المتوسط"
     override val whoOwes = "من المدين لك؟"; override val amount = "المبلغ"; override val reasonOpt = "السبب (اختياري)"
     override fun dueAt(d: String) = "يستحق في $d"; override val dueAndReminder = "موعد الاستحقاق والتذكير"; override val remove = "إزالة"
     override fun saveAmount(a: String) = "حفظ $a"; override val apply = "تطبيق"; override val cancel = "إلغاء"; override val saveBtn = "حفظ"

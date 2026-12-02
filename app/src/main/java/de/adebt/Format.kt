@@ -17,7 +17,9 @@ import java.util.Locale
 private fun moneyFmt() = NumberFormat.getCurrencyInstance(Locale.getDefault()).apply {
     currency = Money.currency
     // Use our own symbol ("zł", "₽", "CA$") instead of the locale's fallback ISO code ("PLN").
-    (this as? DecimalFormat)?.let { it.decimalFormatSymbols = it.decimalFormatSymbols.apply { currencySymbol = Money.symbol } }
+    // Symbols of several characters are kept in their own order in right-to-left text ("E£", not "£E").
+    val sym = Money.symbol.let { if (it.length > 1) "\u2066$it\u2069" else it }
+    (this as? DecimalFormat)?.let { it.decimalFormatSymbols = it.decimalFormatSymbols.apply { currencySymbol = sym } }
 }
 private val dateFmt get() = DateTimeFormatter.ofPattern(L.datePattern, appLocale())
 private val shortFmt get() = DateTimeFormatter.ofPattern(L.shortDatePattern, appLocale())
@@ -93,7 +95,10 @@ fun parseCents(input: String): Long? {
     }.joinToString("")
     if (t.isEmpty()) return null
     t = when {
-        t.contains(',') -> t.replace(".", "").replace(',', '.')
+        // Both separators: the last one is the decimal point ("1.000,50" and "1,000.50").
+        t.contains(',') && t.contains('.') ->
+            if (t.lastIndexOf(',') > t.lastIndexOf('.')) t.replace(".", "").replace(',', '.') else t.replace(",", "")
+        t.contains(',') -> t.replace(',', '.')
         THOUSANDS.matches(t) -> t.replace(".", "") // "1.000" means one thousand, not 1.00
         else -> t
     }
@@ -101,12 +106,55 @@ fun parseCents(input: String): Long? {
         .getOrNull()?.takeIf { it in 1..MAX_CENTS }
 }
 
-private val THOUSANDS = Regex("""^\d{1,3}(\.\d{3})+$""")
+/** What the amount fields accept while typing: digits of any script and decimal separators (also Arabic "٫"). */
+fun amountInput(s: String): String = s.filter { it.isDigit() || it == ',' || it == '.' || it == '\u066B' || it == '\u066C' }.take(MAX_AMOUNT_INPUT)
+
+private const val MAX_AMOUNT_INPUT = 20
+
+/**
+ * Cleans a name or reason before it is stored: line breaks and other control characters become
+ * spaces, bidi overrides (which could make a name from an NFC tag display reversed) are removed,
+ * and the text is cut to [max] characters without splitting an emoji or other surrogate pair.
+ * Unpaired surrogates are dropped.
+ */
+fun cleanText(s: String, max: Int): String {
+    val sb = StringBuilder(s.length)
+    for ((i, c) in s.withIndex()) when {
+        c in '\u202A'..'\u202E' || c in '\u2066'..'\u2069' -> {}
+        // Half of an emoji without its other half (possible via "\ud83d" in a tag's JSON)
+        Character.isHighSurrogate(c) && !(i + 1 < s.length && Character.isLowSurrogate(s[i + 1])) -> {}
+        Character.isLowSurrogate(c) && !(i > 0 && Character.isHighSurrogate(s[i - 1])) -> {}
+        Character.isISOControl(c) || c == '\u2028' || c == '\u2029' -> sb.append(' ')
+        else -> sb.append(c)
+    }
+    val t = sb.toString().trim()
+    if (t.length <= max) return t
+    val end = if (Character.isHighSurrogate(t[max - 1])) max - 1 else max
+    return t.substring(0, end).trimEnd()
+}
+
+private val THOUSANDS = Regex("""^[1-9]\d{0,2}(\.\d{3})+$""")
 
 /** Upper bound for a single amount (10 million in the app currency); keeps sums far away from overflow. */
 const val MAX_CENTS = 1_000_000_000L
 
 fun centsToInput(c: Long): String = if (c % 100 == 0L) "${c / 100}" else String.format(Locale.ROOT, "%d,%02d", c / 100, c % 100)
+
+/**
+ * Whole percent of [part] in [total], for labels. Never shows 0 % or 100 % for a share that is
+ * neither nothing nor everything ("100 % paid back" while something is still open would mislead).
+ */
+fun percentOf(part: Long, total: Long): Int {
+    if (total <= 0 || part <= 0) return 0
+    if (part >= total) return 100
+    return Math.round(part * 100.0 / total).toInt().coerceIn(1, 99)
+}
+
+/** A count in the digits of the app language ("4", "٤", "৪"). */
+fun Int.num(): String = NumberFormat.getIntegerInstance(appLocale()).format(this)
+
+/** "76 %", "76%", "٧٦٪", "৭৬%": percent sign and digits as usual in the app language. */
+fun Int.percent(): String = NumberFormat.getPercentInstance(appLocale()).format(this / 100.0)
 
 fun Long.localDate(): LocalDate = Instant.ofEpochMilli(this).atZone(ZoneId.systemDefault()).toLocalDate()
 

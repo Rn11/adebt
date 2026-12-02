@@ -131,6 +131,8 @@ object Backup {
             )
         } catch (e: JSONException) {
             throw BadFile()
+        } catch (e: StackOverflowError) {
+            throw BadFile() // absurdly deep nesting in a crafted file
         }
         if (!valid(data)) throw BadFile()
         return data

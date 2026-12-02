@@ -26,7 +26,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.adebt.*
 import de.adebt.data.PersonState
-import kotlin.math.roundToInt
 
 @Composable
 fun HomeScreen(states: List<PersonState>?, pad: PaddingValues, onPerson: (Long) -> Unit) {
@@ -95,7 +94,7 @@ private fun FlowRowLegend(items: List<PersonState>) {
                 Box(Modifier.size(8.dp).clip(CircleShape).background(personColor(it.person.id)))
                 Spacer(Modifier.width(6.dp))
                 Text(
-                    "${it.person.name.isolated()} ${(it.open * 100f / total).roundToInt()} %",
+                    "${it.person.name.isolated()} ${percentOf(it.open, total).percent()}",
                     style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -139,7 +138,7 @@ fun PersonRow(s: PersonState, modifier: Modifier = Modifier, onClick: () -> Unit
                 SoftProgress(s.progress, color = color)
                 Spacer(Modifier.height(6.dp))
                 if (!AppSettings.amountsHidden) Text(
-                    L.repaidOf((s.progress * 100).roundToInt(), s.activeTotal.money()),
+                    L.repaidOf(percentOf(s.activeTotal - s.open, s.activeTotal), s.activeTotal.money()),
                     style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }

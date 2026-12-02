@@ -120,6 +120,8 @@ private object FakeDao : AdebtDao {
     override suspend fun allPayments() = payments
     override suspend fun personByName(name: String) = persons.firstOrNull { it.name.equals(name, true) }
     override suspend fun debtCount(pid: Long) = debts.count { it.personId == pid }
+    override suspend fun paymentCount(pid: Long) = payments.count { it.personId == pid }
+    override suspend fun person(id: Long) = persons.firstOrNull { it.id == id }
     override suspend fun insertPerson(p: Person) = 0L
     override suspend fun insertDebt(d: Debt) = 0L
     override suspend fun insertPayment(p: Payment) = 0L

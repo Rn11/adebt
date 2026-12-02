@@ -1,1 +1,2 @@
 - Einträge lassen sich wieder bearbeiten: Eintrag antippen und „Bearbeiten“ wählen, um Person, Betrag, Grund oder Fälligkeit zu ändern (mit Rückgängig).
+Behoben: arabisches Dezimalzeichen bei Beträgen, „1,000.50“ wurde als 1,00 gelesen. Prozentangaben in der App-Sprache. Sicherere Verarbeitung von NFC-Tags und Sicherungsdateien.
