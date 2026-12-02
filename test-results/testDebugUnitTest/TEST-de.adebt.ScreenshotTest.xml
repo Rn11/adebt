@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="de.adebt.ScreenshotTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-02T00:00:01.420Z" hostname="runnervm5g69j" time="35.331">
+  <properties/>
+  <testcase name="screens[en-US]" classname="de.adebt.ScreenshotTest" time="16.764"/>
+  <testcase name="screens[zh-CN]" classname="de.adebt.ScreenshotTest" time="2.213"/>
+  <testcase name="screens[hi-IN]" classname="de.adebt.ScreenshotTest" time="1.776"/>
+  <testcase name="screens[es-ES]" classname="de.adebt.ScreenshotTest" time="1.824"/>
+  <testcase name="screens[ar-EG]" classname="de.adebt.ScreenshotTest" time="2.043"/>
+  <testcase name="screens[fr-FR]" classname="de.adebt.ScreenshotTest" time="1.503"/>
+  <testcase name="screens[bn-BD]" classname="de.adebt.ScreenshotTest" time="1.443"/>
+  <testcase name="screens[pt-BR]" classname="de.adebt.ScreenshotTest" time="1.368"/>
+  <testcase name="screens[ru-RU]" classname="de.adebt.ScreenshotTest" time="1.243"/>
+  <testcase name="screens[in-ID]" classname="de.adebt.ScreenshotTest" time="1.353"/>
+  <testcase name="screens[ur-PK]" classname="de.adebt.ScreenshotTest" time="1.365"/>
+  <testcase name="screens[de-DE]" classname="de.adebt.ScreenshotTest" time="1.271"/>
+  <testcase name="screens[ja-JP]" classname="de.adebt.ScreenshotTest" time="1.144"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
