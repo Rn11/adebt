@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.1
+- Much smaller app: the encryption library (SQLCipher 4.17) now uses libtomcrypt instead of OpenSSL. The APK for arm64 phones shrinks from 7.2 MB to 3.5 MB, for older 32-bit phones from 5.4 MB to 2.4 MB, and the universal Adebt.apk from 23.1 MB to 9.1 MB. Installed size shrinks the same way.
+- Faster start, especially on old phones: the database key is a random 256-bit key, so the slow password stretching (PBKDF2, 256,000 rounds) on every database connection is skipped. Existing data is re-encrypted once with the same key on the first start; encryption strength is unchanged.
+- The database, the Keystore and the encryption library are no longer loaded on the main thread while the app starts.
+- No emoji font is loaded at start (and the Google Play Services font provider is no longer asked for one); emoji come from the system.
+
 ## 1.9.0
 - Automatic backup: under More → Backup, turn on "Automatic backup", choose a password and a folder once (for example on the SD card or a USB folder). Adebt then saves an encrypted backup there every week and keeps the last four. The files open with "Restore" like any other backup. Only a key derived from the password is stored, protected by the Android Keystore; if the folder can't be reached you get a notification.
 - App shortcut: long-press the Adebt icon and tap "New debt" to go straight to a new entry.

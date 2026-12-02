@@ -1,0 +1,2 @@
+- Much smaller app: 3.5 MB instead of 7.2 MB on most phones (universal APK 9.1 MB instead of 23.1 MB).
+- Faster start, especially on old phones.
