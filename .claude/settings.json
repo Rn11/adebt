@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./gradlew testReleaseUnitTest:*)",
+      "Bash(./gradlew testDebugUnitTest:*)",
+      "Bash(./gradlew assembleRelease:*)",
+      "Bash(./gradlew assembleDebug:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)"
+    ],
+    "deny": [
+      "Read(**/*.p12)",
+      "Read(**/*.jks)",
+      "Read(**/*.keystore)",
+      "Read(**/keystore/**)",
+      "Read(./local.properties)"
+    ]
+  }
+}
