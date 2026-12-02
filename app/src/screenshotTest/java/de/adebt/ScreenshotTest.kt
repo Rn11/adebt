@@ -49,7 +49,19 @@ class ScreenshotTest(private val tag: String) {
         ).map { arrayOf<Any>(it) }
     }
 
-    @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
+    @get:Rule(order = 1) val rule = createAndroidComposeRule<ComponentActivity>()
+
+    /** Puts exceptions that the coroutine test machinery only attaches as "suppressed" into the failure message. */
+    @get:Rule(order = 0) val explain = org.junit.rules.TestRule { base, _ ->
+        object : org.junit.runners.model.Statement() {
+            override fun evaluate() {
+                try { base.evaluate() } catch (e: Throwable) {
+                    val causes = e.suppressed.joinToString("\n") { it.stackTraceToString() }
+                    throw AssertionError("$e\n$causes", e)
+                }
+            }
+        }
+    }
 
     private val opts = RoborazziOptions(recordOptions = RoborazziOptions.RecordOptions(resizeScale = 0.5))
 
