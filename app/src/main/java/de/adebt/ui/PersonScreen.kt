@@ -58,10 +58,10 @@ fun PersonScreen(state: PersonState?, loaded: Boolean, vm: MainViewModel, pad: P
     var deletePerson by remember { mutableStateOf(false) }
     var pickIcon by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    val shareImage: () -> Unit = { scope.launch { ShareImage.share(ctx, state, color.toArgb()) } }
     var showSettled by rememberSaveable { mutableStateOf(false) }
     val haptic = LocalHapticFeedback.current
     val ctx = LocalContext.current
+    val shareImage: () -> Unit = { scope.launch { ShareImage.share(ctx, state, color.toArgb()) } }
 
     LazyColumn(
         Modifier.fillMaxSize(),
