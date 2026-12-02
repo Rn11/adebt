@@ -2,6 +2,8 @@
 paths:
   - "**/*.kt"
   - "**/*.kts"
+  - "**/AndroidManifest.xml"
+  - "gradle/**"
 ---
 # Kotlin and Android conventions
 
@@ -34,6 +36,15 @@ Adapted from ECC `rules/kotlin`. The hard rules in `AGENTS.md` always win.
 - Validate everything that comes from outside the app: NFC tag payloads, backup files, intents. Keep length and range checks.
 - No exported components without a reason; keep the NFC entry point restricted to real NFC intents.
 - No `INTERNET` permission, no WebView, no network code, no Google libraries.
+
+## Database and backups
+- Any change to a Room entity needs a `@Database` version bump and a real `Migration` in `data/Db.kt`. Never use destructive migration.
+- New fields also go into the backup format (`Backup.kt`) with a default, so older backup files stay importable.
+
+## Gradle, dependencies and manifest
+- Pin exact dependency versions; no `+` or dynamic versions, no new Maven repositories.
+- New libraries must be open source, GPL-3.0 compatible, free of Google services and buildable by F-Droid. Prefer no new library at all.
+- New permissions in `AndroidManifest.xml` need a reason; `INTERNET` and `allowBackup="true"` are never allowed.
 
 ## Tests
 - JUnit 4 under `app/src/test/java/de/adebt/`, named `<Subject>Test.kt`. No Kotest, MockK or other new test libraries without asking.
