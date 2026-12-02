@@ -97,4 +97,10 @@ object Hi : Strings {
     override val autoBackupNotifText = "फ़ोल्डर तक पहुँच नहीं हो पाई। Adebt → और खोलें और उसे फिर से चुनें।"
     override fun overdueNotif(name: String, amount: String) = "$name: $amount बकाया तिथि बीत गई"
     override val overdueNotifText = "एक कर्ज़ की देय तिथि बीत गई है।"; override val remindTomorrow = "कल याद दिलाएँ"
+    override val searchNames = "नाम खोजें"; override val noMatch = "कोई नहीं मिला"
+    override val shareImage = "चित्र के रूप में भेजें"; override val imageOpenItems = "बकाया मदें"; override val imagePayments = "भुगतान"
+    override fun imageAsOf(d: String) = "$d तक"; override fun imageMore(n: Int) = "+ ${n.num()} और"
+    override val repeatMonthly = "हर महीने दोहराएँ"; override fun repeatsOn(day: String) = "हर महीने की $day तारीख"
+    override val stopRepeat = "बंद करें"; override val repeatStopped = "दोहराना बंद हुआ"; override val monthly = "मासिक"
+    override val profilePicture = "प्रोफ़ाइल चित्र"
 }

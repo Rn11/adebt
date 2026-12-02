@@ -20,6 +20,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.graphicsLayer
@@ -47,13 +49,15 @@ fun AddDebtSheet(
     onDueChosen: () -> Unit,
     /** When set, the sheet edits this existing entry instead of creating a new one. */
     edit: Debt? = null,
-    onSave: (String, Long, String?, Long?) -> Unit,
+    /** name, cents, reason, due date, repeat monthly */
+    onSave: (String, Long, String?, Long?, Boolean) -> Unit,
 ) {
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var name by rememberSaveable { mutableStateOf(preset ?: "") }
     var amount by rememberSaveable { mutableStateOf(edit?.let { centsToInput(it.amount) } ?: "") }
     var reason by rememberSaveable { mutableStateOf(edit?.reason ?: "") }
     var due by rememberSaveable { mutableStateOf(edit?.dueAt) }
+    var monthly by rememberSaveable { mutableStateOf((edit?.repeatDay ?: 0) > 0) }
     var pickDate by remember { mutableStateOf(false) }
     val cents = parseCents(amount)
     val nameFocus = remember { FocusRequester() }
@@ -119,8 +123,24 @@ fun AddDebtSheet(
                 trailingIcon = due?.let { { IconButton(onClick = { due = null }, Modifier.size(20.dp)) { Icon(Icons.Rounded.Close, L.remove, Modifier.size(16.dp)) } } },
                 shape = CircleShape,
             )
+            // Off by default. When editing, only the current entry of a series can switch it off.
+            if (edit == null || edit.repeatDay > 0) Row(
+                Modifier.fillMaxWidth().clip(fieldShape).toggleable(monthly, role = Role.Switch) { monthly = it }.padding(vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Rounded.Repeat, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(L.repeatMonthly, style = MaterialTheme.typography.bodyLarge)
+                    if (monthly) Text(
+                        L.repeatsOn((edit?.repeatDay ?: java.time.LocalDate.now().dayOfMonth).num()),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(monthly, null)
+            }
             Button(
-                onClick = { onSave(name, cents!!, reason, due) },
+                onClick = { onSave(name, cents!!, reason, due, monthly) },
                 enabled = name.isNotBlank() && cents != null,
                 modifier = Modifier.fillMaxWidth().height(56.dp),
                 shape = fieldShape,

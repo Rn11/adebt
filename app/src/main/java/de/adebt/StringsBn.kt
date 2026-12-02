@@ -97,4 +97,10 @@ object Bn : Strings {
     override val autoBackupNotifText = "ফোল্ডারে পৌঁছানো যাচ্ছে না। Adebt → আরও খুলে আবার বেছে নিন।"
     override fun overdueNotif(name: String, amount: String) = "$name: $amount মেয়াদ পেরিয়েছে"
     override val overdueNotifText = "একটি ঋণের মেয়াদ পেরিয়ে গেছে।"; override val remindTomorrow = "কাল মনে করিয়ে দিন"
+    override val searchNames = "নাম খুঁজুন"; override val noMatch = "কাউকে পাওয়া যায়নি"
+    override val shareImage = "ছবি হিসেবে শেয়ার"; override val imageOpenItems = "বকেয়া আইটেম"; override val imagePayments = "পরিশোধ"
+    override fun imageAsOf(d: String) = "$d পর্যন্ত"; override fun imageMore(n: Int) = "+ আরও ${n.num()}টি"
+    override val repeatMonthly = "প্রতি মাসে পুনরাবৃত্তি"; override fun repeatsOn(day: String) = "প্রতি মাসের $day তারিখে"
+    override val stopRepeat = "বন্ধ করুন"; override val repeatStopped = "পুনরাবৃত্তি বন্ধ"; override val monthly = "মাসিক"
+    override val profilePicture = "প্রোফাইল ছবি"
 }

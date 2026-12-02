@@ -19,8 +19,12 @@ import javax.crypto.spec.SecretKeySpec
 class BackupTest {
     private val pw get() = "correct horse".toCharArray()
     private val data = Backup.Data(
-        listOf(Person(1, "Anna", 1000), Person(2, "Ben \"B\" Müller", 2000)),
-        listOf(Debt(1, 1, 1250, "Pizza 🍕", 3000, 86_400_000, null), Debt(2, 2, 99, null, 4000, null, 5000, Debt.SOURCE_NFC)),
+        listOf(Person(1, "Anna", 1000), Person(2, "Ben \"B\" Müller", 2000, icon = 5)),
+        listOf(
+            Debt(1, 1, 1250, "Pizza 🍕", 3000, 86_400_000, null),
+            Debt(2, 2, 99, null, 4000, null, 5000, Debt.SOURCE_NFC),
+            Debt(3, 1, 2000, "Netflix", 7000, repeatDay = 31),
+        ),
         listOf(Payment(1, 1, 250, 6000)),
     )
 
@@ -138,6 +142,23 @@ class BackupTest {
     @Test fun rejectsUnknownSource() {
         assertThrows<Backup.BadFile> {
             Backup.parse(json(debts = """[{"id":1,"p":1,"a":100,"r":null,"c":1,"due":null,"s":null,"src":7}]"""))
+        }
+    }
+
+    @Test fun olderBackupsWithoutRepeatAndIconStillLoad() {
+        val json = """{"v":1,"persons":[{"id":1,"name":"Anna","c":1}],
+            "debts":[{"id":1,"p":1,"a":100,"r":null,"c":2,"due":null,"s":null}],"payments":[]}"""
+        val d = Backup.parse(json)
+        assertEquals(0, d.persons.single().icon)
+        assertEquals(0, d.debts.single().repeatDay)
+    }
+
+    @Test fun invalidRepeatDayOrIconIsRejected() {
+        fun json(rep: Int, icon: Int) = """{"v":1,"persons":[{"id":1,"name":"Anna","c":1,"icon":$icon}],
+            "debts":[{"id":1,"p":1,"a":100,"r":null,"c":2,"due":null,"s":null,"rep":$rep}],"payments":[]}"""
+        Backup.parse(json(31, de.adebt.data.PERSON_ICONS))
+        for ((rep, icon) in listOf(32 to 0, -1 to 0, 0 to -1, 0 to de.adebt.data.PERSON_ICONS + 1)) {
+            assertThrows<Backup.BadFile> { Backup.parse(json(rep, icon)) }
         }
     }
 }

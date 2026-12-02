@@ -9,6 +9,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import java.time.ZoneId
 
 data class UiEvent(val text: String, val action: String? = null, val onAction: (() -> Unit)? = null)
 
@@ -24,9 +25,14 @@ class MainViewModel internal constructor(private val app: Application, private v
             .flowOn(Dispatchers.Default)
             .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
+    // Declared before init: the coroutines started there use it, possibly before the rest of the constructor ran.
+    val autoBackup = MutableStateFlow(AutoBackup.status(app))
+
     init {
         // Alarms are lost on force-stop; re-register them whenever the app starts.
         viewModelScope.launch(Dispatchers.IO) { runCatching { Reminders.rescheduleAll(app) } }
+        // Book monthly repetitions that came due while the app was closed.
+        repeats()
         // Weekly automatic backup: catch up if a week has passed, and re-plan the alarm.
         viewModelScope.launch(Dispatchers.IO) { runCatching { AutoBackup.runIfDue(app) }; refreshAutoBackup() }
         // Keep the optional home screen widget in sync with the data.
@@ -51,6 +57,7 @@ class MainViewModel internal constructor(private val app: Application, private v
     private fun emit(e: UiEvent) { _events.trySend(e) }
     private fun launch(block: suspend () -> Unit) { viewModelScope.launch { block() } }
     private fun now() = System.currentTimeMillis()
+    private fun repeats() { viewModelScope.launch(Dispatchers.IO) { runCatching { Repeats.run(app, dao) } } }
 
     private suspend fun personFor(name: String): Pair<Long, Boolean> {
         val n = cleanText(name, MAX_NAME)
@@ -62,15 +69,29 @@ class MainViewModel internal constructor(private val app: Application, private v
         if (created && dao.debtCount(pid) == 0) dao.deletePerson(pid)
     }
 
-    fun addDebt(name: String, amount: Long, reason: String?, due: Long?): Unit = launch {
+    /** [monthly]: repeat this entry every month on today's day of the month. */
+    fun addDebt(name: String, amount: Long, reason: String?, due: Long?, monthly: Boolean = false): Unit = launch {
         if (amount !in 1..MAX_CENTS || name.isBlank()) return@launch
         val (pid, created) = personFor(name)
-        val d = Debt(personId = pid, amount = amount, reason = reason?.let { cleanText(it, MAX_REASON) }?.ifBlank { null }, createdAt = now(), dueAt = due)
+        val at = now()
+        val d = Debt(
+            personId = pid, amount = amount, reason = reason?.let { cleanText(it, MAX_REASON) }?.ifBlank { null }, createdAt = at, dueAt = due,
+            repeatDay = if (monthly) repeatDayOf(at, ZoneId.systemDefault()) else 0,
+        )
         val id = dao.insertDebt(d)
         Reminders.schedule(app, d.copy(id = id))
+        if (monthly) repeats()
         emit(UiEvent(L.added(amount.money(), cleanText(name, MAX_NAME)), L.undo) {
-            launch { Reminders.cancel(app, id); dao.deleteDebt(id); removeIfEmpty(pid, created) }
+            launch { Reminders.cancel(app, id); dao.deleteDebt(id); removeIfEmpty(pid, created); if (monthly) repeats() }
         })
+    }
+
+    /** Ends a monthly series: the entry stays, no further copies are booked (with undo). */
+    fun stopRepeat(d: Debt): Unit = launch {
+        if (d.repeatDay == 0) return@launch
+        dao.updateDebt(d.copy(repeatDay = 0))
+        repeats()
+        emit(UiEvent(L.repeatStopped, L.undo) { launch { dao.updateDebt(d); repeats() } })
     }
 
     /** One-tap booking from a person's quick-add template. */
@@ -104,14 +125,18 @@ class MainViewModel internal constructor(private val app: Application, private v
     }
 
     /** Changes person, amount, reason or due date of an existing entry (with undo). */
-    fun editDebt(old: Debt, name: String, amount: Long, reason: String?, due: Long?): Unit = launch {
+    fun editDebt(old: Debt, name: String, amount: Long, reason: String?, due: Long?, monthly: Boolean = old.repeatDay > 0): Unit = launch {
         if (amount !in 1..MAX_CENTS || name.isBlank()) return@launch
         val (pid, created) = personFor(name)
-        val updated = editedDebt(old, pid, amount, reason?.let { cleanText(it, MAX_REASON) }, due)
+        // Only the current entry of a series can be switched off (and on again) here; older
+        // entries never start a new series, which would book all months since then at once.
+        val day = if (monthly && old.repeatDay > 0) old.repeatDay else 0
+        val updated = editedDebt(old, pid, amount, reason?.let { cleanText(it, MAX_REASON) }, due, day)
         if (updated == old) return@launch
         dao.updateDebt(updated)
         Reminders.cancel(app, old.id)
         Reminders.schedule(app, updated)
+        if (updated.repeatDay != old.repeatDay) repeats()
         // Moving the only entry away from a person leaves an empty person behind: remove it.
         val oldPerson = if (pid != old.personId) dao.person(old.personId) else null
         if (oldPerson != null && dao.debtCount(oldPerson.id) == 0 && dao.paymentCount(oldPerson.id) == 0) dao.deletePerson(oldPerson.id)
@@ -122,6 +147,7 @@ class MainViewModel internal constructor(private val app: Application, private v
                 Reminders.cancel(app, old.id)
                 Reminders.schedule(app, back)
                 removeIfEmpty(pid, created)
+                if (updated.repeatDay != old.repeatDay) repeats()
             }
         })
     }
@@ -129,12 +155,14 @@ class MainViewModel internal constructor(private val app: Application, private v
     fun deleteDebt(d: Debt): Unit = launch {
         dao.deleteDebt(d.id)
         Reminders.cancel(app, d.id)
-        emit(UiEvent(L.entryDeleted, L.undo) { launch { dao.insertDebt(d); Reminders.schedule(app, d) } })
+        if (d.repeatDay > 0) repeats()
+        emit(UiEvent(L.entryDeleted, L.undo) { launch { dao.insertDebt(d); Reminders.schedule(app, d); if (d.repeatDay > 0) repeats() } })
     }
 
     fun deletePerson(s: PersonState): Unit = launch {
         s.debts.forEach { Reminders.cancel(app, it.debt.id) }
         dao.deletePerson(s.person.id)
+        repeats()
         emit(UiEvent(L.deleted(s.person.name)))
     }
 
@@ -146,6 +174,12 @@ class MainViewModel internal constructor(private val app: Application, private v
         dao.updatePerson(p.copy(name = n))
     }
 
+    /** 0 = initial, 1..[PERSON_ICONS] = pictogram. */
+    fun setIcon(p: Person, icon: Int): Unit = launch {
+        if (icon !in 0..PERSON_ICONS) return@launch
+        dao.updatePerson(p.copy(icon = icon))
+    }
+
     fun exportBackup(uri: Uri, pw: CharArray): Unit = launch {
         runCatching { Backup.export(app, uri, pw) }
             .also { pw.fill('\u0000') }
@@ -153,7 +187,6 @@ class MainViewModel internal constructor(private val app: Application, private v
             .onFailure { emit(UiEvent(L.backupFailed(it.message))) }
     }
 
-    val autoBackup = MutableStateFlow(AutoBackup.status(app))
     private fun refreshAutoBackup() { autoBackup.value = AutoBackup.status(app) }
 
     /** Turns on the weekly backup into [folder] and writes the first one right away. */
@@ -178,7 +211,7 @@ class MainViewModel internal constructor(private val app: Application, private v
     fun importBackup(uri: Uri, pw: CharArray): Unit = launch {
         runCatching { Backup.import(app, uri, pw) }
             .also { pw.fill('\u0000') }
-            .onSuccess { emit(UiEvent(L.backupRestored)) }
+            .onSuccess { repeats(); emit(UiEvent(L.backupRestored)) }
             .onFailure {
                 emit(UiEvent(if (it is Backup.WrongPassword || it is Backup.BadFile) it.message!! else L.restoreFailed))
             }

@@ -97,4 +97,10 @@ object Es : Strings {
     override val autoBackupNotifText = "No se puede acceder a la carpeta. Abre Adebt → Más y elígela de nuevo."
     override fun overdueNotif(name: String, amount: String) = "$name: $amount vencido"
     override val overdueNotifText = "Una deuda está vencida."; override val remindTomorrow = "Recordar mañana"
+    override val searchNames = "Buscar nombre"; override val noMatch = "No se encontró a nadie"
+    override val shareImage = "Compartir como imagen"; override val imageOpenItems = "Partidas pendientes"; override val imagePayments = "Pagos"
+    override fun imageAsOf(d: String) = "A fecha de $d"; override fun imageMore(n: Int) = "+ ${n.num()} más"
+    override val repeatMonthly = "Repetir cada mes"; override fun repeatsOn(day: String) = "Cada mes el día $day"
+    override val stopRepeat = "Detener"; override val repeatStopped = "Repetición detenida"; override val monthly = "Mensual"
+    override val profilePicture = "Foto de perfil"
 }

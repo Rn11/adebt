@@ -1,0 +1,4 @@
+- Search field for names (from six persons on).
+- Share a person's overview as an image: open items, payments and total.
+- Monthly debts: "Repeat every month" switch when adding (off by default), stop it on the person's page.
+- Pictograms as profile pictures.

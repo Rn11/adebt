@@ -6,6 +6,7 @@ import de.adebt.data.AppDb
 import de.adebt.data.Debt
 import de.adebt.data.Payment
 import de.adebt.data.Person
+import de.adebt.data.PERSON_ICONS
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -108,13 +109,13 @@ object Backup {
     fun toJson(d: Data): String = JSONObject()
         .put("v", 1)
         .put("persons", JSONArray(d.persons.map {
-            JSONObject().put("id", it.id).put("name", it.name).put("c", it.createdAt)
+            JSONObject().put("id", it.id).put("name", it.name).put("c", it.createdAt).put("icon", it.icon)
         }))
         .put("debts", JSONArray(d.debts.map {
             JSONObject().put("id", it.id).put("p", it.personId).put("a", it.amount)
                 .put("r", it.reason ?: JSONObject.NULL).put("c", it.createdAt)
                 .put("due", it.dueAt.orNull()).put("s", it.manualSettledAt.orNull())
-                .put("src", it.source)
+                .put("src", it.source).put("rep", it.repeatDay)
         }))
         .put("payments", JSONArray(d.payments.map {
             JSONObject().put("id", it.id).put("p", it.personId).put("a", it.amount).put("c", it.createdAt)
@@ -132,7 +133,8 @@ object Backup {
                 return (0 until a.length()).map { a.getJSONObject(it) }
             }
             Data(
-                arr("persons").map { Person(it.getLong("id"), it.getString("name"), it.getLong("c")) },
+                // "icon" was added in 1.10.0; older backups show the initial.
+                arr("persons").map { Person(it.getLong("id"), it.getString("name"), it.getLong("c"), if (it.has("icon")) it.getInt("icon") else 0) },
                 arr("debts").map {
                     Debt(
                         it.getLong("id"), it.getLong("p"), it.getLong("a"),
@@ -140,6 +142,8 @@ object Backup {
                         it.longOrNull("due"), it.longOrNull("s"),
                         // "src" was added in 1.5.0; older backups have no source = manual.
                         if (it.has("src")) it.getInt("src") else Debt.SOURCE_MANUAL,
+                        // "rep" (monthly repetition day) was added in 1.10.0; older backups: none.
+                        if (it.has("rep")) it.getInt("rep") else 0,
                     )
                 },
                 arr("payments").map { Payment(it.getLong("id"), it.getLong("p"), it.getLong("a"), it.getLong("c")) },
@@ -158,10 +162,11 @@ object Backup {
         fun unique(ids: List<Long>) = ids.all { it > 0 } && ids.toSet().size == ids.size
         val persons = d.persons.map { it.id }.toSet()
         return unique(d.persons.map { it.id }) && unique(d.debts.map { it.id }) && unique(d.payments.map { it.id }) &&
-            d.persons.all { it.name.isNotBlank() && it.name.length <= MAX_NAME && time(it.createdAt) } &&
+            d.persons.all { it.name.isNotBlank() && it.name.length <= MAX_NAME && time(it.createdAt) && it.icon in 0..PERSON_ICONS } &&
             d.debts.all {
                 it.personId in persons && it.amount in 1..MAX_CENTS && (it.reason?.length ?: 0) <= MAX_REASON &&
-                    time(it.createdAt) && time(it.dueAt) && time(it.manualSettledAt) && it.source in Debt.SOURCE_MANUAL..Debt.SOURCE_NFC
+                    time(it.createdAt) && time(it.dueAt) && time(it.manualSettledAt) && it.source in Debt.SOURCE_MANUAL..Debt.SOURCE_NFC &&
+                    it.repeatDay in 0..31
             } &&
             d.payments.all { it.personId in persons && it.amount in 1..MAX_CENTS && time(it.createdAt) }
     }

@@ -49,7 +49,19 @@ class ScreenshotTest(private val tag: String) {
         ).map { arrayOf<Any>(it) }
     }
 
-    @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
+    @get:Rule(order = 1) val rule = createAndroidComposeRule<ComponentActivity>()
+
+    /** Puts exceptions that the coroutine test machinery only attaches as "suppressed" into the failure message. */
+    @get:Rule(order = 0) val explain = org.junit.rules.TestRule { base, _ ->
+        object : org.junit.runners.model.Statement() {
+            override fun evaluate() {
+                try { base.evaluate() } catch (e: Throwable) {
+                    val causes = e.suppressed.joinToString("\n") { it.stackTraceToString() }
+                    throw AssertionError("$e\n$causes", e)
+                }
+            }
+        }
+    }
 
     private val opts = RoborazziOptions(recordOptions = RoborazziOptions.RecordOptions(resizeScale = 0.5))
 
@@ -99,7 +111,8 @@ private object FakeDao : AdebtDao {
 
     private val persons = listOf(
         Person(1, "Anna Schmidt", ago(60)), Person(2, "Mohammed Al-Rashid", ago(50)),
-        Person(3, "Lukas", ago(30)), Person(4, "Priya", ago(20)), Person(5, "Sophie", ago(90)),
+        Person(3, "Lukas", ago(30)), Person(4, "Priya", ago(20), icon = 5), Person(5, "Sophie", ago(90)),
+        Person(6, "Jonas", ago(15), icon = 13), // six persons: the home screen shows the search field
     )
     private val debts = listOf(
         Debt(1, 1, 4_500, "Pizza", ago(40)),
@@ -109,6 +122,8 @@ private object FakeDao : AdebtDao {
         Debt(5, 3, 1_280, null, ago(3)),
         Debt(6, 4, 8_990, "Concert tickets", ago(7)),
         Debt(7, 5, 2_500, "Taxi", ago(80), manualSettledAt = ago(70)),
+        Debt(8, 1, 1_299, "Netflix", ago(12), repeatDay = de.adebt.data.repeatDayOf(ago(12), java.time.ZoneId.systemDefault())),
+        Debt(9, 6, 1_500, "Cinema", ago(2)),
     )
     private val payments = listOf(Payment(1, 1, 2_000, ago(5)))
 

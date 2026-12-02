@@ -98,4 +98,10 @@ object Ar : Strings {
     override val autoBackupNotifText = "تعذّر الوصول إلى المجلد. افتح Adebt ← المزيد واختره من جديد."
     override fun overdueNotif(name: String, amount: String) = "$name: $amount متأخر"
     override val overdueNotifText = "هناك دين متأخر عن موعده."; override val remindTomorrow = "ذكّرني غدًا"
+    override val searchNames = "ابحث عن اسم"; override val noMatch = "لم يُعثر على أحد"
+    override val shareImage = "مشاركة كصورة"; override val imageOpenItems = "البنود المفتوحة"; override val imagePayments = "الدفعات"
+    override fun imageAsOf(d: String) = "حتى $d"; override fun imageMore(n: Int) = "+ ${n.num()} أخرى"
+    override val repeatMonthly = "كرّر كل شهر"; override fun repeatsOn(day: String) = "كل شهر في يوم $day"
+    override val stopRepeat = "إيقاف"; override val repeatStopped = "أُوقف التكرار"; override val monthly = "شهريًا"
+    override val profilePicture = "صورة الملف الشخصي"
 }

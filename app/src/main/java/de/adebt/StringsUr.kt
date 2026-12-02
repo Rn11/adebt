@@ -97,4 +97,10 @@ object Ur : Strings {
     override val autoBackupNotifText = "فولڈر تک رسائی نہیں ہو سکی۔ Adebt ← مزید کھولیں اور اسے دوبارہ منتخب کریں۔"
     override fun overdueNotif(name: String, amount: String) = "$name: $amount کی تاریخ گزر گئی"
     override val overdueNotifText = "ایک قرض کی تاریخ گزر چکی ہے۔"; override val remindTomorrow = "کل یاد دلائیں"
+    override val searchNames = "نام تلاش کریں"; override val noMatch = "کوئی نہیں ملا"
+    override val shareImage = "تصویر کے طور پر بھیجیں"; override val imageOpenItems = "کھلی مدیں"; override val imagePayments = "ادائیگیاں"
+    override fun imageAsOf(d: String) = "$d تک"; override fun imageMore(n: Int) = "+ مزید ${n.num()}"
+    override val repeatMonthly = "ہر ماہ دہرائیں"; override fun repeatsOn(day: String) = "ہر ماہ کی $day تاریخ کو"
+    override val stopRepeat = "روکیں"; override val repeatStopped = "دہرانا روک دیا گیا"; override val monthly = "ماہانہ"
+    override val profilePicture = "پروفائل تصویر"
 }

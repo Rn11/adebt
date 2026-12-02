@@ -83,6 +83,10 @@ interface Strings {
     val autoBackup: String; val autoBackupOff: String; fun autoBackupOn(last: String?): String; val autoBackupFailed: String
     val autoBackupNotifTitle: String; val autoBackupNotifText: String
     fun overdueNotif(name: String, amount: String): String; val overdueNotifText: String; val remindTomorrow: String
+    val searchNames: String; val noMatch: String
+    val shareImage: String; val imageOpenItems: String; val imagePayments: String; fun imageAsOf(d: String): String; fun imageMore(n: Int): String
+    val repeatMonthly: String; fun repeatsOn(day: String): String; val stopRepeat: String; val repeatStopped: String; val monthly: String
+    val profilePicture: String
 }
 
 object De : Strings {
@@ -182,6 +186,12 @@ object De : Strings {
     override val autoBackupNotifText = "Der Ordner ist nicht erreichbar. Öffne Adebt → Mehr und wähle ihn neu."
     override fun overdueNotif(name: String, amount: String) = "$name: $amount überfällig"
     override val overdueNotifText = "Eine Schuld ist überfällig."; override val remindTomorrow = "Morgen erinnern"
+    override val searchNames = "Name suchen"; override val noMatch = "Niemand gefunden"
+    override val shareImage = "Als Bild teilen"; override val imageOpenItems = "Offene Posten"; override val imagePayments = "Zahlungen"
+    override fun imageAsOf(d: String) = "Stand: $d"; override fun imageMore(n: Int) = "+ ${n.num()} weitere"
+    override val repeatMonthly = "Jeden Monat wiederholen"; override fun repeatsOn(day: String) = "Jeden Monat am $day."
+    override val stopRepeat = "Beenden"; override val repeatStopped = "Wiederholung beendet"; override val monthly = "Monatlich"
+    override val profilePicture = "Profilbild"
 }
 
 object En : Strings {
@@ -281,4 +291,10 @@ object En : Strings {
     override val autoBackupNotifText = "The folder can't be reached. Open Adebt → More and choose it again."
     override fun overdueNotif(name: String, amount: String) = "$name: $amount overdue"
     override val overdueNotifText = "A debt is overdue."; override val remindTomorrow = "Remind me tomorrow"
+    override val searchNames = "Search names"; override val noMatch = "No one found"
+    override val shareImage = "Share as image"; override val imageOpenItems = "Open items"; override val imagePayments = "Payments"
+    override fun imageAsOf(d: String) = "As of $d"; override fun imageMore(n: Int) = "+ ${n.num()} more"
+    override val repeatMonthly = "Repeat every month"; override fun repeatsOn(day: String) = "Every month on day $day"
+    override val stopRepeat = "Stop"; override val repeatStopped = "Repetition stopped"; override val monthly = "Monthly"
+    override val profilePicture = "Profile picture"
 }

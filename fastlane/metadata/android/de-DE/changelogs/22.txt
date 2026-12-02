@@ -1,0 +1,4 @@
+- Suchfeld für Namen (ab sechs Personen).
+- Übersicht einer Person als Bild teilen: offene Posten, Zahlungen und Summe.
+- Monatliche Schulden: Schalter „Jeden Monat wiederholen“ beim Eintragen (standardmäßig aus), auf der Personenseite beendbar.
+- Piktogramme als Profilbild.

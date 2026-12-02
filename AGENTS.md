@@ -28,6 +28,8 @@ app/src/main/java/de/adebt/
   Reminders.kt        due-date notifications (AlarmManager; follow-ups after 3/7 days, "remind me tomorrow"), boot receiver
   Backup.kt           password-encrypted backup file (export/import with validation)
   AutoBackup.kt       optional weekly backup into a SAF folder (derived key wrapped by the Keystore)
+  Repeats.kt          monthly repeating debts: catch-up booking (DAO transaction) and the alarm for the next one
+  ShareImage.kt       renders a person's overview as PNG (platform Canvas) and shares it via FileProvider
   AppLock.kt          app lock state (process memory only, so a killed app comes back locked)
   Widget.kt           home screen widget (TotalWidget)
   Prefs.kt            small settings ("adebt_settings" SharedPreferences)
@@ -61,7 +63,7 @@ Documentation-only changes need no release.
 
 ## Careful areas
 
-- **Database schema:** `@Database(version = 1)`. Any schema change needs a version bump and a real `Migration`. Never use destructive migration; user data cannot be recovered.
+- **Database schema:** `@Database(version = 3)` with migrations 1→2 and 2→3 in `data/Db.kt`. Any schema change needs a version bump and a real `Migration`. Never use destructive migration; user data cannot be recovered.
 - **Signing:** release signing uses the `ADEBT_KEYSTORE` and `ADEBT_KEYSTORE_PASSWORD` secrets. Never commit keys. Changing the key forces every user to reinstall.
 - **NFC entry point:** only accept bookings from real NFC intents and validate tag data (length and range checks in `Nfc.kt`).
 - **Backups:** validate the whole file before overwriting anything. Keep old file formats readable (`ADEBT1`).
