@@ -81,7 +81,7 @@ object Fr : Strings {
     override val currency = "Devise"; override fun currencyAuto(code: String) = "Automatique ($code)"
     override val currencyText = "Utilisée dans toute l’app. Les montants ne sont pas convertis, seulement affichés autrement."
     override val language = "Langue"; override val languageAuto = "Automatique"
-    override val reminders = "Rappels"; override fun remindersAt(time: String) = "Le jour de l’échéance à $time"
+    override val reminders = "Rappels"; override fun remindersAt(time: String) = "Le jour de l’échéance à $time, puis après 3 et 7 jours si encore ouvert"
     override val screenshotBlock = "Bloquer les captures"
     override val screenshotBlockText = "Empêche les captures d’écran et masque l’aperçu dans les apps récentes."
     override val screenshotBlockLocked = "Toujours actif tant que le verrouillage de l’app est activé."
@@ -89,4 +89,12 @@ object Fr : Strings {
     override val hideAmounts = "Masquer les montants"
     override val hideAmountsText = "L’écran d’accueil et le widget n’affichent les totaux qu’après un appui."
     override val tapToShow = "Touchez pour afficher"
+    override val autoBackup = "Sauvegarde automatique"
+    override val autoBackupOff = "Chaque semaine, une sauvegarde chiffrée dans un dossier de ton choix, p. ex. sur la carte SD."
+    override fun autoBackupOn(last: String?) = "Chaque semaine" + (last?.let { " · dernière $it" } ?: "")
+    override val autoBackupFailed = "La dernière sauvegarde a échoué. Touche ici pour choisir à nouveau le dossier."
+    override val autoBackupNotifTitle = "Échec de la sauvegarde automatique"
+    override val autoBackupNotifText = "Le dossier est inaccessible. Ouvre Adebt → Plus et choisis-le à nouveau."
+    override fun overdueNotif(name: String, amount: String) = "$name : $amount en retard"
+    override val overdueNotifText = "Une dette est en retard."; override val remindTomorrow = "Me rappeler demain"
 }

@@ -61,10 +61,25 @@ object Backup {
     }
 
     fun encrypt(plain: ByteArray, pw: CharArray): ByteArray {
-        val salt = ByteArray(16).also { SecureRandom().nextBytes(it) }
+        val salt = newSalt()
+        return encryptWithKey(plain, salt, deriveKey(pw, salt))
+    }
+
+    fun newSalt() = ByteArray(16).also { SecureRandom().nextBytes(it) }
+
+    /** The AES key of an "ADEBT2" file for this password and salt (the slow PBKDF2 step). */
+    fun deriveKey(pw: CharArray, salt: ByteArray): ByteArray = key(pw, salt, ROUNDS_V2).encoded
+
+    /**
+     * Same file format as [encrypt], with a key derived earlier by [deriveKey]. Used by the
+     * automatic backup, which keeps the derived key (never the password) and so needs no password
+     * each week. Every file gets a fresh IV; the file still opens with the password alone.
+     */
+    fun encryptWithKey(plain: ByteArray, salt: ByteArray, key: ByteArray): ByteArray {
+        require(salt.size == 16 && key.size == 32)
         val iv = ByteArray(12).also { SecureRandom().nextBytes(it) }
         val c = Cipher.getInstance("AES/GCM/NoPadding")
-        c.init(Cipher.ENCRYPT_MODE, key(pw, salt, ROUNDS_V2), GCMParameterSpec(128, iv))
+        c.init(Cipher.ENCRYPT_MODE, SecretKeySpec(key, "AES"), GCMParameterSpec(128, iv))
         c.updateAAD(MAGIC_V2 + salt)
         return MAGIC_V2 + salt + iv + c.doFinal(plain)
     }
@@ -164,9 +179,13 @@ object Backup {
         return out.toByteArray()
     }
 
-    suspend fun export(ctx: Context, uri: Uri, pw: CharArray) = withContext(Dispatchers.IO) {
+    suspend fun currentJson(ctx: Context): String {
         val dao = AppDb.get(ctx).dao()
-        val json = toJson(Data(dao.allPersons(), dao.allDebts(), dao.allPayments()))
+        return toJson(Data(dao.allPersons(), dao.allDebts(), dao.allPayments()))
+    }
+
+    suspend fun export(ctx: Context, uri: Uri, pw: CharArray) = withContext(Dispatchers.IO) {
+        val json = currentJson(ctx)
         // Encrypt first: if anything fails, the target file is not touched.
         val file = encrypt(json.toByteArray(Charsets.UTF_8), pw)
         ctx.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(file) }

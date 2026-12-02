@@ -81,7 +81,7 @@ object Bn : Strings {
     override val currency = "মুদ্রা"; override fun currencyAuto(code: String) = "স্বয়ংক্রিয় ($code)"
     override val currencyText = "পুরো অ্যাপে প্রযোজ্য। পরিমাণ রূপান্তর হয় না, শুধু ভিন্নভাবে দেখানো হয়।"
     override val language = "ভাষা"; override val languageAuto = "স্বয়ংক্রিয়"
-    override val reminders = "রিমাইন্ডার"; override fun remindersAt(time: String) = "পরিশোধের দিনে $time-এ"
+    override val reminders = "রিমাইন্ডার"; override fun remindersAt(time: String) = "পরিশোধের দিনে $time-এ, বাকি থাকলে ৩ ও ৭ দিন পরে আবার"
     override val screenshotBlock = "স্ক্রিনশট বন্ধ"
     override val screenshotBlockText = "স্ক্রিনশট আটকায় এবং সাম্প্রতিক অ্যাপে প্রিভিউ লুকায়।"
     override val screenshotBlockLocked = "অ্যাপ লক চালু থাকলে সবসময় সক্রিয়।"
@@ -89,4 +89,12 @@ object Bn : Strings {
     override val hideAmounts = "পরিমাণ লুকান"
     override val hideAmountsText = "হোম স্ক্রিন ও উইজেট ট্যাপ করার পরেই মোট দেখায়।"
     override val tapToShow = "দেখতে ট্যাপ করুন"
+    override val autoBackup = "স্বয়ংক্রিয় ব্যাকআপ"
+    override val autoBackupOff = "প্রতি সপ্তাহে আপনার বেছে নেওয়া ফোল্ডারে এনক্রিপ্ট করা ব্যাকআপ, যেমন SD কার্ডে।"
+    override fun autoBackupOn(last: String?) = "প্রতি সপ্তাহে" + (last?.let { " · শেষ $it" } ?: "")
+    override val autoBackupFailed = "শেষ ব্যাকআপ ব্যর্থ হয়েছে। ফোল্ডার আবার বেছে নিতে এখানে ট্যাপ করুন।"
+    override val autoBackupNotifTitle = "স্বয়ংক্রিয় ব্যাকআপ ব্যর্থ"
+    override val autoBackupNotifText = "ফোল্ডারে পৌঁছানো যাচ্ছে না। Adebt → আরও খুলে আবার বেছে নিন।"
+    override fun overdueNotif(name: String, amount: String) = "$name: $amount মেয়াদ পেরিয়েছে"
+    override val overdueNotifText = "একটি ঋণের মেয়াদ পেরিয়ে গেছে।"; override val remindTomorrow = "কাল মনে করিয়ে দিন"
 }

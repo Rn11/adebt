@@ -17,7 +17,7 @@ You know the situation: a friend borrows a few euros for lunch, you cover the co
 - **NFC:** write a tag in the app (person + amount + reason). Scanning it books the debt instantly – even when the app is closed – with an "Undo" option
 - **Optional extras (off by default):** app lock with fingerprint or device PIN, and a home screen widget with the total and a plus button
 - **Language:** 13 languages (English, Chinese, Hindi, Spanish, Arabic, French, Bengali, Portuguese, Russian, Indonesian, Urdu, German, Japanese). Follows your phone's language, or pick one in the settings
-- **Private by design:** no internet permission, no Google libraries, encrypted database (SQLCipher), no cloud backup; optional password-encrypted backup file
+- **Private by design:** no internet permission, no Google libraries, encrypted database (SQLCipher), no cloud backup; optional password-encrypted backup file, also as an automatic weekly backup into a folder you choose
 
 ## Installation
 

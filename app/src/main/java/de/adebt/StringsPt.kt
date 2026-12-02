@@ -81,7 +81,7 @@ object Pt : Strings {
     override val currency = "Moeda"; override fun currencyAuto(code: String) = "Automática ($code)"
     override val currencyText = "Vale para todo o app. Os valores não são convertidos, só exibidos de outra forma."
     override val language = "Idioma"; override val languageAuto = "Automático"
-    override val reminders = "Lembretes"; override fun remindersAt(time: String) = "No dia do vencimento às $time"
+    override val reminders = "Lembretes"; override fun remindersAt(time: String) = "No dia do vencimento às $time e, se ainda em aberto, após 3 e 7 dias"
     override val screenshotBlock = "Bloquear capturas de tela"
     override val screenshotBlockText = "Impede capturas de tela e oculta a prévia em apps recentes."
     override val screenshotBlockLocked = "Sempre ativo enquanto o bloqueio do app estiver ligado."
@@ -89,4 +89,12 @@ object Pt : Strings {
     override val hideAmounts = "Ocultar valores"
     override val hideAmountsText = "A tela inicial e o widget só mostram os totais após um toque."
     override val tapToShow = "Toque para mostrar"
+    override val autoBackup = "Backup automático"
+    override val autoBackupOff = "Toda semana, um backup criptografado numa pasta à sua escolha, p. ex. no cartão SD."
+    override fun autoBackupOn(last: String?) = "Toda semana" + (last?.let { " · último $it" } ?: "")
+    override val autoBackupFailed = "O último backup falhou. Toque aqui para escolher a pasta de novo."
+    override val autoBackupNotifTitle = "Falha no backup automático"
+    override val autoBackupNotifText = "Não foi possível acessar a pasta. Abra o Adebt → Mais e escolha-a de novo."
+    override fun overdueNotif(name: String, amount: String) = "$name: $amount em atraso"
+    override val overdueNotifText = "Uma dívida está em atraso."; override val remindTomorrow = "Lembrar amanhã"
 }

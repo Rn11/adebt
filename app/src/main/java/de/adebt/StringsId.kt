@@ -81,7 +81,7 @@ object Id : Strings {
     override val currency = "Mata uang"; override fun currencyAuto(code: String) = "Otomatis ($code)"
     override val currencyText = "Berlaku di seluruh aplikasi. Jumlah tidak dikonversi, hanya ditampilkan berbeda."
     override val language = "Bahasa"; override val languageAuto = "Otomatis"
-    override val reminders = "Pengingat"; override fun remindersAt(time: String) = "Pada hari jatuh tempo pukul $time"
+    override val reminders = "Pengingat"; override fun remindersAt(time: String) = "Pada hari jatuh tempo pukul $time, lalu setelah 3 dan 7 hari jika belum lunas"
     override val screenshotBlock = "Blokir tangkapan layar"
     override val screenshotBlockText = "Mencegah tangkapan layar dan menyembunyikan pratinjau di aplikasi terbaru."
     override val screenshotBlockLocked = "Selalu aktif selama kunci aplikasi menyala."
@@ -89,4 +89,12 @@ object Id : Strings {
     override val hideAmounts = "Sembunyikan jumlah"
     override val hideAmountsText = "Layar utama dan widget menampilkan total hanya setelah diketuk."
     override val tapToShow = "Ketuk untuk menampilkan"
+    override val autoBackup = "Cadangan otomatis"
+    override val autoBackupOff = "Setiap minggu, cadangan terenkripsi di folder pilihanmu, mis. di kartu SD."
+    override fun autoBackupOn(last: String?) = "Setiap minggu" + (last?.let { " · terakhir $it" } ?: "")
+    override val autoBackupFailed = "Cadangan terakhir gagal. Ketuk di sini untuk memilih folder lagi."
+    override val autoBackupNotifTitle = "Cadangan otomatis gagal"
+    override val autoBackupNotifText = "Folder tidak dapat dijangkau. Buka Adebt → Lainnya dan pilih lagi."
+    override fun overdueNotif(name: String, amount: String) = "$name: $amount lewat jatuh tempo"
+    override val overdueNotifText = "Ada utang yang lewat jatuh tempo."; override val remindTomorrow = "Ingatkan besok"
 }

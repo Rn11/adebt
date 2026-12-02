@@ -8,5 +8,6 @@ class AdebtApplication : Application() {
         super.onCreate()
         Money.load(this)
         AppSettings.load(this)
+        Shortcuts.update(this)
     }
 }

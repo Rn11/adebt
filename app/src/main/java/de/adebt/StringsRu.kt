@@ -92,7 +92,7 @@ object Ru : Strings {
     override val currency = "Валюта"; override fun currencyAuto(code: String) = "Автоматически ($code)"
     override val currencyText = "Действует во всём приложении. Суммы не пересчитываются, меняется только отображение."
     override val language = "Язык"; override val languageAuto = "Автоматически"
-    override val reminders = "Напоминания"; override fun remindersAt(time: String) = "В день срока в $time"
+    override val reminders = "Напоминания"; override fun remindersAt(time: String) = "В день срока в $time, а если не оплачено — через 3 и 7 дней"
     override val screenshotBlock = "Запрет скриншотов"
     override val screenshotBlockText = "Запрещает скриншоты и скрывает превью в списке недавних приложений."
     override val screenshotBlockLocked = "Всегда включено, пока включена блокировка приложения."
@@ -100,4 +100,12 @@ object Ru : Strings {
     override val hideAmounts = "Скрывать суммы"
     override val hideAmountsText = "Главный экран и виджет показывают суммы только после нажатия."
     override val tapToShow = "Нажмите, чтобы показать"
+    override val autoBackup = "Автокопия"
+    override val autoBackupOff = "Каждую неделю зашифрованная копия в выбранную папку, например на SD-карту."
+    override fun autoBackupOn(last: String?) = "Каждую неделю" + (last?.let { " · последняя $it" } ?: "")
+    override val autoBackupFailed = "Последняя копия не удалась. Нажмите, чтобы снова выбрать папку."
+    override val autoBackupNotifTitle = "Автокопия не удалась"
+    override val autoBackupNotifText = "Папка недоступна. Откройте Adebt → Ещё и выберите её снова."
+    override fun overdueNotif(name: String, amount: String) = "$name: $amount просрочено"
+    override val overdueNotifText = "Есть просроченный долг."; override val remindTomorrow = "Напомнить завтра"
 }

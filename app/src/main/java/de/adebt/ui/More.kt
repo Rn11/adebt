@@ -35,6 +35,8 @@ import java.util.Currency
 import androidx.compose.ui.platform.LocalContext
 import de.adebt.data.PersonState
 import de.adebt.money
+import de.adebt.dateLabel
+import de.adebt.Shortcuts
 import java.time.LocalDate
 
 @Composable
@@ -49,6 +51,17 @@ fun MoreScreen(vm: MainViewModel, persons: List<String>, pad: PaddingValues, onA
         exportPw = null
     }
     val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { importUri = it }
+    // Automatic backup: password first, then the folder. With a password already set, only the folder.
+    val auto by vm.autoBackup.collectAsState()
+    var askAutoPw by remember { mutableStateOf(false) }
+    var autoPw by remember { mutableStateOf<CharArray?>(null) }
+    val folderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        val pw = autoPw
+        autoPw = null
+        if (uri == null) pw?.fill('\u0000')
+        else if (pw != null) vm.enableAutoBackup(uri, pw)
+        else vm.setAutoBackupFolder(uri)
+    }
 
     LazyColumn(
         Modifier.fillMaxSize(),
@@ -75,6 +88,37 @@ fun MoreScreen(vm: MainViewModel, persons: List<String>, pad: PaddingValues, onA
                     FilledTonalButton(onClick = { importer.launch(arrayOf("*/*")) }, Modifier.weight(1f), shape = RoundedCornerShape(14.dp)) {
                         Icon(Icons.Rounded.Restore, null); Spacer(Modifier.width(6.dp)); Text(L.load)
                     }
+                }
+                HorizontalDivider(Modifier.padding(vertical = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                        .clickable(enabled = auto.enabled) { runCatching { folderPicker.launch(null) } }
+                        .padding(vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        if (auto.enabled && auto.failed) Icons.Rounded.ErrorOutline else Icons.Rounded.Update, null,
+                        tint = if (auto.enabled && auto.failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(22.dp),
+                    )
+                    Spacer(Modifier.width(14.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(L.autoBackup, style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            when {
+                                !auto.enabled -> L.autoBackupOff
+                                auto.failed -> L.autoBackupFailed
+                                else -> L.autoBackupOn(auto.lastSuccess.takeIf { it > 0 }?.dateLabel())
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (auto.enabled && auto.failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Switch(
+                        checked = auto.enabled,
+                        onCheckedChange = { on -> if (on) askAutoPw = true else vm.disableAutoBackup() },
+                    )
                 }
             }
         }
@@ -161,6 +205,13 @@ fun MoreScreen(vm: MainViewModel, persons: List<String>, pad: PaddingValues, onA
         askExportPw = false; exportPw = pw
         exporter.launch("${L.backupFileName}-${LocalDate.now()}.adebt")
     }
+    if (askAutoPw) PasswordDialog(
+        L.encryptBackup, L.encryptBackupText, confirm = true,
+        onDismiss = { askAutoPw = false },
+    ) { pw ->
+        askAutoPw = false; autoPw = pw
+        if (runCatching { folderPicker.launch(null) }.isFailure) { pw.fill('\u0000'); autoPw = null }
+    }
     importUri?.let { uri ->
         PasswordDialog(
             L.loadBackup, L.loadBackupText, confirm = false,
@@ -243,7 +294,7 @@ private fun SettingsCard(vm: MainViewModel) {
     }
     if (pickLanguage) LanguageDialog(onDismiss = { pickLanguage = false }) { code ->
         pickLanguage = false
-        act?.let { AppSettings.setLanguage(it, code); Reminders.createChannel(it) }
+        act?.let { AppSettings.setLanguage(it, code); Reminders.createChannel(it); Shortcuts.update(it) }
         vm.refreshWidget()
     }
     if (pickCurrency) CurrencyDialog(

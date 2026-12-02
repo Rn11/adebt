@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.9.0
+- Automatic backup: under More → Backup, turn on "Automatic backup", choose a password and a folder once (for example on the SD card or a USB folder). Adebt then saves an encrypted backup there every week and keeps the last four. The files open with "Restore" like any other backup. Only a key derived from the password is stored, protected by the Android Keystore; if the folder can't be reached you get a notification.
+- App shortcut: long-press the Adebt icon and tap "New debt" to go straight to a new entry.
+- Overdue reminders: if a debt is still open after its due date, you are reminded again after 3 and after 7 days. Every reminder has a "Remind me tomorrow" button.
+
 ## 1.8.3
 - Entries can be edited again: tap an entry (on a person, in the archive or in the timeline) and choose "Edit" to change the person, amount, reason or due date. The change can be undone right away.
 - Moving the only entry of a person to someone else removes the now empty person.

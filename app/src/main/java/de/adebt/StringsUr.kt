@@ -81,7 +81,7 @@ object Ur : Strings {
     override val currency = "کرنسی"; override fun currencyAuto(code: String) = "خودکار ($code)"
     override val currencyText = "پوری ایپ پر لاگو۔ رقمیں تبدیل نہیں ہوتیں، صرف مختلف انداز میں دکھائی جاتی ہیں۔"
     override val language = "زبان"; override val languageAuto = "خودکار"
-    override val reminders = "یاد دہانیاں"; override fun remindersAt(time: String) = "ادائیگی کے دن $time"
+    override val reminders = "یاد دہانیاں"; override fun remindersAt(time: String) = "ادائیگی کے دن $time، اور باقی رہنے پر 3 اور 7 دن بعد دوبارہ"
     override val screenshotBlock = "اسکرین شاٹ روکیں"
     override val screenshotBlockText = "اسکرین شاٹس روکتا ہے اور حالیہ ایپس میں پیش منظر چھپاتا ہے۔"
     override val screenshotBlockLocked = "ایپ لاک آن ہونے تک ہمیشہ فعال۔"
@@ -89,4 +89,12 @@ object Ur : Strings {
     override val hideAmounts = "رقمیں چھپائیں"
     override val hideAmountsText = "ہوم اسکرین اور ویجیٹ ٹیپ کرنے پر ہی کل رقم دکھاتے ہیں۔"
     override val tapToShow = "دکھانے کے لیے ٹیپ کریں"
+    override val autoBackup = "خودکار بیک اپ"
+    override val autoBackupOff = "ہر ہفتے آپ کے منتخب فولڈر میں خفیہ کردہ بیک اپ، مثلاً SD کارڈ پر۔"
+    override fun autoBackupOn(last: String?) = "ہر ہفتے" + (last?.let { " · آخری $it" } ?: "")
+    override val autoBackupFailed = "آخری بیک اپ ناکام رہا۔ فولڈر دوبارہ منتخب کرنے کے لیے یہاں ٹیپ کریں۔"
+    override val autoBackupNotifTitle = "خودکار بیک اپ ناکام"
+    override val autoBackupNotifText = "فولڈر تک رسائی نہیں ہو سکی۔ Adebt ← مزید کھولیں اور اسے دوبارہ منتخب کریں۔"
+    override fun overdueNotif(name: String, amount: String) = "$name: $amount کی تاریخ گزر گئی"
+    override val overdueNotifText = "ایک قرض کی تاریخ گزر چکی ہے۔"; override val remindTomorrow = "کل یاد دلائیں"
 }

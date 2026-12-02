@@ -1,0 +1,3 @@
+- Automatic weekly backup (encrypted) into a folder you choose, e.g. on the SD card.
+- Long-press the app icon → "New debt".
+- Reminders again 3 and 7 days after the due date, plus a "Remind me tomorrow" button.

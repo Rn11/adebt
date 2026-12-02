@@ -18,4 +18,8 @@ class ManifestTest {
     @Test fun noInternetPermission() {
         assertTrue(!manifest.contains("android.permission.INTERNET"))
     }
+
+    @Test fun autoBackupReceiverIsDeclaredAndPrivate() {
+        assertTrue(manifest.contains("""<receiver android:name=".AutoBackupReceiver" android:exported="false" />"""))
+    }
 }

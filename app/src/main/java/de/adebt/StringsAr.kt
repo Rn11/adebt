@@ -82,7 +82,7 @@ object Ar : Strings {
     override val currency = "العملة"; override fun currencyAuto(code: String) = "تلقائي ($code)"
     override val currencyText = "تنطبق على التطبيق كله. لا تُحوَّل المبالغ، بل تُعرض بشكل مختلف فقط."
     override val language = "اللغة"; override val languageAuto = "تلقائي"
-    override val reminders = "التذكيرات"; override fun remindersAt(time: String) = "في يوم الاستحقاق الساعة $time"
+    override val reminders = "التذكيرات"; override fun remindersAt(time: String) = "في يوم الاستحقاق الساعة $time، ثم بعد 3 و7 أيام إن بقي مفتوحًا"
     override val screenshotBlock = "منع لقطات الشاشة"
     override val screenshotBlockText = "يمنع لقطات الشاشة ويخفي المعاينة في التطبيقات الأخيرة."
     override val screenshotBlockLocked = "مفعَّل دائمًا ما دام قفل التطبيق مفعَّلًا."
@@ -90,4 +90,12 @@ object Ar : Strings {
     override val hideAmounts = "إخفاء المبالغ"
     override val hideAmountsText = "تعرض الشاشة الرئيسية والأداة الإجماليات بعد النقر فقط."
     override val tapToShow = "انقر للإظهار"
+    override val autoBackup = "نسخ احتياطي تلقائي"
+    override val autoBackupOff = "نسخة احتياطية مشفّرة كل أسبوع في مجلد تختاره، مثل بطاقة SD."
+    override fun autoBackupOn(last: String?) = "كل أسبوع" + (last?.let { " · آخر نسخة $it" } ?: "")
+    override val autoBackupFailed = "فشلت آخر نسخة احتياطية. انقر هنا لاختيار المجلد من جديد."
+    override val autoBackupNotifTitle = "فشل النسخ الاحتياطي التلقائي"
+    override val autoBackupNotifText = "تعذّر الوصول إلى المجلد. افتح Adebt ← المزيد واختره من جديد."
+    override fun overdueNotif(name: String, amount: String) = "$name: $amount متأخر"
+    override val overdueNotifText = "هناك دين متأخر عن موعده."; override val remindTomorrow = "ذكّرني غدًا"
 }
