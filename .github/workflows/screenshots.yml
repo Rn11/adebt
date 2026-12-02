@@ -2,11 +2,18 @@ name: Screenshots
 
 # Renders the main screens in every app language (app/src/screenshotTest/.../ScreenshotTest.kt)
 # and uploads the PNGs as the "Adebt-screenshots" artifact. Start it from the Actions tab.
+# On pushes to main that change the app, the English screens are also committed to
+# docs/wiki/images so the wiki pictures stay current.
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'app/src/main/**'
+      - 'app/src/screenshotTest/**'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   screenshots:
@@ -27,3 +34,17 @@ jobs:
           path: |
             app/build/screenshots
             app/build/reports/tests
+      - name: Update wiki images (main only)
+        if: github.ref == 'refs/heads/main'
+        run: |
+          mkdir -p docs/wiki/images
+          for pair in 1-home:home 2-person:person 3-timeline:timeline 4-more:more 6-add:add; do
+            cp "app/build/screenshots/en-${pair%%:*}.png" "docs/wiki/images/${pair##*:}.png"
+          done
+          if [ -n "$(git status --porcelain docs/wiki/images)" ]; then
+            git config user.name Rn11
+            git config user.email 19436835+Rn11@users.noreply.github.com
+            git add docs/wiki/images
+            git commit -m "Update wiki screenshots"
+            git push
+          fi
