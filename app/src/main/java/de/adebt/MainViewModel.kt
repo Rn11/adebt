@@ -25,6 +25,9 @@ class MainViewModel internal constructor(private val app: Application, private v
             .flowOn(Dispatchers.Default)
             .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
+    // Declared before init: the coroutines started there use it, possibly before the rest of the constructor ran.
+    val autoBackup = MutableStateFlow(AutoBackup.status(app))
+
     init {
         // Alarms are lost on force-stop; re-register them whenever the app starts.
         viewModelScope.launch(Dispatchers.IO) { runCatching { Reminders.rescheduleAll(app) } }
@@ -184,7 +187,6 @@ class MainViewModel internal constructor(private val app: Application, private v
             .onFailure { emit(UiEvent(L.backupFailed(it.message))) }
     }
 
-    val autoBackup = MutableStateFlow(AutoBackup.status(app))
     private fun refreshAutoBackup() { autoBackup.value = AutoBackup.status(app) }
 
     /** Turns on the weekly backup into [folder] and writes the first one right away. */
