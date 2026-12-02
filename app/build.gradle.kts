@@ -17,12 +17,12 @@ android {
         applicationId = "de.adebt"
         minSdk = 26
         targetSdk = 35
-        versionCode = 20
-        versionName = "1.9.0"
+        versionCode = 21
+        versionName = "1.9.1"
     }
 
-    // Every ABI carries its own copy of the SQLCipher native library (4-6 MB
-    // each). CI builds one small APK per ABI plus a universal APK (all four),
+    // Every ABI carries its own copy of the SQLCipher native library (1-2 MB
+    // each since SQLCipher 4.17 uses libtomcrypt instead of OpenSSL). CI builds one small APK per ABI plus a universal APK (all four),
     // enabled with -Padebt.abiSplits=true. Without the flag (local and F-Droid
     // builds) a single universal APK is produced, as before.
     splits {
@@ -84,6 +84,7 @@ android {
             "/META-INF/*.version",
             "/kotlin/**",
             "DebugProbesKt.bin",
+            "kotlin-tooling-metadata.json",
         )
         // Keep native libs uncompressed and page-aligned in the APK, so Android
         // loads them in place instead of extracting a second copy on install.
@@ -106,7 +107,9 @@ dependencies {
     implementation("androidx.room:room-runtime:2.6.1")
     implementation("androidx.room:room-ktx:2.6.1")
     ksp("androidx.room:room-compiler:2.6.1")
-    implementation("net.zetetic:sqlcipher-android:4.6.1@aar")
+    // 4.17.0: libtomcrypt instead of OpenSSL, 2-4 MB smaller per ABI. Newer
+    // versions need androidx.sqlite 2.7 and Kotlin 2.2; 4.17 works with Room 2.6.
+    implementation("net.zetetic:sqlcipher-android:4.17.0@aar")
     implementation("androidx.sqlite:sqlite:2.4.0")
 
     testImplementation("junit:junit:4.13.2")
