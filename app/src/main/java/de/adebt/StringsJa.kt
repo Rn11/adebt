@@ -81,7 +81,7 @@ object Ja : Strings {
     override val currency = "通貨"; override fun currencyAuto(code: String) = "自動（$code）"
     override val currencyText = "アプリ全体に適用されます。金額は換算されず、表示だけが変わります。"
     override val language = "言語"; override val languageAuto = "自動"
-    override val reminders = "リマインダー"; override fun remindersAt(time: String) = "期限日の $time"
+    override val reminders = "リマインダー"; override fun remindersAt(time: String) = "期限日の $time、未払いなら 3 日後と 7 日後にも"
     override val screenshotBlock = "スクリーンショットを禁止"
     override val screenshotBlockText = "スクリーンショットを防ぎ、最近使ったアプリのプレビューを隠します。"
     override val screenshotBlockLocked = "アプリのロックがオンの間は常に有効です。"
@@ -89,4 +89,12 @@ object Ja : Strings {
     override val hideAmounts = "金額を隠す"
     override val hideAmountsText = "ホーム画面とウィジェットはタップするまで合計を表示しません。"
     override val tapToShow = "タップして表示"
+    override val autoBackup = "自動バックアップ"
+    override val autoBackupOff = "毎週、選んだフォルダー（SD カードなど）に暗号化したバックアップを保存します。"
+    override fun autoBackupOn(last: String?) = "毎週" + (last?.let { " · 前回 $it" } ?: "")
+    override val autoBackupFailed = "前回のバックアップに失敗しました。ここをタップしてフォルダーを選び直してください。"
+    override val autoBackupNotifTitle = "自動バックアップに失敗しました"
+    override val autoBackupNotifText = "フォルダーにアクセスできません。Adebt →「その他」で選び直してください。"
+    override fun overdueNotif(name: String, amount: String) = "$name：$amount 期限切れ"
+    override val overdueNotifText = "期限を過ぎた貸しがあります。"; override val remindTomorrow = "明日もう一度"
 }

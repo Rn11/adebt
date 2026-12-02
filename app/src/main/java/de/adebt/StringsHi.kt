@@ -81,7 +81,7 @@ object Hi : Strings {
     override val currency = "मुद्रा"; override fun currencyAuto(code: String) = "स्वचालित ($code)"
     override val currencyText = "पूरे ऐप पर लागू। राशियाँ बदली नहीं जातीं, सिर्फ़ अलग तरह से दिखती हैं।"
     override val language = "भाषा"; override val languageAuto = "स्वचालित"
-    override val reminders = "रिमाइंडर"; override fun remindersAt(time: String) = "देय तिथि पर $time"
+    override val reminders = "रिमाइंडर"; override fun remindersAt(time: String) = "देय तिथि पर $time, बकाया रहने पर 3 और 7 दिन बाद फिर से"
     override val screenshotBlock = "स्क्रीनशॉट रोकें"
     override val screenshotBlockText = "स्क्रीनशॉट रोकता है और हाल के ऐप्स में प्रीव्यू छिपाता है।"
     override val screenshotBlockLocked = "ऐप लॉक चालू रहने तक हमेशा सक्रिय।"
@@ -89,4 +89,12 @@ object Hi : Strings {
     override val hideAmounts = "राशियाँ छिपाएँ"
     override val hideAmountsText = "होम स्क्रीन और विजेट टैप करने पर ही कुल राशि दिखाते हैं।"
     override val tapToShow = "दिखाने के लिए टैप करें"
+    override val autoBackup = "अपने आप बैकअप"
+    override val autoBackupOff = "हर हफ़्ते आपके चुने फ़ोल्डर में एन्क्रिप्टेड बैकअप, जैसे SD कार्ड पर।"
+    override fun autoBackupOn(last: String?) = "हर हफ़्ते" + (last?.let { " · पिछला $it" } ?: "")
+    override val autoBackupFailed = "पिछला बैकअप विफल रहा। फ़ोल्डर फिर से चुनने के लिए यहाँ टैप करें।"
+    override val autoBackupNotifTitle = "अपने आप बैकअप विफल"
+    override val autoBackupNotifText = "फ़ोल्डर तक पहुँच नहीं हो पाई। Adebt → और खोलें और उसे फिर से चुनें।"
+    override fun overdueNotif(name: String, amount: String) = "$name: $amount बकाया तिथि बीत गई"
+    override val overdueNotifText = "एक कर्ज़ की देय तिथि बीत गई है।"; override val remindTomorrow = "कल याद दिलाएँ"
 }

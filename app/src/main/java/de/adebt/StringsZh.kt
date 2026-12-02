@@ -81,7 +81,7 @@ object Zh : Strings {
     override val currency = "货币"; override fun currencyAuto(code: String) = "自动（$code）"
     override val currencyText = "适用于整个应用。金额不会换算，只是显示方式不同。"
     override val language = "语言"; override val languageAuto = "自动"
-    override val reminders = "提醒"; override fun remindersAt(time: String) = "到期当天 $time"
+    override val reminders = "提醒"; override fun remindersAt(time: String) = "到期当天 $time，未还清则在 3 天和 7 天后再次提醒"
     override val screenshotBlock = "禁止截屏"
     override val screenshotBlockText = "禁止截屏，并在“最近使用的应用”中隐藏预览。"
     override val screenshotBlockLocked = "开启应用锁时始终有效。"
@@ -89,4 +89,12 @@ object Zh : Strings {
     override val hideAmounts = "隐藏金额"
     override val hideAmountsText = "主屏幕和小部件在点按后才显示总额。"
     override val tapToShow = "点按显示"
+    override val autoBackup = "自动备份"
+    override val autoBackupOff = "每周将加密备份保存到你选择的文件夹，例如 SD 卡。"
+    override fun autoBackupOn(last: String?) = "每周" + (last?.let { " · 上次 $it" } ?: "")
+    override val autoBackupFailed = "上次备份失败。点按此处重新选择文件夹。"
+    override val autoBackupNotifTitle = "自动备份失败"
+    override val autoBackupNotifText = "无法访问该文件夹。请打开 Adebt → 更多，重新选择。"
+    override fun overdueNotif(name: String, amount: String) = "$name：$amount 已逾期"
+    override val overdueNotifText = "有一笔欠款已逾期。"; override val remindTomorrow = "明天提醒我"
 }

@@ -25,8 +25,9 @@ app/src/main/java/de/adebt/
   data/Db.kt          Room entities (Person, Debt, Payment), DAO, SQLCipher setup
   data/Logic.kt       pure functions: FIFO payment allocation, totals, timeline, quick-add templates
   Nfc.kt              read/write NFC tags, scan cooldown and undo
-  Reminders.kt        due-date notifications (AlarmManager), boot receiver
+  Reminders.kt        due-date notifications (AlarmManager; follow-ups after 3/7 days, "remind me tomorrow"), boot receiver
   Backup.kt           password-encrypted backup file (export/import with validation)
+  AutoBackup.kt       optional weekly backup into a SAF folder (derived key wrapped by the Keystore)
   AppLock.kt          app lock state (process memory only, so a killed app comes back locked)
   Widget.kt           home screen widget (TotalWidget)
   Prefs.kt            small settings ("adebt_settings" SharedPreferences)

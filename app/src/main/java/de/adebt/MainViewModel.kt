@@ -27,6 +27,8 @@ class MainViewModel internal constructor(private val app: Application, private v
     init {
         // Alarms are lost on force-stop; re-register them whenever the app starts.
         viewModelScope.launch(Dispatchers.IO) { runCatching { Reminders.rescheduleAll(app) } }
+        // Weekly automatic backup: catch up if a week has passed, and re-plan the alarm.
+        viewModelScope.launch(Dispatchers.IO) { runCatching { AutoBackup.runIfDue(app) }; refreshAutoBackup() }
         // Keep the optional home screen widget in sync with the data.
         viewModelScope.launch(Dispatchers.Default) {
             states.filterNotNull().collect { runCatching { Widgets.push(app, it) } }
@@ -149,6 +151,28 @@ class MainViewModel internal constructor(private val app: Application, private v
             .also { pw.fill('\u0000') }
             .onSuccess { emit(UiEvent(L.backupSaved)) }
             .onFailure { emit(UiEvent(L.backupFailed(it.message))) }
+    }
+
+    val autoBackup = MutableStateFlow(AutoBackup.status(app))
+    private fun refreshAutoBackup() { autoBackup.value = AutoBackup.status(app) }
+
+    /** Turns on the weekly backup into [folder] and writes the first one right away. */
+    fun enableAutoBackup(folder: Uri, pw: CharArray): Unit = launch {
+        val ok = runCatching { AutoBackup.enable(app, folder, pw) }.also { pw.fill('\u0000') }.isSuccess
+        val written = ok && AutoBackup.run(app)
+        refreshAutoBackup()
+        emit(UiEvent(if (written) L.backupSaved else L.backupFailed(null)))
+    }
+
+    fun setAutoBackupFolder(folder: Uri): Unit = launch {
+        val written = runCatching { AutoBackup.setFolder(app, folder) }.isSuccess && AutoBackup.run(app)
+        refreshAutoBackup()
+        emit(UiEvent(if (written) L.backupSaved else L.backupFailed(null)))
+    }
+
+    fun disableAutoBackup() {
+        AutoBackup.disable(app)
+        refreshAutoBackup()
     }
 
     fun importBackup(uri: Uri, pw: CharArray): Unit = launch {

@@ -6,6 +6,9 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ShortcutInfo
+import android.content.pm.ShortcutManager
+import android.graphics.drawable.Icon
 import android.widget.RemoteViews
 import de.adebt.data.AppDb
 import de.adebt.data.PersonState
@@ -53,5 +56,22 @@ object Widgets {
         v.setOnClickPendingIntent(R.id.w_root, PendingIntent.getActivity(c, 1, openApp, flags))
         v.setOnClickPendingIntent(R.id.w_add, PendingIntent.getActivity(c, 2, add, flags))
         AppWidgetManager.getInstance(c).updateAppWidget(ids, v)
+    }
+}
+
+/** "New debt" in the menu that opens when the app icon is long-pressed. */
+object Shortcuts {
+    fun update(c: Context) {
+        runCatching {
+            val add = Intent(c, MainActivity::class.java).setAction(Widgets.ACTION_ADD)
+            val s = ShortcutInfo.Builder(c, "add")
+                .setShortLabel(L.newDebt)
+                .setLongLabel(L.newDebt)
+                .setIcon(Icon.createWithResource(c, R.drawable.ic_shortcut_add))
+                .setIntent(add)
+                .build()
+            // Dynamic (not static XML) so the label follows the language chosen in the app.
+            c.getSystemService(ShortcutManager::class.java)?.dynamicShortcuts = listOf(s)
+        }
     }
 }

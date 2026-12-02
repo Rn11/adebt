@@ -80,6 +80,9 @@ interface Strings {
     val reminders: String; fun remindersAt(time: String): String
     val hideAmounts: String; val hideAmountsText: String; val tapToShow: String
     val screenshotBlock: String; val screenshotBlockText: String; val screenshotBlockLocked: String; val viaNfc: String
+    val autoBackup: String; val autoBackupOff: String; fun autoBackupOn(last: String?): String; val autoBackupFailed: String
+    val autoBackupNotifTitle: String; val autoBackupNotifText: String
+    fun overdueNotif(name: String, amount: String): String; val overdueNotifText: String; val remindTomorrow: String
 }
 
 object De : Strings {
@@ -163,7 +166,7 @@ object De : Strings {
     override val currency = "Währung"; override fun currencyAuto(code: String) = "Automatisch ($code)"
     override val currencyText = "Gilt für die ganze App. Beträge werden nicht umgerechnet, nur anders angezeigt."
     override val language = "Sprache"; override val languageAuto = "Automatisch"
-    override val reminders = "Erinnerungen"; override fun remindersAt(time: String) = "Am Fälligkeitstag um $time"
+    override val reminders = "Erinnerungen"; override fun remindersAt(time: String) = "Am Fälligkeitstag um $time, falls offen erneut nach 3 und 7 Tagen"
     override val screenshotBlock = "Screenshot-Sperre"
     override val screenshotBlockText = "Verhindert Screenshots und verbirgt die Vorschau unter „Letzte Apps“."
     override val screenshotBlockLocked = "Immer aktiv, solange die App-Sperre an ist."
@@ -171,6 +174,14 @@ object De : Strings {
     override val hideAmounts = "Beträge verbergen"
     override val hideAmountsText = "Startseite und Widget zeigen Summen erst nach Antippen."
     override val tapToShow = "Tippen zum Anzeigen"
+    override val autoBackup = "Automatisch sichern"
+    override val autoBackupOff = "Jede Woche eine verschlüsselte Sicherung in einen Ordner deiner Wahl, z. B. auf der SD-Karte."
+    override fun autoBackupOn(last: String?) = "Jede Woche" + (last?.let { " · zuletzt $it" } ?: "")
+    override val autoBackupFailed = "Letzte Sicherung fehlgeschlagen. Tippe hier, um den Ordner neu zu wählen."
+    override val autoBackupNotifTitle = "Automatische Sicherung fehlgeschlagen"
+    override val autoBackupNotifText = "Der Ordner ist nicht erreichbar. Öffne Adebt → Mehr und wähle ihn neu."
+    override fun overdueNotif(name: String, amount: String) = "$name: $amount überfällig"
+    override val overdueNotifText = "Eine Schuld ist überfällig."; override val remindTomorrow = "Morgen erinnern"
 }
 
 object En : Strings {
@@ -254,7 +265,7 @@ object En : Strings {
     override val currency = "Currency"; override fun currencyAuto(code: String) = "Automatic ($code)"
     override val currencyText = "Used across the whole app. Amounts are not converted, only shown differently."
     override val language = "Language"; override val languageAuto = "Automatic"
-    override val reminders = "Reminders"; override fun remindersAt(time: String) = "On the due date at $time"
+    override val reminders = "Reminders"; override fun remindersAt(time: String) = "On the due date at $time, and after 3 and 7 days if still open"
     override val screenshotBlock = "Block screenshots"
     override val screenshotBlockText = "Prevents screenshots and hides the preview in recent apps."
     override val screenshotBlockLocked = "Always on while the app lock is on."
@@ -262,4 +273,12 @@ object En : Strings {
     override val hideAmounts = "Hide amounts"
     override val hideAmountsText = "Home screen and widget show totals only after a tap."
     override val tapToShow = "Tap to show"
+    override val autoBackup = "Automatic backup"
+    override val autoBackupOff = "An encrypted backup every week in a folder of your choice, e.g. on the SD card."
+    override fun autoBackupOn(last: String?) = "Every week" + (last?.let { " · last $it" } ?: "")
+    override val autoBackupFailed = "Last backup failed. Tap here to choose the folder again."
+    override val autoBackupNotifTitle = "Automatic backup failed"
+    override val autoBackupNotifText = "The folder can't be reached. Open Adebt → More and choose it again."
+    override fun overdueNotif(name: String, amount: String) = "$name: $amount overdue"
+    override val overdueNotifText = "A debt is overdue."; override val remindTomorrow = "Remind me tomorrow"
 }
