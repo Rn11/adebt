@@ -18,4 +18,12 @@ ECC's hooks, MCP configs, install scripts and web/backend content were left out 
 | `commands/kotlin-review.md` | `/kotlin-review`: review the current diff with the reviewer agent |
 | `commands/kotlin-test.md` | `/kotlin-test`: test-first workflow for logic in `data/Logic.kt`, `Format.kt`, `Nfc.kt`, `Backup.kt` |
 | `commands/kotlin-build.md` | `/kotlin-build`: build, run unit tests, fix errors (locally or via CI) |
-| `settings.json` | Allows the usual Gradle and git read commands, blocks reading signing keys |
+| `settings.json` | Allows the usual Gradle and git read commands, blocks reading signing keys, turns off the `ecc` plugins for this repo |
+
+## ECC plugins
+
+This repo does not use the ECC plugin. Everything it needs from ECC lives in this folder, so it works the same
+on every machine and in the cloud. `settings.json` sets `ecc@ecc` and `ecc@ecc-kore` to `false` in `enabledPlugins`,
+so a plugin that is enabled globally (user scope) on a developer machine does not load its skills, agents or hooks here.
+Project settings override user settings, and nothing in this folder affects other repositories.
+Personal overrides go into `.claude/settings.local.json`, which is git-ignored.
