@@ -97,4 +97,10 @@ object Zh : Strings {
     override val autoBackupNotifText = "无法访问该文件夹。请打开 Adebt → 更多，重新选择。"
     override fun overdueNotif(name: String, amount: String) = "$name：$amount 已逾期"
     override val overdueNotifText = "有一笔欠款已逾期。"; override val remindTomorrow = "明天提醒我"
+    override val searchNames = "搜索姓名"; override val noMatch = "未找到"
+    override val shareImage = "以图片分享"; override val imageOpenItems = "未结项目"; override val imagePayments = "还款"
+    override fun imageAsOf(d: String) = "截至 $d"; override fun imageMore(n: Int) = "另有 ${n.num()} 项"
+    override val repeatMonthly = "每月重复"; override fun repeatsOn(day: String) = "每月 $day 日"
+    override val stopRepeat = "停止"; override val repeatStopped = "已停止重复"; override val monthly = "每月"
+    override val profilePicture = "头像"
 }

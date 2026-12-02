@@ -9,10 +9,12 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.Nfc
+import androidx.compose.material.icons.rounded.*
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import de.adebt.data.PERSON_ICONS
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -104,18 +106,62 @@ fun SoftProgress(progress: Float, modifier: Modifier = Modifier, color: Color = 
     }
 }
 
+/**
+ * Built-in pictograms a person can get as profile picture (index + 1 is stored in Person.icon).
+ * Vector icons from the icon set the app already uses, so they add next to nothing to the APK.
+ * Only append: the position is what the database stores.
+ */
+val PersonIcons: List<ImageVector> = listOf(
+    Icons.Rounded.Face, Icons.Rounded.Mood, Icons.Rounded.EmojiEmotions, Icons.Rounded.ChildCare,
+    Icons.Rounded.Pets, Icons.Rounded.Favorite, Icons.Rounded.Star, Icons.Rounded.Home,
+    Icons.Rounded.Work, Icons.Rounded.School, Icons.Rounded.SportsSoccer, Icons.Rounded.SportsEsports,
+    Icons.Rounded.MusicNote, Icons.Rounded.LocalCafe, Icons.Rounded.LocalPizza, Icons.Rounded.LocalBar,
+    Icons.Rounded.DirectionsCar, Icons.Rounded.DirectionsBike, Icons.Rounded.Flight, Icons.Rounded.BeachAccess,
+    Icons.Rounded.LocalFlorist, Icons.Rounded.Palette, Icons.Rounded.CameraAlt, Icons.Rounded.Bolt,
+).also { check(it.size == PERSON_ICONS) }
+
 @Composable
-fun Avatar(name: String, color: Color, size: Dp = 44.dp) {
+fun Avatar(name: String, color: Color, size: Dp = 44.dp, icon: Int = 0) {
     Box(
         Modifier.size(size).clip(CircleShape)
             .background(Brush.linearGradient(listOf(color.copy(alpha = 0.95f), color.copy(alpha = 0.65f)))),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
+        val vector = PersonIcons.getOrNull(icon - 1)
+        if (vector != null) Icon(vector, null, tint = Color.White, modifier = Modifier.size(size * 0.55f))
+        else Text(
             name.trim().take(1).uppercase(), color = Color.White, fontWeight = FontWeight.SemiBold,
             style = if (size > 50.dp) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleMedium,
         )
     }
+}
+
+/** Grid of the pictograms plus "initial" (0). */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun IconPickerDialog(name: String, color: Color, current: Int, onDismiss: () -> Unit, onPick: (Int) -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(L.profilePicture) },
+        text = {
+            FlowRow(
+                Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                (0..PERSON_ICONS).forEach { i ->
+                    Box(
+                        Modifier.size(56.dp).clip(CircleShape)
+                            .border(if (i == current) 3.dp else 0.dp, if (i == current) MaterialTheme.colorScheme.primary else Color.Transparent, CircleShape)
+                            .clickable { onPick(i); onDismiss() }
+                            .padding(4.dp),
+                        contentAlignment = Alignment.Center,
+                    ) { Avatar(name, color, 48.dp, i) }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(L.close) } },
+    )
 }
 
 /** Cumulative step line; [points] normalized to 0..1. Draws itself from left to right. */
@@ -236,8 +282,12 @@ fun PillTabs(tabs: List<String>, selected: Int, onSelect: (Int) -> Unit, modifie
 
 /** Small subtitle line; entries booked by NFC get a discreet NFC icon in front. */
 @Composable
-fun SubLine(text: String, nfc: Boolean, color: Color) {
+fun SubLine(text: String, nfc: Boolean, color: Color, monthly: Boolean = false) {
     Row(verticalAlignment = Alignment.CenterVertically) {
+        if (monthly) {
+            Icon(Icons.Rounded.Repeat, L.monthly, Modifier.size(14.dp), tint = color)
+            Spacer(Modifier.width(4.dp))
+        }
         if (nfc) {
             Icon(Icons.Rounded.Nfc, L.viaNfc, Modifier.size(14.dp), tint = color)
             Spacer(Modifier.width(4.dp))

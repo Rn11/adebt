@@ -108,4 +108,10 @@ object Ru : Strings {
     override val autoBackupNotifText = "Папка недоступна. Откройте Adebt → Ещё и выберите её снова."
     override fun overdueNotif(name: String, amount: String) = "$name: $amount просрочено"
     override val overdueNotifText = "Есть просроченный долг."; override val remindTomorrow = "Напомнить завтра"
+    override val searchNames = "Поиск по имени"; override val noMatch = "Никого не найдено"
+    override val shareImage = "Поделиться картинкой"; override val imageOpenItems = "Открытые позиции"; override val imagePayments = "Платежи"
+    override fun imageAsOf(d: String) = "На $d"; override fun imageMore(n: Int) = "+ ещё ${n.num()}"
+    override val repeatMonthly = "Повторять каждый месяц"; override fun repeatsOn(day: String) = "Каждый месяц $day-го числа"
+    override val stopRepeat = "Остановить"; override val repeatStopped = "Повтор остановлен"; override val monthly = "Ежемесячно"
+    override val profilePicture = "Аватар"
 }

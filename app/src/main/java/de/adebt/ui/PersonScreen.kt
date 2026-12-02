@@ -36,6 +36,10 @@ import de.adebt.data.PersonState
 import de.adebt.data.templates
 import de.adebt.data.timelineOf
 import de.adebt.data.viaNfc
+import de.adebt.data.series
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.graphics.toArgb
+import kotlinx.coroutines.launch
 import android.content.Context
 import android.content.Intent
 
@@ -52,6 +56,9 @@ fun PersonScreen(state: PersonState?, loaded: Boolean, vm: MainViewModel, pad: P
     var nfc by remember { mutableStateOf(false) }
     var rename by remember { mutableStateOf(false) }
     var deletePerson by remember { mutableStateOf(false) }
+    var pickIcon by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val shareImage: () -> Unit = { scope.launch { ShareImage.share(ctx, state, color.toArgb()) } }
     var showSettled by rememberSaveable { mutableStateOf(false) }
     val haptic = LocalHapticFeedback.current
     val ctx = LocalContext.current
@@ -70,7 +77,9 @@ fun PersonScreen(state: PersonState?, loaded: Boolean, vm: MainViewModel, pad: P
                     IconButton(onClick = { menu = true }) { Icon(Icons.Rounded.MoreVert, L.more) }
                     DropdownMenu(menu, { menu = false }, shape = RoundedCornerShape(16.dp)) {
                         DropdownMenuItem(text = { Text(L.rename) }, leadingIcon = { Icon(Icons.Rounded.Edit, null) }, onClick = { menu = false; rename = true })
+                        DropdownMenuItem(text = { Text(L.profilePicture) }, leadingIcon = { Icon(Icons.Rounded.Face, null) }, onClick = { menu = false; pickIcon = true })
                         DropdownMenuItem(text = { Text(L.shareVia) }, leadingIcon = { Icon(Icons.Rounded.Share, null) }, enabled = state.open > 0, onClick = { menu = false; shareReminder(ctx, state) })
+                        DropdownMenuItem(text = { Text(L.shareImage) }, leadingIcon = { Icon(Icons.Rounded.Image, null) }, enabled = state.open > 0, onClick = { menu = false; shareImage() })
                         DropdownMenuItem(text = { Text(L.writeTag) }, leadingIcon = { Icon(Icons.Rounded.Nfc, null) }, onClick = { menu = false; nfc = true })
                         DropdownMenuItem(text = { Text(L.deletePerson) }, leadingIcon = { Icon(Icons.Rounded.Delete, null) }, onClick = { menu = false; deletePerson = true })
                     }
@@ -79,7 +88,9 @@ fun PersonScreen(state: PersonState?, loaded: Boolean, vm: MainViewModel, pad: P
         }
         item(key = "head") {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                Avatar(state.person.name, color, 68.dp)
+                Box(Modifier.clip(CircleShape).clickable(onClickLabel = L.profilePicture) { pickIcon = true }) {
+                    Avatar(state.person.name, color, 68.dp, state.person.icon)
+                }
                 Spacer(Modifier.height(10.dp))
                 Text(state.person.name, style = MaterialTheme.typography.titleLarge)
                 Spacer(Modifier.height(6.dp))
@@ -120,14 +131,36 @@ fun PersonScreen(state: PersonState?, loaded: Boolean, vm: MainViewModel, pad: P
                     }
                     Spacer(Modifier.height(4.dp))
                 }
-                Row(horizontalArrangement = Arrangement.Center) {
+                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
                     TextButton(onClick = { shareReminder(ctx, state) }, enabled = state.open > 0) {
                         Icon(Icons.Rounded.Share, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(L.remind)
+                    }
+                    TextButton(onClick = shareImage, enabled = state.open > 0) {
+                        Icon(Icons.Rounded.Image, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(L.shareImage)
                     }
                     TextButton(onClick = { nfc = true }) {
                         Icon(Icons.Rounded.Nfc, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(L.writeTag)
                     }
                 }
+                // Monthly series of this person, each with a way to end it.
+                state.series.forEach { d ->
+                    Spacer(Modifier.height(8.dp))
+                    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
+                        Row(Modifier.padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Rounded.Repeat, L.monthly, Modifier.size(20.dp), tint = color)
+                            Spacer(Modifier.width(12.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    d.amount.money().isolated() + (d.reason?.let { " · ${it.isolated()}" } ?: ""),
+                                    style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                )
+                                Text(L.repeatsOn(d.repeatDay.num()), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            TextButton(onClick = { vm.stopRepeat(d) }) { Text(L.stopRepeat) }
+                        }
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
                 PillTabs(listOf(L.tabOpen, L.tabReview, L.tabHistory), tab, { tab = it })
             }
         }
@@ -161,6 +194,7 @@ fun PersonScreen(state: PersonState?, loaded: Boolean, vm: MainViewModel, pad: P
 
     if (pay) PaymentDialog(state.open, { pay = false }) { vm.addPayment(state.person.id, it); pay = false }
     if (nfc) NfcWriteDialog(state.person.name) { nfc = false }
+    if (pickIcon) IconPickerDialog(state.person.name, color, state.person.icon, { pickIcon = false }) { vm.setIcon(state.person, it) }
     if (rename) RenameDialog(state.person.name, { rename = false }) { vm.renamePerson(state.person, it) }
     if (deletePerson) ConfirmDialog(
         L.deletePersonQ(state.person.name), L.deletePersonText, L.delete,
@@ -192,7 +226,7 @@ fun DebtRow(d: DebtState, color: Color, modifier: Modifier = Modifier, showPerso
                     if (d.settled) append(" · " + L.doneOn(d.settledAt!!.dateLabel()))
                     else if (due != null) append(" · ${dueLabel(due)}")
                 }
-                SubLine(sub, d.debt.viaNfc, if (!d.settled && due != null && isOverdue(due)) cs.error else cs.onSurfaceVariant)
+                SubLine(sub, d.debt.viaNfc, if (!d.settled && due != null && isOverdue(due)) cs.error else cs.onSurfaceVariant, monthly = d.debt.repeatDay > 0)
                 if (!d.settled && d.paid > 0) {
                     Spacer(Modifier.height(8.dp))
                     SoftProgress(d.paid.toFloat() / d.debt.amount, Modifier.padding(end = 12.dp), color = color, height = 4.dp)

@@ -25,7 +25,12 @@ data class Person(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
     val createdAt: Long,
+    /** Profile picture: 0 = the name's initial, 1..[PERSON_ICONS] = one of the built-in pictograms. */
+    @ColumnInfo(defaultValue = "0") val icon: Int = 0,
 )
+
+/** Number of built-in pictograms a person can get as profile picture (see ui/Components.kt). */
+const val PERSON_ICONS = 24
 
 /** A single debt. Amounts in cents. [dueAt] = UTC midnight of the due date. */
 @Entity(tableName = "debt", indices = [Index("personId")])
@@ -39,6 +44,11 @@ data class Debt(
     val manualSettledAt: Long? = null,
     /** How the entry was made: [SOURCE_MANUAL] or [SOURCE_NFC]. */
     @ColumnInfo(defaultValue = "0") val source: Int = SOURCE_MANUAL,
+    /**
+     * 1..31: this entry is the newest of a monthly series and is copied again on that day of
+     * the next month (see `dueRepeats` in Logic.kt). 0: no repetition.
+     */
+    @ColumnInfo(defaultValue = "0") val repeatDay: Int = 0,
 ) {
     companion object {
         const val SOURCE_MANUAL = 0
@@ -93,6 +103,20 @@ interface AdebtDao {
     @Transaction
     suspend fun deletePerson(id: Long) { deletePaymentsOf(id); deleteDebtsOf(id); deletePersonRow(id) }
 
+    /**
+     * Books all monthly repetitions that are due at [now]. One transaction, so a series is never
+     * copied twice. Returns the new entries with their ids (for reminders).
+     */
+    @Transaction
+    suspend fun applyRepeats(now: Long, zone: java.time.ZoneId): List<Debt> {
+        val out = ArrayList<Debt>()
+        for ((old, copies) in dueRepeats(allDebts(), now, zone)) {
+            updateDebt(old.copy(repeatDay = 0))
+            copies.forEach { out += it.copy(id = insertDebt(it)) }
+        }
+        return out
+    }
+
     @Transaction
     suspend fun replaceAll(p: List<Person>, d: List<Debt>, pay: List<Payment>) {
         clearPayments(); clearDebts(); clearPersons()
@@ -100,7 +124,7 @@ interface AdebtDao {
     }
 }
 
-@Database(entities = [Person::class, Debt::class, Payment::class], version = 2, exportSchema = false)
+@Database(entities = [Person::class, Debt::class, Payment::class], version = 3, exportSchema = false)
 abstract class AppDb : RoomDatabase() {
     abstract fun dao(): AdebtDao
 
@@ -113,15 +137,31 @@ abstract class AppDb : RoomDatabase() {
         private fun build(c: Context): AppDb =
             Room.databaseBuilder(c, AppDb::class.java, DbKey.DB_NAME)
                 .openHelperFactory(LazyCipherFactory(c))
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                 .build()
 
         /** 1 -> 2: debts remember whether they were booked by NFC. Existing entries count as manual. */
         val MIGRATION_1_2 = object : Migration(1, 2) {
             override fun migrate(db: SupportSQLiteDatabase) {
-                db.execSQL("ALTER TABLE debt ADD COLUMN source INTEGER NOT NULL DEFAULT 0")
+                db.execSQL(SQL_1_2)
             }
         }
+
+        /**
+         * 2 -> 3: monthly repetition of debts (0 = off) and a pictogram per person (0 = initial).
+         * Existing data keeps its behaviour and look.
+         */
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                SQL_2_3.forEach { db.execSQL(it) }
+            }
+        }
+
+        internal const val SQL_1_2 = "ALTER TABLE debt ADD COLUMN source INTEGER NOT NULL DEFAULT 0"
+        internal val SQL_2_3 = listOf(
+            "ALTER TABLE debt ADD COLUMN repeatDay INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE person ADD COLUMN icon INTEGER NOT NULL DEFAULT 0",
+        )
     }
 }
 

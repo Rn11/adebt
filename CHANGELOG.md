@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.10.0
+- Search: from six persons on, the home screen shows a search field for names.
+- Share as image: on a person's page, "Share as image" creates a clear picture of all open items, the payments since then and the open total, and opens the Android share sheet (messenger, mail …). Next to the existing text reminder; nothing goes online.
+- Monthly debts: the new-debt sheet has a switch "Repeat every month" (off by default). The entry is then booked again on the same day every month (on the last day in shorter months). The person's page lists running series with a "Stop" button; the switch is also in the edit sheet.
+- Profile pictures: tap a person's picture (or "Profile picture" in the ⋮ menu) to choose one of 24 pictograms instead of the initial.
+- Database version 3 with a migration (existing data is kept); backups include the new fields and older backups still load.
+
 ## 1.9.1
 - Much smaller app: the encryption library (SQLCipher 4.17) now uses libtomcrypt instead of OpenSSL. The APK for arm64 phones shrinks from 7.2 MB to 3.5 MB, for older 32-bit phones from 5.4 MB to 2.4 MB, and the universal Adebt.apk from 23.1 MB to 9.1 MB. Installed size shrinks the same way.
 - Faster start, especially on old phones: the database key is a random 256-bit key, so the slow password stretching (PBKDF2, 256,000 rounds) on every database connection is skipped. Existing data is re-encrypted once with the same key on the first start; encryption strength is unchanged.

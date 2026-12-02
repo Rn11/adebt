@@ -97,4 +97,10 @@ object Id : Strings {
     override val autoBackupNotifText = "Folder tidak dapat dijangkau. Buka Adebt → Lainnya dan pilih lagi."
     override fun overdueNotif(name: String, amount: String) = "$name: $amount lewat jatuh tempo"
     override val overdueNotifText = "Ada utang yang lewat jatuh tempo."; override val remindTomorrow = "Ingatkan besok"
+    override val searchNames = "Cari nama"; override val noMatch = "Tidak ada yang ditemukan"
+    override val shareImage = "Bagikan sebagai gambar"; override val imageOpenItems = "Utang terbuka"; override val imagePayments = "Pembayaran"
+    override fun imageAsOf(d: String) = "Per $d"; override fun imageMore(n: Int) = "+ ${n.num()} lagi"
+    override val repeatMonthly = "Ulangi setiap bulan"; override fun repeatsOn(day: String) = "Setiap bulan tanggal $day"
+    override val stopRepeat = "Hentikan"; override val repeatStopped = "Pengulangan dihentikan"; override val monthly = "Bulanan"
+    override val profilePicture = "Foto profil"
 }

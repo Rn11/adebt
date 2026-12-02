@@ -97,4 +97,10 @@ object Ja : Strings {
     override val autoBackupNotifText = "フォルダーにアクセスできません。Adebt →「その他」で選び直してください。"
     override fun overdueNotif(name: String, amount: String) = "$name：$amount 期限切れ"
     override val overdueNotifText = "期限を過ぎた貸しがあります。"; override val remindTomorrow = "明日もう一度"
+    override val searchNames = "名前で検索"; override val noMatch = "見つかりません"
+    override val shareImage = "画像で共有"; override val imageOpenItems = "未精算の項目"; override val imagePayments = "返済"
+    override fun imageAsOf(d: String) = "$d 時点"; override fun imageMore(n: Int) = "ほか ${n.num()} 件"
+    override val repeatMonthly = "毎月繰り返す"; override fun repeatsOn(day: String) = "毎月 $day 日"
+    override val stopRepeat = "停止"; override val repeatStopped = "繰り返しを停止しました"; override val monthly = "毎月"
+    override val profilePicture = "プロフィール画像"
 }

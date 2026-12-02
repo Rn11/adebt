@@ -22,4 +22,9 @@ class ManifestTest {
     @Test fun autoBackupReceiverIsDeclaredAndPrivate() {
         assertTrue(manifest.contains("""<receiver android:name=".AutoBackupReceiver" android:exported="false" />"""))
     }
+
+    @Test fun repeatReceiverAndShareProviderArePrivate() {
+        assertTrue(manifest.contains("""<receiver android:name=".RepeatReceiver" android:exported="false" />"""))
+        assertTrue(Regex("""FileProvider"\s+android:authorities="\$\{applicationId}\.share"\s+android:exported="false"""").containsMatchIn(manifest))
+    }
 }

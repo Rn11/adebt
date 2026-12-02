@@ -44,6 +44,15 @@
         </receiver>
         <receiver android:name=".ReminderReceiver" android:exported="false" />
         <receiver android:name=".AutoBackupReceiver" android:exported="false" />
+        <receiver android:name=".RepeatReceiver" android:exported="false" />
+        <!-- Shares the overview image (cache/share/) with the app the user picks; nothing else is reachable. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.share"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/share_paths" />
+        </provider>
         <!-- No EmojiCompat: it would load an emoji font at every start and ask the
              Google Play Services font provider for it. System emoji are used instead. -->
         <provider

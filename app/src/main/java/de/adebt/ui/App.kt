@@ -163,7 +163,7 @@ fun AdebtApp(vm: MainViewModel) {
             templatesFor = { n -> all.firstOrNull { it.person.name.equals(n.trim(), true) }?.templates() ?: emptyList() },
             onDismiss = { addFor = null },
             onDueChosen = askNotif,
-            onSave = { name, cents, reason, due -> vm.addDebt(name, cents, reason, due); addFor = null },
+            onSave = { name, cents, reason, due, monthly -> vm.addDebt(name, cents, reason, due, monthly); addFor = null },
         )
     }
 
@@ -175,7 +175,7 @@ fun AdebtApp(vm: MainViewModel) {
             onDismiss = { editing = null },
             onDueChosen = askNotif,
             edit = d,
-            onSave = { name, cents, reason, due -> vm.editDebt(d, name, cents, reason, due); editing = null },
+            onSave = { name, cents, reason, due, monthly -> vm.editDebt(d, name, cents, reason, due, monthly); editing = null },
         )
     }
 }

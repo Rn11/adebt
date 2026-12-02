@@ -26,13 +26,23 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.adebt.*
 import de.adebt.data.PersonState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
 
 @Composable
 fun HomeScreen(states: List<PersonState>?, pad: PaddingValues, onPerson: (Long) -> Unit) {
     val all = states ?: emptyList()
-    val open = all.filter { it.open > 0 }.sortedByDescending { it.open }
-    val done = all.filter { it.open == 0L }.sortedBy { it.person.name.lowercase() }
-    val total = open.sumOf { it.open }
+    val allOpen = all.filter { it.open > 0 }.sortedByDescending { it.open }
+    val total = allOpen.sumOf { it.open }
+    // The search field only appears once the list gets long.
+    val searchable = all.size >= SEARCH_FROM
+    var query by rememberSaveable { mutableStateOf("") }
+    val q = if (searchable) query.trim() else ""
+    val shown = if (q.isEmpty()) all else all.filter { it.person.name.contains(q, ignoreCase = true) }
+    val open = shown.filter { it.open > 0 }.sortedByDescending { it.open }
+    val done = shown.filter { it.open == 0L }.sortedBy { it.person.name.lowercase() }
     LazyColumn(
         Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = pad.calculateTopPadding() + 16.dp, bottom = pad.calculateBottomPadding() + 96.dp),
@@ -44,7 +54,21 @@ fun HomeScreen(states: List<PersonState>?, pad: PaddingValues, onPerson: (Long) 
                 Text(L.homeSubtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        item(key = "ring") { RingCard(open, total, settledAll = all.isNotEmpty()) }
+        item(key = "ring") { RingCard(allOpen, total, settledAll = all.isNotEmpty()) }
+        if (searchable) item(key = "search") {
+            OutlinedTextField(
+                query, { query = it.take(80) },
+                placeholder = { Text(L.searchNames) }, singleLine = true,
+                leadingIcon = { Icon(Icons.Rounded.Search, null) },
+                trailingIcon = if (query.isNotEmpty()) { { IconButton(onClick = { query = "" }) { Icon(Icons.Rounded.Close, L.remove) } } } else null,
+                shape = RoundedCornerShape(22.dp),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        if (q.isNotEmpty() && shown.isEmpty()) item(key = "nomatch") {
+            Text(L.noMatch, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp), textAlign = TextAlign.Center)
+        }
         if (states != null && all.isEmpty()) item(key = "empty") {
             EmptyState(Icons.Rounded.Savings, L.noDebts, L.noDebtsText)
         }
@@ -54,6 +78,9 @@ fun HomeScreen(states: List<PersonState>?, pad: PaddingValues, onPerson: (Long) 
         items(done, key = { "d${it.person.id}" }) { PersonRow(it, Modifier.animateItem().alpha(0.7f)) { onPerson(it.person.id) } }
     }
 }
+
+/** Number of persons from which the home screen shows a search field. */
+const val SEARCH_FROM = 6
 
 @Composable
 private fun RingCard(open: List<PersonState>, total: Long, settledAll: Boolean) {
@@ -111,7 +138,7 @@ fun PersonRow(s: PersonState, modifier: Modifier = Modifier, onClick: () -> Unit
     Surface(onClick = onClick, interactionSource = press, modifier = modifier.fillMaxWidth().graphicsLayer { scaleX = scale; scaleY = scale }, shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Avatar(s.person.name, color)
+                Avatar(s.person.name, color, icon = s.person.icon)
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
                     Text(s.person.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)

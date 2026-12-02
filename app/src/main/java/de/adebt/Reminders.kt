@@ -148,6 +148,7 @@ class BootReceiver : BroadcastReceiver() {
             try {
                 runCatching { Reminders.rescheduleAll(ctx) }
                 runCatching { AutoBackup.schedule(ctx) }
+                runCatching { Repeats.run(ctx) }
             } finally { pending.finish() }
         }
     }
