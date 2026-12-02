@@ -7,8 +7,12 @@ import android.util.Base64
 import androidx.room.*
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.sqlite.db.SupportSQLiteOpenHelper
 import kotlinx.coroutines.flow.Flow
+import net.zetetic.database.DatabaseErrorHandler
+import net.zetetic.database.sqlcipher.SQLiteDatabase
 import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
+import java.io.File
 import java.security.KeyStore
 import java.security.SecureRandom
 import javax.crypto.Cipher
@@ -106,13 +110,11 @@ abstract class AppDb : RoomDatabase() {
             instance ?: build(ctx.applicationContext).also { instance = it }
         }
 
-        private fun build(c: Context): AppDb {
-            System.loadLibrary("sqlcipher")
-            return Room.databaseBuilder(c, AppDb::class.java, "adebt.db")
-                .openHelperFactory(SupportOpenHelperFactory(DbKey.get(c)))
+        private fun build(c: Context): AppDb =
+            Room.databaseBuilder(c, AppDb::class.java, DbKey.DB_NAME)
+                .openHelperFactory(LazyCipherFactory(c))
                 .addMigrations(MIGRATION_1_2)
                 .build()
-        }
 
         /** 1 -> 2: debts remember whether they were booked by NFC. Existing entries count as manual. */
         val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -123,9 +125,84 @@ abstract class AppDb : RoomDatabase() {
     }
 }
 
+/**
+ * Opens SQLCipher only when Room first touches the database, which Room always does on a
+ * background thread. Loading the native library, the Keystore and a possible key migration
+ * then never block the main thread while the app starts.
+ */
+private class LazyCipherFactory(private val ctx: Context) : SupportSQLiteOpenHelper.Factory {
+    override fun create(configuration: SupportSQLiteOpenHelper.Configuration): SupportSQLiteOpenHelper =
+        object : SupportSQLiteOpenHelper {
+            @Volatile private var wal: Boolean? = null
+            private val helper = lazy {
+                SupportOpenHelperFactory(DbKey.cipherKey(ctx)).create(configuration)
+                    .also { h -> wal?.let { h.setWriteAheadLoggingEnabled(it) } }
+            }
+
+            override val databaseName: String? get() = configuration.name
+
+            // Room calls this while building, before the first query: remember it until then.
+            override fun setWriteAheadLoggingEnabled(enabled: Boolean) {
+                if (helper.isInitialized()) helper.value.setWriteAheadLoggingEnabled(enabled) else wal = enabled
+            }
+
+            override val writableDatabase: SupportSQLiteDatabase get() = helper.value.writableDatabase
+            override val readableDatabase: SupportSQLiteDatabase get() = helper.value.readableDatabase
+            override fun close() { if (helper.isInitialized()) helper.value.close() }
+        }
+}
+
+/** SQLCipher's raw key form `x'<64 hex digits>'` for a 64-hex-digit secret, else null. */
+internal fun rawCipherKey(pass: ByteArray): ByteArray? {
+    val hex = String(pass, Charsets.US_ASCII)
+    if (hex.length != 64 || hex.any { it !in '0'..'9' && it !in 'a'..'f' }) return null
+    return "x'$hex'".toByteArray(Charsets.US_ASCII)
+}
+
 /** Random DB key, protected by a non-exportable key in the Android Keystore. */
 internal object DbKey {
+    const val DB_NAME = "adebt.db"
     private const val ALIAS = "adebt_db_key"
+    private const val RAW = "raw"
+
+    /**
+     * The key handed to SQLCipher. The stored secret is 32 random bytes as 64 hex digits.
+     * Up to 1.9.0 it was used as a passphrase, so SQLCipher ran PBKDF2 (256,000 rounds) on
+     * every connection, which took a second or more on old phones. Since 1.9.1 the same
+     * secret is used as a raw 256-bit key (`x'…'`), which skips that step. Its strength is
+     * unchanged: a random 256-bit key gains nothing from key stretching.
+     * An existing database is re-encrypted once; if that fails, the old passphrase stays in use.
+     */
+    fun cipherKey(ctx: Context): ByteArray {
+        System.loadLibrary("sqlcipher")
+        val pass = get(ctx)
+        val raw = rawCipherKey(pass) ?: return pass
+        val prefs = ctx.getSharedPreferences("adebt_key", Context.MODE_PRIVATE)
+        if (prefs.getBoolean(RAW, false)) return raw
+        val file = ctx.getDatabasePath(DB_NAME)
+        if (!file.exists() || toRawKey(file, pass, raw)) {
+            prefs.edit().putBoolean(RAW, true).commit()
+            return raw
+        }
+        return pass
+    }
+
+    /** Re-encrypts [file] from the passphrase to the raw key. True if it opens with the raw key afterwards. */
+    private fun toRawKey(file: File, pass: ByteArray, raw: ByteArray): Boolean {
+        if (opens(file, raw)) return true // re-encrypted earlier, but the flag was not saved
+        runCatching { open(file, pass).use { it.changePassword(raw) } }
+        return opens(file, raw)
+    }
+
+    private fun opens(file: File, key: ByteArray): Boolean = runCatching {
+        open(file, key).use { db -> db.rawQuery("SELECT count(*) FROM sqlite_master", arrayOf<String>()).use { it.moveToFirst() } }
+    }.getOrDefault(false)
+
+    // Never let a wrong key or a failed check delete the database file.
+    private val keepFile = DatabaseErrorHandler { _, _ -> }
+
+    private fun open(file: File, key: ByteArray): SQLiteDatabase =
+        SQLiteDatabase.openDatabase(file.path, key, null, SQLiteDatabase.OPEN_READWRITE, keepFile, null)
 
     fun get(ctx: Context): ByteArray {
         val prefs = ctx.getSharedPreferences("adebt_key", Context.MODE_PRIVATE)
