@@ -65,3 +65,7 @@ Documentation-only changes need no release.
 - **NFC entry point:** only accept bookings from real NFC intents and validate tag data (length and range checks in `Nfc.kt`).
 - **Backups:** validate the whole file before overwriting anything. Keep old file formats readable (`ADEBT1`).
 - **App lock:** never store the unlocked state in `savedInstanceState` or preferences. With the lock on, nothing outside the app (widget, notifications, recent apps) may show names or amounts.
+
+## Claude Code tooling
+
+`.claude/` holds a small setup adapted from Everything Claude Code: Kotlin rules, a `kotlin-reviewer` and a `kotlin-build-resolver` agent, and the commands `/kotlin-review`, `/kotlin-test` and `/kotlin-build`. See `.claude/README.md`. This file stays the source of truth.
