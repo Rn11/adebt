@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.10.1
+- Stronger app lock: unlocking is now bound to a key in the Android Keystore. The fingerprint or screen-lock check has to release that key before the app opens, so a manipulated unlock callback alone no longer opens the app (fixes the CodeQL finding "Insecure local authentication").
+- On Android 11 and newer, fingerprint unlock accepts strong (Class 3) biometrics; the device PIN, pattern or password always works. If a new fingerprint is added, the key is created again automatically, so you are never locked out.
+
 ## 1.10.0
 - Search: from six persons on, the home screen shows a search field for names.
 - Share as image: on a person's page, "Share as image" creates a clear picture of all open items, the payments since then and the open total, and opens the Android share sheet (messenger, mail …). Next to the existing text reminder; nothing goes online.

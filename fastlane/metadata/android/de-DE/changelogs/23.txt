@@ -1,0 +1,2 @@
+- Stärkere App-Sperre: Entsperren ist an einen Schlüssel im Android-Keystore gebunden.
+- Geräte-PIN funktioniert immer; ein neuer Fingerabdruck sperrt dich nie aus.
