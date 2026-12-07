@@ -38,7 +38,8 @@ class MainActivity : ComponentActivity() {
     private lateinit var nfc: NfcController
 
     // Optional app lock (off by default). Uses the platform's BiometricPrompt / device
-    // credential screen, so no extra libraries and no Google services are needed.
+    // credential screen and a Keystore key (LockKey), so no extra libraries and no Google
+    // services are needed.
     // The unlocked state lives in AppLock (process memory), never in the saved instance state:
     // after the process was killed in the background the app must come back locked.
     private val locked = mutableStateOf(false)
@@ -52,7 +53,7 @@ class MainActivity : ComponentActivity() {
     private var promptCancel: CancellationSignal? = null
     private val credential = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         authenticating = false
-        if (it.resultCode == RESULT_OK) unlock()
+        if (it.resultCode == RESULT_OK) unlock() // the system's own credential screen
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -149,6 +150,7 @@ class MainActivity : ComponentActivity() {
 
     fun setLockEnabled(on: Boolean) {
         Prefs.setLockEnabled(this, on)
+        if (!on) LockKey.reset()
         AppLock.unlocked = true // the user is inside the app right now
         applySecureFlag()
         vm.refreshWidget()
@@ -186,27 +188,42 @@ class MainActivity : ComponentActivity() {
         else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
     }
 
+    // The unlock is bound to a Keystore key (LockKey): the app opens only after a cipher
+    // operation that the Keystore allows once the user authenticated. If the key cannot be used
+    // (broken Keystore, weak face unlock on old devices) the system's device credential screen is
+    // the fallback, so the user is never locked out.
     private fun authenticate() {
         if (authenticating) return
         if (!lockAvailable()) { unlock(); return } // screen lock was removed
         authenticating = true
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val b = BiometricPrompt.Builder(this).setTitle(L.unlockTitle)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                b.setAllowedAuthenticators(Authenticators.BIOMETRIC_WEAK or Authenticators.DEVICE_CREDENTIAL)
+            val crypto = if (LockKey.perUse()) {
+                b.setAllowedAuthenticators(Authenticators.BIOMETRIC_STRONG or Authenticators.DEVICE_CREDENTIAL)
+                try { BiometricPrompt.CryptoObject(LockKey.cipherForPrompt()) } catch (e: Exception) { null }
             } else {
                 @Suppress("DEPRECATION") b.setDeviceCredentialAllowed(true)
+                null
             }
+            if (LockKey.perUse() && crypto == null) { confirmCredential(); return }
             val cancel = CancellationSignal()
+            val callback = object : BiometricPrompt.AuthenticationCallback() {
+                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                    if (promptCancel !== cancel) return
+                    promptCancel = null
+                    val ok = if (LockKey.perUse()) useCipher(result.cryptoObject?.cipher) else LockKey.timeBoundAuthorised()
+                    // Not proven by the Keystore (e.g. weak biometrics on API 29): ask for the
+                    // device credential instead of opening the app.
+                    if (ok) unlock() else confirmCredential()
+                }
+                override fun onAuthenticationError(code: Int, msg: CharSequence) {
+                    if (promptCancel === cancel) { promptCancel = null; authenticating = false }
+                }
+            }
             try {
-                b.build().authenticate(cancel, mainExecutor, object : BiometricPrompt.AuthenticationCallback() {
-                    override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                        if (promptCancel === cancel) unlock()
-                    }
-                    override fun onAuthenticationError(code: Int, msg: CharSequence) {
-                        if (promptCancel === cancel) { promptCancel = null; authenticating = false }
-                    }
-                })
+                val prompt = b.build()
+                if (crypto != null) prompt.authenticate(crypto, cancel, mainExecutor, callback)
+                else prompt.authenticate(cancel, mainExecutor, callback)
                 promptCancel = cancel
             } catch (e: RuntimeException) {
                 promptCancel = null
@@ -220,6 +237,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun confirmCredential() {
+        authenticating = true
         @Suppress("DEPRECATION")
         val i = getSystemService(KeyguardManager::class.java)?.createConfirmDeviceCredentialIntent(L.unlockTitle, null)
         if (i == null) unlock() else credential.launch(i)

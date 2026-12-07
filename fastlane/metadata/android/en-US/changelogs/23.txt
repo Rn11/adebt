@@ -1,0 +1,2 @@
+- Stronger app lock: unlocking is bound to a key in the Android Keystore.
+- Device PIN always works; a new fingerprint never locks you out.

@@ -17,8 +17,8 @@ android {
         applicationId = "de.adebt"
         minSdk = 26
         targetSdk = 35
-        versionCode = 22
-        versionName = "1.10.0"
+        versionCode = 23
+        versionName = "1.10.1"
     }
 
     // Every ABI carries its own copy of the SQLCipher native library (1-2 MB
