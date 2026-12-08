@@ -50,6 +50,7 @@ object Ja : Strings {
     override val cumulative = "累計の貸し"; override val created = "発生"; override val repaid = "精算"; override val open = "未返済"
     override fun entriesInRange(n: Int) = "期間内の記録 ${n.num()} 件"; override val avg = "平均"
     override val whoOwes = "誰に貸しましたか？"; override val amount = "金額"; override val reasonOpt = "理由（任意）"
+    override fun entryDate(d: String) = "日付: $d"
     override fun dueAt(d: String) = "期限 $d"; override val dueAndReminder = "期限とリマインダー"; override val remove = "解除"
     override fun saveAmount(a: String) = "$a を保存"; override val apply = "適用"; override val cancel = "キャンセル"; override val saveBtn = "保存"
     override val recordPayment = "返済を記録"; override val fifoHint = "古い未返済の項目から自動的に充当されます。"

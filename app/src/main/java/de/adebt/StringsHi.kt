@@ -50,6 +50,7 @@ object Hi : Strings {
     override val cumulative = "कुल उधार"; override val created = "बने"; override val repaid = "चुकता"; override val open = "बाकी"
     override fun entriesInRange(n: Int) = "इस अवधि में ${n.num()} प्रविष्टियाँ"; override val avg = "औसत"
     override val whoOwes = "आपका पैसा किस पर बाकी है?"; override val amount = "राशि"; override val reasonOpt = "कारण (वैकल्पिक)"
+    override fun entryDate(d: String) = "तारीख: $d"
     override fun dueAt(d: String) = "देय तिथि $d"; override val dueAndReminder = "देय तिथि और रिमाइंडर"; override val remove = "हटाएँ"
     override fun saveAmount(a: String) = "$a सहेजें"; override val apply = "लागू करें"; override val cancel = "रद्द करें"; override val saveBtn = "सहेजें"
     override val recordPayment = "भुगतान दर्ज करें"; override val fifoHint = "अपने आप सबसे पुराने बाकी मदों में समायोजित होता है।"

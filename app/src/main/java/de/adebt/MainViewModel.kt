@@ -9,6 +9,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 import java.time.ZoneId
 
 data class UiEvent(val text: String, val action: String? = null, val onAction: (() -> Unit)? = null)
@@ -69,11 +70,12 @@ class MainViewModel internal constructor(private val app: Application, private v
         if (created && dao.debtCount(pid) == 0) dao.deletePerson(pid)
     }
 
-    /** [monthly]: repeat this entry every month on today's day of the month. */
-    fun addDebt(name: String, amount: Long, reason: String?, due: Long?, monthly: Boolean = false): Unit = launch {
+    /** [day]: the day the money was lent (today or earlier). [monthly]: repeat this entry every month on that day of the month. */
+    fun addDebt(name: String, amount: Long, reason: String?, due: Long?, monthly: Boolean = false, day: LocalDate = LocalDate.now()): Unit = launch {
         if (amount !in 1..MAX_CENTS || name.isBlank()) return@launch
         val (pid, created) = personFor(name)
-        val at = now()
+        val now = now()
+        val at = onDay(now, day, ZoneId.systemDefault(), now)
         val d = Debt(
             personId = pid, amount = amount, reason = reason?.let { cleanText(it, MAX_REASON) }?.ifBlank { null }, createdAt = at, dueAt = due,
             repeatDay = if (monthly) repeatDayOf(at, ZoneId.systemDefault()) else 0,
@@ -124,19 +126,25 @@ class MainViewModel internal constructor(private val app: Application, private v
         } else Reminders.schedule(app, updated)
     }
 
-    /** Changes person, amount, reason or due date of an existing entry (with undo). */
-    fun editDebt(old: Debt, name: String, amount: Long, reason: String?, due: Long?, monthly: Boolean = old.repeatDay > 0): Unit = launch {
+    /** Changes person, amount, reason, date or due date of an existing entry (with undo). */
+    fun editDebt(
+        old: Debt, name: String, amount: Long, reason: String?, due: Long?, monthly: Boolean = old.repeatDay > 0,
+        day: LocalDate = old.createdAt.localDate(),
+    ): Unit = launch {
         if (amount !in 1..MAX_CENTS || name.isBlank()) return@launch
         val (pid, created) = personFor(name)
         // Only the current entry of a series can be switched off (and on again) here; older
         // entries never start a new series, which would book all months since then at once.
-        val day = if (monthly && old.repeatDay > 0) old.repeatDay else 0
-        val updated = editedDebt(old, pid, amount, reason?.let { cleanText(it, MAX_REASON) }, due, day)
+        val repeatDay = if (monthly && old.repeatDay > 0) old.repeatDay else 0
+        val at = onDay(old.createdAt, day, ZoneId.systemDefault(), now())
+        val updated = editedDebt(old, pid, amount, reason?.let { cleanText(it, MAX_REASON) }, due, repeatDay, at)
         if (updated == old) return@launch
+        // A changed series (switched off, or its current entry moved to another day) needs a new schedule.
+        val reschedule = updated.repeatDay != old.repeatDay || (old.repeatDay > 0 && updated.createdAt != old.createdAt)
         dao.updateDebt(updated)
         Reminders.cancel(app, old.id)
         Reminders.schedule(app, updated)
-        if (updated.repeatDay != old.repeatDay) repeats()
+        if (reschedule) repeats()
         // Moving the only entry away from a person leaves an empty person behind: remove it.
         val oldPerson = if (pid != old.personId) dao.person(old.personId) else null
         if (oldPerson != null && dao.debtCount(oldPerson.id) == 0 && dao.paymentCount(oldPerson.id) == 0) dao.deletePerson(oldPerson.id)
@@ -147,7 +155,7 @@ class MainViewModel internal constructor(private val app: Application, private v
                 Reminders.cancel(app, old.id)
                 Reminders.schedule(app, back)
                 removeIfEmpty(pid, created)
-                if (updated.repeatDay != old.repeatDay) repeats()
+                if (reschedule) repeats()
             }
         })
     }

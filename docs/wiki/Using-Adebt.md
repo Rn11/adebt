@@ -6,6 +6,8 @@
 ![New debt sheet](https://raw.githubusercontent.com/Rn11/adebt/main/docs/wiki/images/add.png)
 Tap **New debt**. Person and amount are required. The reason and a due date are optional. Setting a due date creates a reminder.
 
+The **Date** chip shows the day the money was lent (today by default). Tap it to pick an earlier day, for example when someone borrowed money three days ago. The edit sheet has the same chip.
+
 **Repeat every month** (off by default) books the entry again on the same day each month (on the last day in shorter months). Running series are listed on the person's page with a **Stop** button.
 
 ## Home screen

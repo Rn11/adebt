@@ -50,6 +50,7 @@ object Bn : Strings {
     override val cumulative = "মোট জমা ধার"; override val created = "তৈরি"; override val repaid = "পরিশোধিত"; override val open = "বাকি"
     override fun entriesInRange(n: Int) = "এই সময়ে ${n.num()} টি এন্ট্রি"; override val avg = "গড়"
     override val whoOwes = "কার কাছে আপনার পাওনা?"; override val amount = "পরিমাণ"; override val reasonOpt = "কারণ (ঐচ্ছিক)"
+    override fun entryDate(d: String) = "তারিখ: $d"
     override fun dueAt(d: String) = "পরিশোধের তারিখ $d"; override val dueAndReminder = "তারিখ ও রিমাইন্ডার"; override val remove = "সরান"
     override fun saveAmount(a: String) = "$a সংরক্ষণ করুন"; override val apply = "প্রয়োগ করুন"; override val cancel = "বাতিল"; override val saveBtn = "সংরক্ষণ"
     override val recordPayment = "পরিশোধ লিখুন"; override val fifoHint = "স্বয়ংক্রিয়ভাবে সবচেয়ে পুরনো বাকি দফায় সমন্বয় হয়।"

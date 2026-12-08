@@ -50,6 +50,7 @@ object Ur : Strings {
     override val cumulative = "مجموعی قرض"; override val created = "بنے"; override val repaid = "ادا شدہ"; override val open = "باقی"
     override fun entriesInRange(n: Int) = "اس مدت میں ${n.num()} اندراجات"; override val avg = "اوسط"
     override val whoOwes = "کس کے ذمے آپ کے پیسے ہیں؟"; override val amount = "رقم"; override val reasonOpt = "وجہ (اختیاری)"
+    override fun entryDate(d: String) = "تاریخ: $d"
     override fun dueAt(d: String) = "ادائیگی کی تاریخ $d"; override val dueAndReminder = "تاریخ اور یاد دہانی"; override val remove = "ہٹائیں"
     override fun saveAmount(a: String) = "$a محفوظ کریں"; override val apply = "لاگو کریں"; override val cancel = "منسوخ"; override val saveBtn = "محفوظ کریں"
     override val recordPayment = "ادائیگی درج کریں"; override val fifoHint = "خود بخود سب سے پرانی باقی مدوں میں شامل ہوتی ہے۔"

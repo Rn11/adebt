@@ -1,0 +1,2 @@
+- Einträge rückdatieren: beim Erfassen oder Bearbeiten einen früheren Tag wählen (z. B. Geld, das vor drei Tagen geliehen wurde).
+- Rückdatierte Einträge werden überall nach diesem Tag sortiert; Zahlungen gehen weiter zuerst an den ältesten Eintrag.

@@ -50,6 +50,7 @@ object Pt : Strings {
     override val cumulative = "Dívidas acumuladas"; override val created = "Criadas"; override val repaid = "Quitadas"; override val open = "Em aberto"
     override fun entriesInRange(n: Int) = if (n == 1) "1 registro no período" else "${n.num()} registros no período"; override val avg = "média"
     override val whoOwes = "Quem te deve?"; override val amount = "Valor"; override val reasonOpt = "Motivo (opcional)"
+    override fun entryDate(d: String) = "Data: $d"
     override fun dueAt(d: String) = "Vence em $d"; override val dueAndReminder = "Vencimento e lembrete"; override val remove = "Remover"
     override fun saveAmount(a: String) = "Salvar $a"; override val apply = "Aplicar"; override val cancel = "Cancelar"; override val saveBtn = "Salvar"
     override val recordPayment = "Registrar pagamento"; override val fifoHint = "Aplicado automaticamente aos itens em aberto mais antigos."

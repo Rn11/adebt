@@ -51,6 +51,7 @@ object Ar : Strings {
     override val cumulative = "الديون التراكمية"; override val created = "نشأت"; override val repaid = "سُدِّدت"; override val open = "متبقٍ"
     override fun entriesInRange(n: Int) = "عدد القيود في الفترة: ${n.num()}"; override val avg = "المتوسط"
     override val whoOwes = "من المدين لك؟"; override val amount = "المبلغ"; override val reasonOpt = "السبب (اختياري)"
+    override fun entryDate(d: String) = "التاريخ: $d"
     override fun dueAt(d: String) = "يستحق في $d"; override val dueAndReminder = "موعد الاستحقاق والتذكير"; override val remove = "إزالة"
     override fun saveAmount(a: String) = "حفظ $a"; override val apply = "تطبيق"; override val cancel = "إلغاء"; override val saveBtn = "حفظ"
     override val recordPayment = "تسجيل دفعة"; override val fifoHint = "تُحتسب تلقائيًا على أقدم البنود المفتوحة أولًا."

@@ -50,6 +50,7 @@ object Id : Strings {
     override val cumulative = "Utang kumulatif"; override val created = "Dibuat"; override val repaid = "Lunas"; override val open = "Belum lunas"
     override fun entriesInRange(n: Int) = "${n.num()} catatan dalam periode ini"; override val avg = "rata-rata"
     override val whoOwes = "Siapa yang berutang padamu?"; override val amount = "Jumlah"; override val reasonOpt = "Alasan (opsional)"
+    override fun entryDate(d: String) = "Tanggal: $d"
     override fun dueAt(d: String) = "Jatuh tempo $d"; override val dueAndReminder = "Jatuh tempo & pengingat"; override val remove = "Hapus"
     override fun saveAmount(a: String) = "Simpan $a"; override val apply = "Terapkan"; override val cancel = "Batal"; override val saveBtn = "Simpan"
     override val recordPayment = "Catat pembayaran"; override val fifoHint = "Otomatis diterapkan ke item belum lunas yang paling lama."

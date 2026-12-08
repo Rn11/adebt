@@ -93,8 +93,20 @@ fun PersonState.templates(max: Int = 4): List<Template> =
  * Applies an edit to an existing debt: person, amount, reason, due date and repetition change;
  * id, creation time, source and a manual check-off stay. A blank reason becomes null.
  */
-fun editedDebt(old: Debt, personId: Long, amount: Long, reason: String?, dueAt: Long?, repeatDay: Int = old.repeatDay): Debt =
-    old.copy(personId = personId, amount = amount, reason = reason?.trim()?.ifBlank { null }, dueAt = dueAt, repeatDay = repeatDay)
+fun editedDebt(
+    old: Debt, personId: Long, amount: Long, reason: String?, dueAt: Long?,
+    repeatDay: Int = old.repeatDay, createdAt: Long = old.createdAt,
+): Debt = old.copy(personId = personId, amount = amount, reason = reason?.trim()?.ifBlank { null }, dueAt = dueAt, repeatDay = repeatDay, createdAt = createdAt)
+
+/**
+ * The entry time for an entry dated [day]: [base] itself when it already falls on that day (in [zone]),
+ * otherwise the same local time of day on [day]. Never later than [now], so entries cannot lie in the future.
+ */
+fun onDay(base: Long, day: LocalDate, zone: ZoneId, now: Long): Long {
+    val at = Instant.ofEpochMilli(base).atZone(zone)
+    val t = if (at.toLocalDate() == day) base else at.with(day).toInstant().toEpochMilli()
+    return minOf(t, now)
+}
 
 /** Most monthly copies booked at once for one series (about three years after a long pause). */
 const val MAX_REPEAT_CATCH_UP = 36

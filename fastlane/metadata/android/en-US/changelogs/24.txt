@@ -1,0 +1,2 @@
+- Backdate entries: pick an earlier day when adding or editing a debt (e.g. money lent three days ago).
+- Backdated entries are sorted by that day everywhere; payments still go to the oldest entry first.

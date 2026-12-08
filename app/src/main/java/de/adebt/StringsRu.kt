@@ -61,6 +61,7 @@ object Ru : Strings {
     override val cumulative = "Накопленные долги"; override val created = "Возникло"; override val repaid = "Погашено"; override val open = "Осталось"
     override fun entriesInRange(n: Int) = "${n.num()} " + ru(n, "запись", "записи", "записей") + " за период"; override val avg = "ср."
     override val whoOwes = "Кто вам должен?"; override val amount = "Сумма"; override val reasonOpt = "Причина (необязательно)"
+    override fun entryDate(d: String) = "Дата: $d"
     override fun dueAt(d: String) = "Срок: $d"; override val dueAndReminder = "Срок и напоминание"; override val remove = "Убрать"
     override fun saveAmount(a: String) = "Сохранить $a"; override val apply = "Применить"; override val cancel = "Отмена"; override val saveBtn = "Сохранить"
     override val recordPayment = "Записать платёж"; override val fifoHint = "Автоматически погашает самые старые открытые позиции."
