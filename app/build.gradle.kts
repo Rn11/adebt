@@ -114,7 +114,7 @@ dependencies {
 
     testImplementation("junit:junit:4.13.2")
     // Real org.json for unit tests (the Android stub jar only throws)
-    testImplementation("org.json:json:20250517")
+    testImplementation("org.json:json:20260719")
     if (screenshots) {
         testImplementation(platform("androidx.compose:compose-bom:2025.01.00"))
         testImplementation("org.robolectric:robolectric:4.14.1")
