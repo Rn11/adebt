@@ -49,8 +49,8 @@ fun AddDebtSheet(
     onDueChosen: () -> Unit,
     /** When set, the sheet edits this existing entry instead of creating a new one. */
     edit: Debt? = null,
-    /** name, cents, reason, due date, repeat monthly */
-    onSave: (String, Long, String?, Long?, Boolean) -> Unit,
+    /** name, cents, reason, due date, repeat monthly, day the money was lent */
+    onSave: (String, Long, String?, Long?, Boolean, java.time.LocalDate) -> Unit,
 ) {
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var name by rememberSaveable { mutableStateOf(preset ?: "") }
@@ -58,7 +58,10 @@ fun AddDebtSheet(
     var reason by rememberSaveable { mutableStateOf(edit?.reason ?: "") }
     var due by rememberSaveable { mutableStateOf(edit?.dueAt) }
     var monthly by rememberSaveable { mutableStateOf((edit?.repeatDay ?: 0) > 0) }
+    // Day the money was lent: today for new entries, any earlier day can be chosen (epoch day, saveable).
+    var day by rememberSaveable { mutableStateOf((edit?.createdAt ?: System.currentTimeMillis()).localDate().toEpochDay()) }
     var pickDate by remember { mutableStateOf(false) }
+    var pickDay by remember { mutableStateOf(false) }
     val cents = parseCents(amount)
     val nameFocus = remember { FocusRequester() }
     val amountFocus = remember { FocusRequester() }
@@ -115,14 +118,23 @@ fun AddDebtSheet(
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
                 modifier = Modifier.fillMaxWidth(),
             )
-            InputChip(
-                selected = due != null,
-                onClick = { pickDate = true },
-                label = { Text(due?.let { L.dueAt(dueDate(it).label()) } ?: L.dueAndReminder) },
-                leadingIcon = { Icon(Icons.Rounded.Event, null, Modifier.size(18.dp)) },
-                trailingIcon = due?.let { { IconButton(onClick = { due = null }, Modifier.size(20.dp)) { Icon(Icons.Rounded.Close, L.remove, Modifier.size(16.dp)) } } },
-                shape = CircleShape,
-            )
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                InputChip(
+                    selected = day != java.time.LocalDate.now().toEpochDay(),
+                    onClick = { pickDay = true },
+                    label = { Text(L.entryDate(java.time.LocalDate.ofEpochDay(day).label())) },
+                    leadingIcon = { Icon(Icons.Rounded.History, null, Modifier.size(18.dp)) },
+                    shape = CircleShape,
+                )
+                InputChip(
+                    selected = due != null,
+                    onClick = { pickDate = true },
+                    label = { Text(due?.let { L.dueAt(dueDate(it).label()) } ?: L.dueAndReminder) },
+                    leadingIcon = { Icon(Icons.Rounded.Event, null, Modifier.size(18.dp)) },
+                    trailingIcon = due?.let { { IconButton(onClick = { due = null }, Modifier.size(20.dp)) { Icon(Icons.Rounded.Close, L.remove, Modifier.size(16.dp)) } } },
+                    shape = CircleShape,
+                )
+            }
             // Off by default. When editing, only the current entry of a series can switch it off.
             if (edit == null || edit.repeatDay > 0) Row(
                 Modifier.fillMaxWidth().clip(fieldShape).toggleable(monthly, role = Role.Switch) { monthly = it }.padding(vertical = 4.dp),
@@ -133,14 +145,14 @@ fun AddDebtSheet(
                 Column(Modifier.weight(1f)) {
                     Text(L.repeatMonthly, style = MaterialTheme.typography.bodyLarge)
                     if (monthly) Text(
-                        L.repeatsOn((edit?.repeatDay ?: java.time.LocalDate.now().dayOfMonth).num()),
+                        L.repeatsOn((edit?.repeatDay ?: java.time.LocalDate.ofEpochDay(day).dayOfMonth).num()),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 Switch(monthly, null)
             }
             Button(
-                onClick = { onSave(name, cents!!, reason, due, monthly) },
+                onClick = { onSave(name, cents!!, reason, due, monthly, java.time.LocalDate.ofEpochDay(day)) },
                 enabled = name.isNotBlank() && cents != null,
                 modifier = Modifier.fillMaxWidth().height(56.dp),
                 shape = fieldShape,
@@ -159,6 +171,26 @@ fun AddDebtSheet(
                 TextButton(onClick = { due = state.selectedDateMillis; pickDate = false; if (due != null) onDueChosen() }) { Text(L.apply) }
             },
             dismissButton = { TextButton(onClick = { pickDate = false }) { Text(L.cancel) } },
+        ) { DatePicker(state, showModeToggle = false) }
+    }
+
+    if (pickDay) {
+        // DatePicker works in UTC midnights; only today and earlier days can be chosen.
+        val today = java.time.LocalDate.now()
+        val state = rememberDatePickerState(
+            initialSelectedDateMillis = day * DAY,
+            yearRange = 2000..today.year,
+            selectableDates = object : SelectableDates {
+                override fun isSelectableDate(utcTimeMillis: Long) = utcTimeMillis <= today.toEpochDay() * DAY
+                override fun isSelectableYear(year: Int) = year <= today.year
+            },
+        )
+        DatePickerDialog(
+            onDismissRequest = { pickDay = false },
+            confirmButton = {
+                TextButton(onClick = { state.selectedDateMillis?.let { day = minOf(dueDate(it).toEpochDay(), today.toEpochDay()) }; pickDay = false }) { Text(L.apply) }
+            },
+            dismissButton = { TextButton(onClick = { pickDay = false }) { Text(L.cancel) } },
         ) { DatePicker(state, showModeToggle = false) }
     }
 }

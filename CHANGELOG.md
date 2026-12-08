@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.11.0
+- Backdate entries: the new-debt sheet has a date chip ("Date: Today"). Tap it to pick an earlier day, for example when someone borrowed money three days ago. Future days cannot be chosen. The edit sheet has the same chip, so the date of an existing entry can be corrected.
+- Backdated entries are sorted by that day everywhere (person page, timeline, archive, review chart), and partial payments go to the oldest open entry first as before. A monthly entry repeats on the chosen day of the month.
+
 ## 1.10.1
 - Stronger app lock: unlocking is now bound to a key in the Android Keystore. The fingerprint or screen-lock check has to release that key before the app opens, so a manipulated unlock callback alone no longer opens the app (fixes the CodeQL finding "Insecure local authentication").
 - On Android 11 and newer, fingerprint unlock accepts strong (Class 3) biometrics; the device PIN, pattern or password always works. If a new fingerprint is added, the key is created again automatically, so you are never locked out.

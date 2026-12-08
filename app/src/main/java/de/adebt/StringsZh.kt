@@ -50,6 +50,7 @@ object Zh : Strings {
     override val cumulative = "累计欠款"; override val created = "新增"; override val repaid = "已还清"; override val open = "未还"
     override fun entriesInRange(n: Int) = "此期间共 ${n.num()} 条记录"; override val avg = "平均"
     override val whoOwes = "谁欠你钱？"; override val amount = "金额"; override val reasonOpt = "原因（可选）"
+    override fun entryDate(d: String) = "日期：$d"
     override fun dueAt(d: String) = "$d 到期"; override val dueAndReminder = "到期日和提醒"; override val remove = "移除"
     override fun saveAmount(a: String) = "保存 $a"; override val apply = "确定"; override val cancel = "取消"; override val saveBtn = "保存"
     override val recordPayment = "记录还款"; override val fifoHint = "自动优先抵扣最早的未还款项。"

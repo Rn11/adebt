@@ -59,6 +59,7 @@ interface Strings {
     val cumulative: String; val created: String; val repaid: String; val open: String
     fun entriesInRange(n: Int): String; val avg: String
     val whoOwes: String; val amount: String; val reasonOpt: String
+    fun entryDate(d: String): String
     fun dueAt(d: String): String; val dueAndReminder: String; val remove: String; fun saveAmount(a: String): String
     val apply: String; val cancel: String; val saveBtn: String
     val recordPayment: String; val fifoHint: String; fun atMostOpen(a: String): String; fun all(a: String): String; val settle: String
@@ -139,6 +140,7 @@ object De : Strings {
     override val cumulative = "Kumulierte Schulden"; override val created = "Entstanden"; override val repaid = "Beglichen"; override val open = "Offen"
     override fun entriesInRange(n: Int) = "${n.num()} Einträge im Zeitraum"; override val avg = "Ø"
     override val whoOwes = "Wer schuldet dir etwas?"; override val amount = "Betrag"; override val reasonOpt = "Grund (optional)"
+    override fun entryDate(d: String) = "Datum: $d"
     override fun dueAt(d: String) = "Fällig am $d"; override val dueAndReminder = "Fälligkeit & Erinnerung"; override val remove = "Entfernen"
     override fun saveAmount(a: String) = "$a speichern"; override val apply = "Übernehmen"; override val cancel = "Abbrechen"; override val saveBtn = "Speichern"
     override val recordPayment = "Zahlung erfassen"; override val fifoHint = "Wird automatisch mit den ältesten offenen Posten verrechnet."
@@ -244,6 +246,7 @@ object En : Strings {
     override val cumulative = "Cumulative debts"; override val created = "Created"; override val repaid = "Settled"; override val open = "Open"
     override fun entriesInRange(n: Int) = "${n.num()} entries in this period"; override val avg = "avg."
     override val whoOwes = "Who owes you?"; override val amount = "Amount"; override val reasonOpt = "Reason (optional)"
+    override fun entryDate(d: String) = "Date: $d"
     override fun dueAt(d: String) = "Due $d"; override val dueAndReminder = "Due date & reminder"; override val remove = "Remove"
     override fun saveAmount(a: String) = "Save $a"; override val apply = "Apply"; override val cancel = "Cancel"; override val saveBtn = "Save"
     override val recordPayment = "Record payment"; override val fifoHint = "Automatically applied to the oldest open items first."

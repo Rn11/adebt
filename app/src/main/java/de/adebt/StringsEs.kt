@@ -50,6 +50,7 @@ object Es : Strings {
     override val cumulative = "Deudas acumuladas"; override val created = "Generadas"; override val repaid = "Saldadas"; override val open = "Pendiente"
     override fun entriesInRange(n: Int) = if (n == 1) "1 entrada en el periodo" else "${n.num()} entradas en el periodo"; override val avg = "media"
     override val whoOwes = "¿Quién te debe?"; override val amount = "Importe"; override val reasonOpt = "Motivo (opcional)"
+    override fun entryDate(d: String) = "Fecha: $d"
     override fun dueAt(d: String) = "Vence el $d"; override val dueAndReminder = "Vencimiento y aviso"; override val remove = "Quitar"
     override fun saveAmount(a: String) = "Guardar $a"; override val apply = "Aplicar"; override val cancel = "Cancelar"; override val saveBtn = "Guardar"
     override val recordPayment = "Registrar pago"; override val fifoHint = "Se aplica automáticamente a las partidas pendientes más antiguas."
